@@ -1,0 +1,1806 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<meta name="author" content="Lê Hữu Minh Quân — Lớp 5A5, Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ" />
+<title>Game câu cá ao vườn nhà — Lê Hữu Minh Quân (Lớp 5A5, Trường Tiểu học Kim Đồng)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#0066B3; --orange:#F26522; --green:#16A34A;
+    --bg:#e8f6e9; --card:#ffffff; --ink:#17301f; --muted:#5b7263;
+    --chip:#ffffff; --shadow:0 10px 28px rgba(20,70,40,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1f16; --card:#16301f; --ink:#eaf7ee; --muted:#a7c4b0; --chip:#1c3d28; --shadow:0 10px 28px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Be Vietnam Pro",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{max-width:880px;margin:0 auto;padding:14px 14px 30px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .chip{
+    background:var(--chip);border-radius:999px;padding:7px 14px;font-weight:700;
+    font-family:"Baloo 2",cursive;font-size:1rem;box-shadow:var(--shadow);
+    display:inline-flex;gap:6px;align-items:center;min-height:36px;
+  }
+  .chip b{color:var(--orange);font-size:1.1rem}
+  .chip.blue b{color:var(--blue)} .chip.green b{color:var(--green)}
+  .spacer{flex:1}
+  #soundBtn{
+    border:0;background:var(--chip);color:var(--ink);border-radius:999px;
+    width:42px;height:42px;font-size:1.15rem;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .sceneWrap{
+    position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
+    border:3px solid rgba(255,255,255,.65);background:#bfe8f7;
+  }
+  svg.scene{display:block;width:100%;height:auto}
+  #status{
+    position:absolute;left:50%;top:12px;transform:translateX(-50%);
+    background:rgba(255,255,255,.92);color:#17301f;font-family:"Baloo 2",cursive;
+    font-weight:800;font-size:clamp(1rem,3.6vw,1.35rem);padding:6px 18px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(0,60,30,.25);white-space:nowrap;max-width:94%;
+    overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:transform .15s;
+  }
+  #status.pop{transform:translateX(-50%) scale(1.12)}
+  #status.bite{background:var(--orange);color:#fff}
+  #reelBar{
+    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+    width:min(420px,80%);height:26px;border-radius:999px;background:rgba(255,255,255,.85);
+    border:3px solid #fff;box-shadow:0 4px 14px rgba(0,60,30,.3);overflow:hidden;display:none;
+  }
+  #reelFill{height:100%;width:35%;border-radius:999px;
+    background:linear-gradient(90deg,var(--green),#7ed957);transition:width .08s linear}
+  #reelBar.low #reelFill{background:linear-gradient(90deg,#e23b3b,var(--orange))}
+  .controls{margin-top:14px;text-align:center}
+  #actionBtn{
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:clamp(1.12rem,4.4vw,1.38rem);
+    color:#fff;background:linear-gradient(180deg,#ff8a3d,var(--orange));
+    border:0;border-radius:999px;padding:11px 34px;min-height:54px;cursor:pointer;
+    box-shadow:0 6px 0 #c44a12,0 12px 24px rgba(242,101,34,.35);
+    transition:transform .06s, box-shadow .06s;touch-action:manipulation;user-select:none;
+  }
+  #actionBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c44a12}
+  #actionBtn.wait{background:linear-gradient(180deg,#2b8fd6,var(--blue));box-shadow:0 6px 0 #00497e,0 12px 24px rgba(0,102,179,.35)}
+  #actionBtn.bite{animation:pulse .32s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+  @media (prefers-reduced-motion: reduce){ #actionBtn.bite{animation:none} }
+  #hint{color:var(--muted);font-weight:600;margin:10px 4px 0;font-size:.98rem;min-height:1.4em}
+  #skillBar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .skillBtn{
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:1rem;color:#fff;border:0;cursor:pointer;
+    border-radius:999px;padding:10px 20px;min-height:50px;touch-action:manipulation;user-select:none;
+    background:linear-gradient(180deg,#2fbf5f,var(--green));box-shadow:0 5px 0 #0d7031;
+  }
+  .skillBtn.whirl{background:linear-gradient(180deg,#2b8fd6,var(--blue));box-shadow:0 5px 0 #00497e}
+  .skillBtn.basic{background:linear-gradient(180deg,#ff8a3d,var(--orange));box-shadow:0 5px 0 #c44a12}
+  .skillBtn small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-weight:600;font-size:.72rem;opacity:.92}
+  .skillBtn:disabled{background:#9db3a6;box-shadow:0 5px 0 #71857a;cursor:default;opacity:.85}
+  .skillBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #0d7031}
+  /* Chọn map */
+  .mapTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+  @media (max-width:600px){ .mapTabs{grid-template-columns:repeat(2,1fr)} }
+  .mapTab{
+    flex:1;font-family:"Baloo 2",cursive;font-weight:800;font-size:clamp(1.02rem,4vw,1.22rem);
+    border:3px solid transparent;border-radius:18px;padding:10px 8px;min-height:56px;cursor:pointer;
+    background:var(--chip);color:var(--ink);box-shadow:var(--shadow);touch-action:manipulation;
+  }
+  .mapTab small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-weight:600;font-size:.78rem;color:var(--muted)}
+  .mapTab.on{border-color:var(--orange);background:rgba(242,101,34,.12)}
+  .mapTab.on small{color:var(--orange)}
+  /* Đồ câu: mồi, cần, dây, chì, phao */
+  .gear{margin-top:16px;background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  .gear h2{font-family:"Baloo 2",cursive;margin:0 0 2px;font-size:1.3rem}
+  .gear .sub{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+  .gearRow{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-top:2px dashed rgba(22,163,74,.22)}
+  .gearRow:first-of-type{border-top:0}
+  .gearLabel{flex:0 0 74px;font-family:"Baloo 2",cursive;font-weight:800;font-size:1rem;padding-top:7px}
+  .gearOpts{display:flex;flex-wrap:wrap;gap:7px;flex:1}
+  .gearOpt{
+    font-family:"Be Vietnam Pro",sans-serif;font-weight:700;font-size:.9rem;color:var(--ink);
+    background:rgba(0,102,179,.07);border:2px solid rgba(0,102,179,.25);border-radius:999px;
+    padding:7px 13px;min-height:40px;cursor:pointer;touch-action:manipulation;
+  }
+  .gearOpt.on{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(242,101,34,.35)}
+  #gearDesc{margin:10px 2px 0;font-weight:700;color:var(--blue);min-height:1.4em;font-size:.95rem}
+  .slot .mapTag{font-size:.72rem;font-weight:800;color:var(--muted)}
+  .slot.senFish .mapTag{color:#d14e8a}
+  .slot.worldFish .mapTag{color:var(--blue)}
+  .collection{margin-top:20px;background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  .collection h2{font-family:"Baloo 2",cursive;margin:0 0 4px;font-size:1.3rem}
+  .collection p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+  .slot{
+    border-radius:16px;padding:10px 6px 8px;text-align:center;background:rgba(22,163,74,.07);
+    border:2px dashed rgba(22,163,74,.35);
+  }
+  .slot.got{border-style:solid;background:rgba(242,101,34,.08);border-color:rgba(242,101,34,.45)}
+  .slot svg{width:82px;height:52px}
+  .slot .name{font-family:"Baloo 2",cursive;font-weight:700;font-size:.95rem;line-height:1.15}
+  .slot .count{font-size:.82rem;color:var(--muted);font-weight:700}
+  .slot:not(.got) svg{filter:grayscale(1) brightness(.55) opacity(.5)}
+  .slot .rare{color:var(--orange);font-size:.75rem;font-weight:800;letter-spacing:.02em}
+  .slot.bossFish{border-color:rgba(226,59,59,.65);background:rgba(226,59,59,.07)}
+  .slot.bossFish.got{border-color:#e23b3b;background:rgba(226,59,59,.13)}
+  .slot.bossFish .rare{color:#e23b3b}
+  .slot.eventFish{border:3px solid transparent;
+    background:linear-gradient(var(--card),var(--card)) padding-box,
+    linear-gradient(90deg,#e23b3b,#F26522,#ffd23f,#16A34A,#0066B3,#7b2ff7) border-box}
+  .slot.eventFish .rare{background:linear-gradient(90deg,#e23b3b,#F26522,#d99a06,#16A34A,#0066B3,#7b2ff7);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .slot.eventFish .mapTag{color:#7b2ff7}
+  #status.rainbow{background:linear-gradient(90deg,#e23b3b,#F26522,#e8a13c,#16A34A,#0066B3,#7b2ff7);
+    color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  #status.boss{background:#e23b3b;color:#fff}
+  .sceneWrap.shake{animation:bossShake .12s infinite}
+  @keyframes bossShake{0%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}75%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
+  @media (prefers-reduced-motion: reduce){ .sceneWrap.shake{animation:none} }
+  /* Catch reveal */
+  #reveal{
+    position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(10,40,25,.45);z-index:20;padding:18px;
+  }
+  #reveal.show{display:flex}
+  .revealCard{
+    background:#fff;color:#17301f;border-radius:26px;padding:22px 26px;text-align:center;
+    max-width:380px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.35);
+    animation:pop .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:scale(1);opacity:1}}
+  .revealCard svg{width:min(260px,70vw);height:auto}
+  .revealCard h3{font-family:"Baloo 2",cursive;font-size:1.9rem;margin:2px 0 0}
+  .revealCard .meta{color:#5b7263;font-weight:600;margin:4px 0 2px}
+  .revealCard .pts{font-family:"Baloo 2",cursive;font-weight:800;color:var(--orange);font-size:1.5rem}
+  .revealCard .lucky{color:var(--green);font-weight:800}
+  #againBtn{
+    margin-top:14px;font-family:"Baloo 2",cursive;font-weight:800;font-size:1.2rem;color:#fff;
+    background:linear-gradient(180deg,#2fbf5f,var(--green));border:0;border-radius:999px;
+    padding:12px 36px;min-height:54px;cursor:pointer;box-shadow:0 5px 0 #0d7031;
+  }
+  #againBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #0d7031}
+  .confetti{position:fixed;top:-14px;z-index:30;pointer-events:none;border-radius:3px}
+  .credit{
+    text-align:center;margin:20px auto 4px;max-width:640px;
+    background:var(--card);border-radius:22px;padding:13px 22px;
+    box-shadow:var(--shadow);font-family:"Baloo 2",cursive;
+    font-size:1.08rem;font-weight:700;line-height:1.4;
+  }
+  .credit .d{color:var(--blue)} .credit .q{color:var(--orange)} .credit .a{color:var(--green)}
+  .credit .cls{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:.86rem;color:var(--muted);font-weight:700;margin-top:1px}
+  .cloud{animation:drift 26s linear infinite alternate}
+  .cloud.c2{animation-duration:38s}
+  @keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(26px)}}
+  @media (prefers-reduced-motion: reduce){ .cloud{animation:none} }
+</style>
+</head>
+<body>
+<main>
+  <div class="chips" aria-label="Điểm số">
+    <span class="chip">⭐ Điểm <b id="score">0</b></span>
+    <span class="chip blue">🐟 Đã câu <b id="caughtCount">0</b></span>
+    <span class="chip green">🏆 Cá to nhất <b id="best">—</b></span>
+    <span class="chip">🎮 Lượt chơi <b id="plays">0</b></span>
+    <span class="chip green">👀 Lượt truy cập <b id="visitCount">…</b></span>
+    <span class="chip blue">🏅 Cấp <b id="level">1</b></span>
+    <span class="spacer"></span>
+    <button id="soundBtn" aria-label="Bật/tắt tiếng">🔊</button>
+  </div>
+
+  <div class="mapTabs" role="tablist" aria-label="Chọn map câu cá">
+    <button class="mapTab on" id="mapAo" role="tab" aria-selected="true">🏡 Ao vườn nhà<small>Map cũ thân quen</small></button>
+    <button class="mapTab" id="mapSen" role="tab" aria-selected="false">🪷 Hồ sen<small>Map mới — nhiều cá mới!</small></button>
+    <button class="mapTab" id="mapWorld" role="tab" aria-selected="false">🌍 Cá thế giới<small>Mỗi nước một loài cá!</small></button>
+    <button class="mapTab" id="mapEvent" role="tab" aria-selected="false">🌈 Sự kiện<small>2 BOSS cầu vồng siêu mạnh!</small></button>
+  </div>
+
+  <div class="sceneWrap">
+    <svg class="scene" viewBox="0 0 800 520" role="img" aria-label="Ao vườn nhà có bạn nhỏ ngồi câu cá trên cầu gỗ">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop id="skyStop1" offset="0" stop-color="#8fd8f7"/><stop id="skyStop2" offset="1" stop-color="#dff6ff"/>
+        </linearGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+          <stop id="waterStop1" offset="0" stop-color="#3fb6c9"/><stop id="waterStop2" offset=".35" stop-color="#1f93ad"/><stop id="waterStop3" offset="1" stop-color="#0d6e8c"/>
+        </linearGradient>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffd23f"/></radialGradient>
+        <linearGradient id="rainbowGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e23b3b"/><stop offset=".2" stop-color="#F26522"/>
+          <stop offset=".4" stop-color="#ffd23f"/><stop offset=".6" stop-color="#16A34A"/>
+          <stop offset=".8" stop-color="#0066B3"/><stop offset="1" stop-color="#7b2ff7"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="800" height="320" fill="url(#sky)"/>
+      <circle cx="688" cy="72" r="40" fill="url(#sunG)"/>
+      <g fill="#ffffff" opacity=".95">
+        <g class="cloud"><ellipse cx="150" cy="66" rx="52" ry="20"/><ellipse cx="188" cy="52" rx="38" ry="18"/><ellipse cx="112" cy="54" rx="32" ry="15"/></g>
+        <g class="cloud c2"><ellipse cx="480" cy="46" rx="44" ry="16"/><ellipse cx="512" cy="34" rx="30" ry="14"/></g>
+      </g>
+      <!-- chim -->
+      <g stroke="#2b5d7a" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M330 84 q8 -8 16 0 q8 -8 16 0"/><path d="M386 108 q6 -6 12 0 q6 -6 12 0"/>
+      </g>
+      <!-- cây xa + hàng rào -->
+      <g>
+        <circle cx="60" cy="238" r="58" fill="#3d9b4f"/><circle cx="140" cy="252" r="44" fill="#2f8a42"/>
+        <circle cx="742" cy="230" r="62" fill="#3d9b4f"/><circle cx="664" cy="256" r="42" fill="#57b368"/>
+        <circle cx="420" cy="262" r="38" fill="#57b368"/><circle cx="520" cy="268" r="30" fill="#2f8a42"/>
+        <rect x="52" y="272" width="14" height="44" fill="#7a4a21"/><rect x="734" y="268" width="14" height="48" fill="#7a4a21"/>
+      </g>
+      <g fill="#a9743f">
+        <rect x="230" y="282" width="340" height="7" rx="3"/><rect x="230" y="300" width="340" height="7" rx="3"/>
+      </g>
+      <g fill="#c08a4e">
+        <rect x="244" y="272" width="10" height="42" rx="3"/><rect x="324" y="272" width="10" height="42" rx="3"/>
+        <rect x="404" y="272" width="10" height="42" rx="3"/><rect x="484" y="272" width="10" height="42" rx="3"/>
+        <rect x="550" y="272" width="10" height="42" rx="3"/>
+      </g>
+      <!-- bờ cỏ -->
+      <path d="M0 316 Q200 292 420 308 T800 306 V520 H0 Z" fill="#69c24f"/>
+      <path d="M0 330 Q260 306 800 322 V520 H0 Z" fill="#57b368"/>
+      <!-- ao -->
+      <path id="pondPath" d="M96 356 Q160 318 400 316 Q660 314 736 356 Q786 384 760 440 Q720 512 420 514 Q140 514 84 448 Q48 398 96 356 Z" fill="url(#water)"/>
+      <ellipse cx="430" cy="356" rx="300" ry="26" fill="#ffffff" opacity=".14"/>
+      <g id="shadows"></g>
+      <g id="bubbles"></g>
+      <!-- lá sen + hoa sen -->
+      <g>
+        <path d="M612 402 a34 13 0 1 1 30 -12 l-30 12 Z" fill="#2f9e5f"/>
+        <path d="M668 448 a28 11 0 1 1 24 -10 l-24 10 Z" fill="#37b06a"/>
+        <path d="M238 452 a30 12 0 1 1 26 -11 l-26 11 Z" fill="#2f9e5f"/>
+        <g transform="translate(640,388)">
+          <path d="M0 0 C-12 -4 -16 -18 -8 -26 C-2 -18 0 -8 0 0Z" fill="#ff9ec4"/>
+          <path d="M0 0 C12 -4 16 -18 8 -26 C2 -18 0 -8 0 0Z" fill="#ff9ec4"/>
+          <path d="M0 2 C-6 -8 -5 -24 0 -32 C5 -24 6 -8 0 2Z" fill="#ffc2da"/>
+          <circle cx="0" cy="-8" r="4" fill="#ffd23f"/>
+        </g>
+      </g>
+      <!-- hồ sen: lá sen, hoa sen, chuồn chuồn (chỉ hiện ở map hồ sen) -->
+      <g id="lotusLayer" style="display:none"></g>
+      <!-- biển thế giới: sóng, thuyền buồm (chỉ hiện ở map cá thế giới) -->
+      <g id="worldLayer" style="display:none"></g>
+      <!-- sự kiện cầu vồng: cầu vồng đôi + cờ hội (chỉ hiện ở khu sự kiện) -->
+      <g id="eventLayer" style="display:none"></g>
+      <!-- sậy bên phải -->
+      <g stroke="#2f8a42" stroke-width="5" fill="none" stroke-linecap="round">
+        <path d="M758 430 q-6 -70 4 -118"/><path d="M776 438 q2 -64 14 -104"/><path d="M742 436 q-12 -56 -26 -92"/>
+      </g>
+      <g fill="#8a5a2b"><rect x="756" y="292" width="11" height="34" rx="5"/><rect x="784" y="314" width="11" height="30" rx="5"/></g>
+      <!-- biển gỗ -->
+      <g transform="translate(632,296) rotate(4)">
+        <rect x="-4" y="0" width="9" height="46" fill="#7a4a21"/>
+        <rect x="-58" y="-30" width="118" height="34" rx="8" fill="#a9743f" stroke="#7a4a21" stroke-width="3"/>
+        <text id="signText" x="1" y="-7" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#fff7e6">Ao vườn nhà</text>
+      </g>
+      <!-- cây dừa -->
+      <g>
+        <path d="M96 330 Q84 240 108 168" stroke="#8a6a45" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <path d="M96 330 Q84 240 108 168" stroke="#a98a5f" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="4 14"/>
+        <g stroke="#2f9e5f" stroke-width="7" fill="none" stroke-linecap="round">
+          <path d="M110 166 Q64 128 22 140"/><path d="M110 166 Q84 116 44 104"/>
+          <path d="M110 166 Q118 110 152 92"/><path d="M110 166 Q152 128 196 136"/>
+          <path d="M110 166 Q160 152 190 176"/>
+        </g>
+        <circle cx="100" cy="176" r="10" fill="#6b8e3d"/><circle cx="120" cy="178" r="10" fill="#7fa34a"/>
+        <path d="M726 332 Q742 252 722 186" stroke="#8a6a45" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path d="M726 332 Q742 252 722 186" stroke="#a98a5f" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="4 14"/>
+        <g stroke="#2f9e5f" stroke-width="7" fill="none" stroke-linecap="round">
+          <path d="M720 184 Q676 146 634 156"/><path d="M720 184 Q700 134 662 120"/>
+          <path d="M720 184 Q730 130 764 112"/><path d="M720 184 Q762 150 798 158"/>
+        </g>
+        <circle cx="710" cy="194" r="9" fill="#6b8e3d"/><circle cx="730" cy="196" r="9" fill="#7fa34a"/>
+      </g>
+      <!-- cầu tre -->
+      <g>
+        <rect x="196" y="366" width="13" height="70" rx="6" fill="#b7a24e"/>
+        <rect x="30" y="366" width="13" height="54" rx="6" fill="#b7a24e"/>
+        <g stroke="#8f7f36" stroke-width="3"><path d="M196 388h13M196 412h13M30 390h13"/></g>
+        <rect x="-6" y="348" width="248" height="11" rx="5.5" fill="#cdb75e"/>
+        <rect x="-6" y="359" width="248" height="10" rx="5" fill="#b7a24e"/>
+        <g stroke="#8f7f36" stroke-width="3.4">
+          <path d="M34 348v11M78 348v11M122 348v11M166 348v11M210 348v11"/>
+          <path d="M56 359v10M100 359v10M144 359v10M188 359v10"/>
+        </g>
+        <rect x="-6" y="348" width="248" height="4" rx="2" fill="#e3d184"/>
+      </g>
+      <!-- xô cá -->
+      <g transform="translate(58,318)">
+        <path d="M0 6 L8 40 Q26 46 44 40 L52 6 Z" fill="#F26522"/>
+        <rect x="-3" y="0" width="58" height="10" rx="5" fill="#d14e12"/>
+        <path d="M2 4 Q26 -20 50 4" fill="none" stroke="#8a5a2b" stroke-width="4"/>
+        <g id="bucketFish"></g>
+      </g>
+      <!-- bạn nhỏ -->
+      <g id="kid">
+        <!-- chân đung đưa -->
+        <g id="legs">
+          <path d="M168 344 q16 6 18 26 l-4 22" stroke="#f2b183" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M146 346 q12 10 10 30 l-6 20" stroke="#eaa271" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <ellipse cx="184" cy="396" rx="11" ry="6" fill="#0066B3"/>
+          <ellipse cx="148" cy="400" rx="11" ry="6" fill="#0066B3"/>
+        </g>
+        <path d="M128 318 q34 -12 58 2 l6 30 q-36 10 -66 -2 Z" fill="#274b8f"/><!-- quần -->
+        <path d="M124 262 q30 -14 56 0 l8 58 q-36 12 -70 0 Z" fill="#2b8fd6"/><!-- áo -->
+        <path d="M124 262 q30 -14 56 0 l3 20 q-32 -12 -62 0 Z" fill="#0066B3"/>
+        <circle cx="152" cy="226" r="30" fill="#f7c08d"/><!-- đầu -->
+        <path d="M122 222 a30 30 0 0 1 60 0 l0 -6 a30 24 0 0 0 -60 0 Z" fill="#3a2a1c"/><!-- tóc -->
+        <path d="M120 214 a32 26 0 0 1 64 0 Z" fill="#F26522"/><!-- mũ -->
+        <ellipse cx="190" cy="216" rx="20" ry="6" fill="#d14e12"/>
+        <circle cx="164" cy="230" r="3.4" fill="#26221f"/>
+        <path d="M162 244 q8 6 16 1" stroke="#b5651d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="176" cy="240" r="6" fill="#ffb59e" opacity=".8"/>
+        <!-- tay cầm cần -->
+        <path d="M176 282 q26 8 40 -4" stroke="#f2b183" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <path d="M132 286 q-14 16 -8 34" stroke="#eaa271" stroke-width="12" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- cần câu -->
+      <g id="rod">
+        <path id="rodPath" d="M206 284 Q272 214 338 178" stroke="#7a4a21" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <circle id="rodReel" cx="222" cy="266" r="9" fill="#444" stroke="#999" stroke-width="3"/>
+      </g>
+      <path id="line" d="" stroke="#ffffff" stroke-width="2" fill="none" opacity=".9"/>
+      <g id="ripples"></g>
+      <g id="splashFish"></g>
+      <!-- tảng đá ven ao/hồ: nơi boss nấp yên -->
+      <g>
+        <ellipse cx="694" cy="478" rx="42" ry="20" fill="#8d99a5"/>
+        <ellipse cx="664" cy="488" rx="30" ry="15" fill="#74828e"/>
+        <ellipse cx="724" cy="490" rx="28" ry="14" fill="#a7b3bc"/>
+        <path d="M668 470 q22 -12 46 -2 M682 486 q18 -8 36 -2" stroke="#5f6d78" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="bossLayer" style="display:none">
+        <ellipse id="bossShadow" cx="0" cy="18" rx="72" ry="17" fill="#10251c" opacity=".45"/>
+        <path id="bossFin" d="M-6 6 Q10 -34 34 4 Q12 -4 -6 6Z" fill="#22331f"/>
+        <circle id="bossEye" cx="46" cy="12" r="4" fill="#ff5252"/>
+      </g>
+      <g id="bobber" style="display:none">
+        <circle id="bobberGlow" r="17" fill="#ffe066" opacity="0"/>
+        <rect id="sinker" x="-4" y="12" width="8" height="11" rx="4" fill="#5a5f66"/>
+        <circle id="bobberBody" r="10" fill="#fff" stroke="#d14e12" stroke-width="2"/>
+        <path id="bobberTop" d="M-10 0 a10 10 0 0 1 20 0 Z" fill="#e23b3b"/>
+        <rect id="bobberStem" x="-2" y="-20" width="4" height="12" rx="2" fill="#ffd23f"/>
+        <path id="hookShape" d="M0 14 v8 q0 9 -8 9 q-7 0 -7 -8" fill="none" stroke="#c0c8ce" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g id="biteMark" style="display:none">
+        <circle r="17" fill="#fff" stroke="#F26522" stroke-width="3"/>
+        <text y="8" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="#F26522">!</text>
+      </g>
+      <g id="flyFish"></g>
+      <!-- cỏ + hoa bờ -->
+      <g stroke="#2f8a42" stroke-width="4" stroke-linecap="round">
+        <path d="M36 470 q-4 -18 -12 -26M48 472 q0 -20 6 -30M700 500 q-2 -18 -10 -26M714 502 q2 -18 10 -28"/>
+      </g>
+      <g><circle cx="30" cy="500" r="6" fill="#ff9ec4"/><circle cx="52" cy="508" r="5" fill="#ffd23f"/><circle cx="756" cy="492" r="6" fill="#ff9ec4"/></g>
+    </svg>
+    <div id="status" role="status" aria-live="polite">Chào Minh Quân! Câu cá thôi nào 🎣</div>
+    <div id="reelBar"><div id="reelFill"></div></div>
+  </div>
+
+  <div class="controls">
+    <button id="actionBtn">🎣 Thả câu!</button>
+    <p id="hint">Câu cá ở ao nhà để kiếm điểm và lên cấp, hoặc qua tab 🌈 Sự kiện đấu 2 boss cầu vồng luôn! Đạt cấp 2 và có 200⭐ là mua được map Hồ sen đó!</p>
+    <div id="skillBar" aria-label="Kỹ năng của người chơi">
+      <button class="skillBtn basic" id="skillPull" disabled>🎣 Kéo<small>Ấn liên tục khi dính cá</small></button>
+      <button class="skillBtn basic" id="skillJerk" disabled>⚡ Giật<small>Giật ngay khi phao chìm hẳn</small></button>
+      <button class="skillBtn" id="skillPower" disabled>🔒 Làm Yếu Sức Cá<small>Thắng BOSS Lóc Chúa Ao Nhà để mở khóa</small></button>
+      <button class="skillBtn whirl" id="skillWhirl" disabled>🔒 Làm Choáng Cá<small>Thắng BOSS Tra Chúa Hồ Sen để mở khóa</small></button>
+    </div>
+  </div>
+
+  <section class="gear" aria-label="Đồ câu cá">
+    <h2>🎒 Đồ câu của Minh Quân</h2>
+    <p class="sub">Chọn mồi ngon (có cả mồi lure và mồi nhái giả), lưỡi câu xịn, dây chắc, chì nặng, phao tốt. Riêng cần câu thì mỗi map một bộ khác nhau, có cả cần câu máy tự quay: câu cá kiếm điểm rồi đổi điểm mua cần xịn hơn, mua xong điểm sẽ trừ đi đó!</p>
+    <div id="gearRows"></div>
+    <p id="gearDesc" aria-live="polite"></p>
+  </section>
+
+  <section class="collection" aria-label="Bộ sưu tập cá">
+    <h2 id="collectionTitle">🐠 Bộ sưu tập cá</h2>
+    <p id="collectionSub">Ao vườn nhà có cá rô, cá lóc… còn hồ sen có thêm thật nhiều cá mới. Câu đủ cả bộ nào!</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="credit">🎣 <span class="d">Tác giả:</span> <span class="q">Lê Hữu Minh Quân</span><span class="cls">Lớp <span class="a">5A5</span> — Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ</span></div>
+</main>
+
+<div id="reveal" role="dialog" aria-modal="true" aria-labelledby="revealName">
+  <div class="revealCard">
+    <div id="revealArt"></div>
+    <h3 id="revealName">Cá rô đồng</h3>
+    <p class="meta" id="revealMeta"></p>
+    <p class="lucky" id="revealLucky"></p>
+    <p class="pts" id="revealPts"></p>
+    <button id="againBtn">Câu tiếp! 🎣</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent){
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  /* ---------- Cá: ao vườn nhà + hồ sen (thật nhiều loại!) ---------- */
+  var FISH = [
+    /* --- Ao vườn nhà (map cũ) --- */
+    {id:"ro",   map:"ao", name:"Cá rô đồng",  weight:34, pts:10,  size:[8,16],   strength:1,   body:"#7d9b3a", belly:"#c9d98a", fin:"#5c7a28", shape:"round",  note:"Cá rô ở ao nhà nhiều lắm!"},
+    {id:"sac",  map:"ao", name:"Cá sặc",      weight:18, pts:15,  size:[6,13],   strength:1,   body:"#8fb8c9", belly:"#e6f2f5", fin:"#5d8fa3", shape:"flat",   stripes:true, note:"Vảy cá sặc óng ánh dưới nắng."},
+    {id:"chep", map:"ao", name:"Cá chép",     weight:16, pts:25,  size:[20,42],  strength:2,   body:"#e8a13c", belly:"#f7d774", fin:"#c97b1e", shape:"round",  note:"Cá chép quẫy khỏe ghê!"},
+    {id:"tre",  map:"ao", name:"Cá trê",      weight:12, pts:35,  size:[25,52],  strength:2.6, body:"#5a5f66", belly:"#a9adb3", fin:"#3f434a", shape:"long",   whiskers:true, note:"Cá trê có râu dài như ông cụ."},
+    {id:"loc",  map:"ao", name:"Cá lóc to",   weight:11, pts:55,  size:[38,72],  strength:3.6, body:"#3e6b34", belly:"#b9cf9a", fin:"#2b4f24", shape:"long",   spots:true, note:"Cá lóc to bự, kéo mỏi tay luôn!"},
+    {id:"bossao", map:"ao", name:"Lóc Chúa Ao Nhà", weight:3.2, pts:300, size:[85,125], strength:5.2, body:"#2e4a22", belly:"#9db38a", fin:"#16280f", shape:"long", spots:true, boss:true, rare:"👑 BOSS NGUY HIỂM", note:"BOSS của ao vườn nhà! Nó bơi nhanh trên mặt nước, nằm yên dưới ao rồi nấp bên tảng đá. Ấn KÉO liên tục mới thắng được!"},
+    {id:"loccon", map:"ao", name:"Cá lóc con", weight:16, pts:12, size:[10,20], strength:1.1, body:"#6b9e4a", belly:"#d3e6b0", fin:"#47702e", shape:"long", spots:true, note:"Cá lóc con bé xíu bơi theo mẹ, thương quá mình thả bạn ấy lớn thêm nhé!"},
+    {id:"longtong", map:"ao", name:"Cá lòng tong rỉa mồi", weight:20, pts:6, size:[5,9], strength:.7, body:"#c9d6ce", belly:"#f2f7f4", fin:"#8fa89c", shape:"flat", nibbler:true, note:"Cá lòng tong chuyên rỉa mồi lia lịa, phao nhúc nhích hoài luôn!"},
+    {id:"camuong", map:"ao", name:"Cá mương rỉa mồi", weight:14, pts:8, size:[7,13], strength:.9, body:"#a8c8d8", belly:"#eaf4f8", fin:"#6d97ab", shape:"flat", stripes:true, nibbler:true, note:"Cá mương rỉa mồi nhanh như chớp, giật chậm là hết mồi!"},
+    {id:"laukieng", map:"ao", name:"Cá lau kiếng", weight:8, pts:30, size:[15,28], strength:2.2, body:"#5a4632", belly:"#c9b18a", fin:"#3d2f20", shape:"pleco", spots:true, note:"Cá lau kiếng miệng như giác hút, chuyên lau sạch rong rêu dưới ao!"},
+    {id:"cacanh", map:"ao", name:"Cá cảnh đuôi voan cầu vồng", weight:5, pts:90, size:[6,12], strength:1.3, body:"#ff8fab", belly:"#ffe3ec", fin:"#7b2ff7", shape:"guppy", sparkle:true, rare:"★ CÁ CẢNH ĐẶC BIỆT ★", note:"Cá cảnh đuôi voan cầu vồng đẹp nhất ao nhà, đuôi xòe như chiếc váy tiên!"},
+    /* --- Hồ sen (map mới, nhiều cá mới) --- */
+    {id:"calinh",  map:"sen", name:"Cá linh",        weight:17, pts:12,  size:[6,12],   strength:.8,  body:"#b9cdd6", belly:"#eef6f8", fin:"#7fa3b3", shape:"flat",  note:"Cá linh bơi theo đàn đông vui lắm!"},
+    {id:"rophi",   map:"sen", name:"Cá rô phi hồng", weight:18, pts:18,  size:[15,32],  strength:1.6, body:"#e88ca0", belly:"#fbd3dc", fin:"#c95d7c", shape:"flat",  stripes:true, note:"Cá rô phi hồng xinh như hoa sen!"},
+    {id:"cabong",  map:"sen", name:"Cá bống dừa",    weight:11, pts:22,  size:[8,16],   strength:1.2, body:"#a9743f", belly:"#e3c493", fin:"#7a4a21", shape:"round", spots:true, note:"Cá bống trốn dưới lá sen, khó thấy ghê."},
+    {id:"cakeo",   map:"sen", name:"Cá kèo",         weight:9,  pts:26,  size:[10,20],  strength:1.5, body:"#6b8e7a", belly:"#c4d8c8", fin:"#48685a", shape:"long",  note:"Cá kèo trơn tuột, giữ chặt kẻo tuột!"},
+    {id:"cachach", map:"sen", name:"Cá chạch đồng",  weight:10, pts:28,  size:[12,24],  strength:1.7, body:"#c9a227", belly:"#f0dc9a", fin:"#96771a", shape:"long",  spots:true, note:"Cá chạch vàng óng, lủi nhanh dưới bùn sen."},
+    {id:"mevinh",  map:"sen", name:"Cá mè vinh",     weight:10, pts:30,  size:[18,36],  strength:2,   body:"#9fb6c3", belly:"#e8f1f5", fin:"#6d8a99", shape:"round", stripes:true, note:"Cá mè vinh vảy bạc sáng loáng."},
+    {id:"cahe",    map:"sen", name:"Cá he vàng",     weight:9,  pts:32,  size:[14,28],  strength:1.8, body:"#f2b63c", belly:"#fbe3a1", fin:"#d18d1d", shape:"flat",  note:"Cá he vàng như nắng sớm trên hồ sen."},
+    {id:"cua",     map:"sen", name:"Cua đồng",       weight:7,  pts:38,  size:[8,15],   strength:1.8, body:"#7a8b3d", belly:"#c9d98a", fin:"#5c6b28", shape:"crab",  note:"Cua đồng giơ càng chào Minh Quân nè!"},
+    {id:"thatlat", map:"sen", name:"Cá thát lát",    weight:11, pts:40,  size:[20,38],  strength:2.4, body:"#a8bfc9", belly:"#e6f0f3", fin:"#7795a3", shape:"long",  note:"Cá thát lát thân dẹt, bơi lượn như dải lụa."},
+    {id:"chimtrang",map:"sen",name:"Cá chim trắng",  weight:7,  pts:45,  size:[18,34],  strength:2.5, body:"#cfd8dc", belly:"#ffffff", fin:"#90a4ae", shape:"flat",  note:"Cá chim trắng tròn xoe, kéo khỏe bất ngờ!"},
+    {id:"luon",    map:"sen", name:"Lươn đồng",      weight:6,  pts:58,  size:[30,60],  strength:3,   body:"#8a6a2b", belly:"#d9bd7a", fin:"#6e5220", shape:"eel",   note:"Lươn đồng dài ngoằng, quấn quanh lá sen."},
+    {id:"tomcang", map:"sen", name:"Tôm càng xanh",  weight:7,  pts:60,  size:[12,22],  strength:2,   body:"#2b8fd6", belly:"#a8dcf7", fin:"#0066B3", shape:"shrimp", note:"Tôm càng xanh giơ hai càng to đùng!"},
+    {id:"taituong",map:"sen", name:"Cá tai tượng",   weight:6,  pts:65,  size:[25,50],  strength:3,   body:"#5d7a8c", belly:"#b8ccd6", fin:"#3f5a6b", shape:"flat",  stripes:true, note:"Cá tai tượng to như cái quạt nan!"},
+    {id:"catra",   map:"sen", name:"Cá tra to",      weight:5,  pts:70,  size:[40,85],  strength:4,   body:"#7d8a99", belly:"#d5dde3", fin:"#57636e", shape:"long",  whiskers:true, note:"Cá tra to nhất hồ sen, kéo muốn rớt cần!"},
+    {id:"chepsen", map:"sen", name:"Cá chép sen hồng", weight:2, pts:200, size:[15,26], strength:2.4, body:"#ff7eb0", belly:"#ffd3e4", fin:"#e04e86", shape:"round", sparkle:true, rare:"★ SIÊU HIẾM ★", note:"Cá chép sen hồng huyền thoại của hồ sen!!!"},
+    {id:"bosssen", map:"sen", name:"Tra Chúa Hồ Sen", weight:2.8, pts:450, size:[100,150], strength:5.8, body:"#4a2b4d", belly:"#c9a8c9", fin:"#2a1730", shape:"long", whiskers:true, boss:true, rare:"👑 BOSS NGUY HIỂM", note:"BOSS của hồ sen! Nó lao vun vút trên mặt nước, chìm yên dưới hồ rồi nấp bên tảng đá hồi sức. Ấn KÉO liên tục, đừng dừng tay!"},
+    {id:"loccauvong", map:"sen", name:"Cá lóc cầu vồng trưởng thành", weight:3.5, pts:180, size:[45,75], strength:3.7, body:"#2b8fd6", belly:"#ffe3f3", fin:"#7b2ff7", shape:"long", rainbow:true, sparkle:true, rare:"★ SIÊU HIẾM ★", note:"Cá lóc cầu vồng trưởng thành to khỏe, vảy bảy màu lấp lánh dưới nắng hồ sen!"},
+    {id:"loccauvongcon", map:"sen", name:"Cá lóc cầu vồng con", weight:7, pts:45, size:[12,22], strength:1.7, body:"#57b8e8", belly:"#fff0f7", fin:"#e04e86", shape:"long", rainbow:true, note:"Cá lóc cầu vồng con bé xinh, vảy cầu vồng mới nhú màu hồng và xanh!"},
+    {id:"catram", map:"sen", name:"Cá trâm rỉa mồi", weight:15, pts:7, size:[5,10], strength:.8, body:"#d8c9a8", belly:"#f7f0dc", fin:"#a89468", shape:"flat", nibbler:true, note:"Cá trâm rỉa mồi quanh lá sen, phao cứ nhúc nhích mãi thôi!"},
+    /* --- Cá thế giới: mỗi nước một loài, không trùng map nào --- */
+    {id:"koi",     map:"world", country:"🇯🇵 Nhật Bản",    name:"Cá koi",            weight:14, pts:45,  size:[25,55],  strength:2.2, body:"#ffffff", belly:"#ffe3d3", fin:"#f26522", shape:"round", spots:true, note:"Cá koi Nhật Bản đốm cam trắng, bơi như đang múa!"},
+    {id:"betta",   map:"world", country:"🇹🇭 Thái Lan",    name:"Cá betta",          weight:13, pts:35,  size:[6,10],   strength:1.4, body:"#7b2ff7", belly:"#c39bff", fin:"#e04e86", shape:"flat", sparkle:true, note:"Cá betta Thái Lan vây dài như chiếc váy xòe."},
+    {id:"discus",  map:"world", country:"🇧🇷 Brazil",      name:"Cá đĩa Amazon",     weight:10, pts:50,  size:[12,20],  strength:1.9, body:"#2bb3a3", belly:"#b8f0e8", fin:"#e04e86", shape:"flat", stripes:true, note:"Cá đĩa từ sông Amazon ở Brazil, tròn như cái đĩa!"},
+    {id:"bass",    map:"world", country:"🇺🇸 Mỹ",          name:"Cá vược Mỹ",        weight:12, pts:48,  size:[25,55],  strength:3,   body:"#5d8a4a", belly:"#d8e8c8", fin:"#3e6332", shape:"round", spots:true, note:"Cá vược miệng rộng của nước Mỹ, nhảy lên khỏi mặt nước!"},
+    {id:"salmon",  map:"world", country:"🇨🇦 Canada",      name:"Cá hồi Canada",     weight:11, pts:55,  size:[40,80],  strength:3.4, body:"#e88a7a", belly:"#fbd9d0", fin:"#b85c4a", shape:"long", spots:true, note:"Cá hồi Canada bơi ngược dòng thác giỏi lắm!"},
+    {id:"barra",   map:"world", country:"🇦🇺 Úc",          name:"Cá barramundi",     weight:10, pts:58,  size:[35,75],  strength:3.5, body:"#a8b8c0", belly:"#eef4f6", fin:"#7d929c", shape:"long", note:"Cá barramundi của nước Úc, to và khỏe vô cùng."},
+    {id:"mahseer", map:"world", country:"🇮🇳 Ấn Độ",       name:"Cá mahseer vàng",   weight:9,  pts:60,  size:[30,65],  strength:3.3, body:"#e8b13c", belly:"#fbe8b0", fin:"#b87f1d", shape:"round", note:"Cá mahseer vàng óng từ những dòng sông Ấn Độ."},
+    {id:"goldfish",map:"world", country:"🇨🇳 Trung Quốc",  name:"Cá vàng mắt to",    weight:12, pts:32,  size:[8,15],   strength:1.2, body:"#ff8a3d", belly:"#ffd9b0", fin:"#f26522", shape:"round", sparkle:true, note:"Cá vàng mắt to từ Trung Quốc, đuôi xòe như quạt."},
+    {id:"nile",    map:"world", country:"🇪🇬 Ai Cập",      name:"Cá rô sông Nile",   weight:10, pts:52,  size:[30,70],  strength:3.2, body:"#8a9b6b", belly:"#dde5c8", fin:"#5f6e45", shape:"round", note:"Cá rô khổng lồ từ sông Nile ở Ai Cập xa xôi."},
+    {id:"sturgeon",map:"world", country:"🇷🇺 Nga",         name:"Cá tầm Nga",        weight:7,  pts:85,  size:[50,110], strength:4.2, body:"#6b7a85", belly:"#cfd8de", fin:"#47545e", shape:"long", spots:true, rare:"HIẾM", note:"Cá tầm Nga dài như chiếc thuyền con!"},
+    {id:"axolotl", map:"world", country:"🇲🇽 Mexico",      name:"Kỳ nhông axolotl",  weight:6,  pts:95,  size:[15,25],  strength:1.8, body:"#ffb7c9", belly:"#ffe3ec", fin:"#ff8fab", shape:"axolotl", rare:"HIẾM", note:"Axolotl hồng từ Mexico luôn mỉm cười, thương quá mình thả bạn ấy về nhé!"},
+    {id:"arowana", map:"world", country:"🇮🇩 Indonesia",   name:"Cá rồng vàng",      weight:3,  pts:220, size:[40,70],  strength:3.8, body:"#f2c94c", belly:"#fbeec0", fin:"#d99a06", shape:"long", sparkle:true, rare:"★ SIÊU HIẾM ★", note:"Cá rồng vàng Indonesia — vua của mọi loài cá!!!"},
+    /* --- Sự kiện cầu vồng: 2 boss có tất cả chiêu của ao nhà + hồ sen, cộng chiêu riêng --- */
+    {id:"bosscroc", map:"event", name:"Cá Sấu Ngoạ Tiễn Cầu Vồng", weight:50, pts:1000, size:[180,260], strength:6.0,
+     body:"#16A34A", belly:"#f7d774", fin:"#7b2ff7", shape:"croc", boss:true, eventBoss:true, sparkle:true,
+     rare:"🌈 BOSS SỰ KIỆN 🌈", ultimate:"crocUlt",
+     skillSet:["dash","sink","rock","tailwhip","deathroll","snap","spray","roar","rainbowArrow"],
+     note:"BOSS SỰ KIỆN! Cá sấu cầu vồng có đủ 3 chiêu của ao nhà và hồ sen, thêm quẫy đuôi tạo sóng, lăn xoáy tử thần, đớp hàm răng, phun nước cầu vồng, gầm rung mặt hồ và phóng tiễn cầu vồng!"},
+    {id:"bosspiranha", map:"event", name:"Cá Piranha Khổng Lồ Cầu Vồng", weight:50, pts:900, size:[120,185], strength:5.7,
+     body:"#e23b3b", belly:"#ffd3e4", fin:"#0066B3", shape:"piranha", boss:true, eventBoss:true, sparkle:true,
+     rare:"🌈 BOSS SỰ KIỆN 🌈", ultimate:"piraUlt",
+     skillSet:["dash","sink","rock","frenzy","whirlpool","leap","bitechain","bubbleShield","redEyes"],
+     note:"BOSS SỰ KIỆN! Piranha khổng lồ cầu vồng có đủ 3 chiêu của ao nhà và hồ sen, thêm đàn piranha cắn dây, xoáy nước, nhảy vồ, cắn liên hoàn, khiên bong bóng cầu vồng và mắt đỏ tăng tốc!"},
+    /* --- Chỉ ao vườn nhà mới có --- */
+    {id:"ung",  map:"ao", name:"Ủng cũ",      weight:4,  pts:0,   size:[0,0],    strength:.6,  body:"#8a5a2b", belly:"#a9743f", fin:"#6e4520", shape:"boot",   note:"Ủa… ai đánh rơi ủng xuống nước vậy?"},
+    {id:"rua",  map:"ao", name:"Rùa con",     weight:3,  pts:80,  size:[10,18],  strength:1.6, body:"#4d9e57", belly:"#cfe8a8", fin:"#357a3e", shape:"turtle", rare:"HIẾM", note:"Thương rùa con, mình thả bạn ấy về nước nhé!"},
+    {id:"vang", map:"ao", name:"Cá vàng may mắn", weight:2, pts:150, size:[10,18], strength:2.2, body:"#ffb703", belly:"#ffe08a", fin:"#fb8500", shape:"round", sparkle:true, rare:"★ SIÊU HIẾM ★", note:"Cá vàng may mắn! Hôm nay hên quá trời!"}
+  ];
+  var currentMap = "ao";
+  /* Cấp độ theo số cá đã câu + giá mua map mới bằng điểm */
+  var LEVELS = [
+    {need:0, name:"Tập sự"}, {need:5, name:"Câu thủ nhí"}, {need:12, name:"Cao thủ ao nhà"},
+    {need:22, name:"Chuyên gia hồ sen"}, {need:35, name:"Thám hiểm thế giới"},
+    {need:55, name:"Bậc thầy câu cá"}, {need:80, name:"Huyền thoại cần câu"}, {need:110, name:"Vua câu cá"}
+  ];
+  var MAP_COST = { sen:{level:2, price:200}, world:{level:4, price:600} };
+  var unlockedMaps = {ao:true, sen:false, world:false, event:true};
+  var level = 1;
+  function levelFor(caughtCount){
+    var lv = 1;
+    LEVELS.forEach(function(L, i){ if (caughtCount >= L.need) lv = i + 1; });
+    return lv;
+  }
+  var MAPS = {
+    ao:    {name:"Ao vườn nhà", icon:"🏡"},
+    sen:   {name:"Hồ sen", icon:"🪷"},
+    world: {name:"Cá thế giới", icon:"🌍"},
+    event: {name:"Sự kiện cầu vồng", icon:"🌈"}
+  };
+
+  /* ---------- Đồ câu: mồi ăn, cần, dây, chì, phao ---------- */
+  var GEAR = [
+    {key:"bait", label:"🍽️ Mồi ăn", items:[
+      {id:"giun", name:"🪱 Giun đất", wait:1, big:1, rare:1, fav:[], desc:"🪱 Giun đất: mồi quen thuộc, cá nào cũng thích."},
+      {id:"cam", name:"🍞 Cám thơm", wait:.62, big:.9, rare:1, fav:["chep","rophi","mevinh","calinh"], desc:"🍞 Cám thơm: cá ngửi thấy là bơi tới liền, cắn câu nhanh hơn!"},
+      {id:"tep", name:"🦐 Tép tươi", wait:.95, big:1.9, rare:1.3, fav:["loc","thatlat","catra","luon","bass","salmon","barra","bossao","bosssen","bosscroc","bosspiranha"], desc:"🦐 Tép tươi: cá to mê lắm, dễ câu được cá bự!"},
+      {id:"bap", name:"🌽 Bắp ngọt", wait:.85, big:1.2, rare:1.1, fav:["chep","rophi","cahe","taituong"], desc:"🌽 Bắp ngọt: cá chép, cá rô phi, cá he thích ăn nhất."},
+      {id:"hatsen", name:"🪷 Hạt sen đặc biệt", wait:1.1, big:1.4, rare:2.6, fav:["chepsen","vang","tomcang","arowana","axolotl","koi","bossao","bosssen","bosscroc","bosspiranha"], desc:"🪷 Hạt sen đặc biệt: mồi thần kỳ, cá hiếm cũng phải ghé thăm!"},
+      {id:"lure", name:"🎣 Mồi lure cá giả", wait:.9, big:1.7, rare:1.3, fav:["loc","loccauvong","bass","barra","salmon","bossao","bosscroc","bosspiranha"], desc:"🎣 Mồi lure: cá giả bơi lấp lánh, cá săn mồi như cá lóc, cá lóc cầu vồng lao tới đớp liền!"},
+      {id:"nhai", name:"🐸 Mồi nhái giả", wait:.95, big:1.5, rare:1.2, fav:["loc","loccon","loccauvong","loccauvongcon","tre","bossao","bosscroc"], desc:"🐸 Mồi nhái giả: nhái nhảy trên mặt nước, cá lóc và cá sấu mê tít!"}
+    ]},
+    {key:"hook", label:"🪝 Lưỡi câu", items:[
+      {id:"hook-thuong", name:"Lưỡi thường", windowMul:1, gainMul:1, fav:[], color:"#c0c8ce", width:3,
+       desc:"🪝 Lưỡi thường: lưỡi câu quen thuộc, cá nào cũng dính."},
+      {id:"hook-nho", name:"Lưỡi nhỏ xíu", windowMul:1.25, gainMul:.95, fav:["longtong","camuong","catram","loccon","cacanh","calinh","betta"], color:"#ffd23f", width:2.2,
+       desc:"🪝 Lưỡi nhỏ xíu: chuyên trị cá rỉa mồi và cá con, có thêm thời gian giật cần!"},
+      {id:"hook-to", name:"Lưỡi to khỏe", windowMul:.95, gainMul:1.12, fav:["loc","catra","loccauvong","sturgeon","bossao","bosssen"], color:"#8a97a3", width:4.2,
+       desc:"🪝 Lưỡi to khỏe: móc chắc cá to, kéo khỏe hơn hẳn!"},
+      {id:"hook-batieu", name:"Lưỡi ba tiêu", windowMul:1.05, gainMul:1.18, fav:["bosscroc","bosspiranha","bossao","bosssen","loccauvong"], color:"#F26522", width:3.6,
+       desc:"🪝 Lưỡi ba tiêu: ba mũi móc cùng lúc, boss cũng khó thoát!"},
+      {id:"hook-cauvong", name:"Lưỡi cầu vồng phát sáng", windowMul:1.2, gainMul:1.15, fav:["cacanh","loccauvong","loccauvongcon","chepsen","vang","bosscroc","bosspiranha"], color:"#7b2ff7", width:3.8,
+       desc:"🪝 Lưỡi cầu vồng phát sáng: sáng bảy màu dưới nước, cá cầu vồng và boss sự kiện mê lắm!"}
+    ]},
+    {key:"line", label:"🧵 Dây câu", items:[
+      {id:"thuong", name:"Dây thường", drain:1, width:2, color:"#ffffff", desc:"🧵 Dây thường: đủ dùng cho cá nhỏ."},
+      {id:"chac", name:"Dây chắc", drain:.82, width:3, color:"#ffffff", desc:"🧵 Dây chắc: cá kéo khó tuột hơn."},
+      {id:"sieuben", name:"Dây siêu bền", drain:.64, width:3.6, color:"#ffd23f", desc:"🧵 Dây siêu bền: cá tra to cũng không đứt nổi!"}
+    ]},
+    {key:"sinker", label:"⚖️ Chì", items:[
+      {id:"nhe", name:"Chì nhẹ", cast:0, wait:.9, deep:1, size:6, desc:"⚖️ Chì nhẹ: phao nổi gần bờ, cá cắn nhanh."},
+      {id:"vua", name:"Chì vừa", cast:36, wait:1, deep:1.08, size:9, desc:"⚖️ Chì vừa: thả xa hơn một chút, cá to hơn một chút."},
+      {id:"nang", name:"Chì nặng", cast:74, wait:1.08, deep:1.22, size:13, desc:"⚖️ Chì nặng: mồi chìm sâu giữa hồ, nơi cá to trú ẩn!"}
+    ]},
+    {key:"bobber", label:"🔴 Phao", items:[
+      {id:"tron", name:"Phao tròn đỏ", window:2100, top:"#e23b3b", stem:"#ffd23f", glow:0, desc:"🔴 Phao tròn đỏ: phao quen thuộc ở ao nhà."},
+      {id:"dai", name:"Phao dài", window:2700, top:"#0066B3", stem:"#ff8a3d", glow:0, desc:"🔵 Phao dài: nhìn rõ hơn, có thêm thời gian giật cần."},
+      {id:"sang", name:"Phao phát sáng", window:3400, top:"#16A34A", stem:"#ffe066", glow:.55, desc:"🟢 Phao phát sáng: sáng rực mặt nước, giật cần thong thả luôn!"}
+    ]}
+  ];
+  /* Cần câu riêng của từng map: câu cá kiếm điểm rồi đổi điểm mua cần */
+  var RODS_BY_MAP = {
+    ao: [
+      {id:"ao-tre", name:"Cần tre", price:0, gain:10.5, rare:1, color:"#7a4a21", width:6,
+       desc:"🎣 Cần tre: cần của ông bà ngày xưa, dẻo dai lắm."},
+      {id:"ao-truc", name:"Cần trúc vàng", price:150, gain:12.5, rare:1.2, color:"#c9a227", width:7,
+       desc:"🎣 Cần trúc vàng: nhẹ và chắc, kéo cá nhanh hơn!"},
+      {id:"ao-may", name:"⚙️ Cần câu máy ao nhà", price:250, gain:13.5, rare:1.3, color:"#0066B3", width:7, machine:true, auto:2,
+       desc:"⚙️ Cần câu máy: máy tự quay hỗ trợ kéo cá, ấn KÉO nhẹ tay hơn hẳn! Hợp với mồi lure và mồi nhái."},
+      {id:"ao-huyenthoai", name:"Cần ao nhà huyền thoại", price:350, gain:14.5, rare:1.7, color:"#F26522", width:8,
+       desc:"🎣 Cần ao nhà huyền thoại: kéo siêu nhanh, cá vàng may mắn cũng ghé thăm!"}
+    ],
+    sen: [
+      {id:"sen-hong", name:"Cần sen hồng", price:0, gain:11, rare:1, color:"#e04e86", width:6,
+       desc:"🎣 Cần sen hồng: cần riêng của hồ sen, xinh như hoa sen."},
+      {id:"sen-la", name:"Cần lá sen xanh", price:250, gain:13, rare:1.3, color:"#16A34A", width:7,
+       desc:"🎣 Cần lá sen xanh: dẻo như lá sen, kéo cá tra cũng không gãy!"},
+      {id:"sen-may", name:"⚙️ Cần câu máy hồ sen", price:400, gain:14, rare:1.4, color:"#e04e86", width:7, machine:true, auto:2.2,
+       desc:"⚙️ Cần câu máy hồ sen: máy quay êm ru, kéo cá lóc cầu vồng cũng nhẹ nhàng!"},
+      {id:"sen-vang", name:"Cần hoa sen vàng", price:600, gain:15, rare:1.9, color:"#d99a06", width:8,
+       desc:"🎣 Cần hoa sen vàng: cần quý nhất hồ sen, cá chép sen hồng mê lắm!"}
+    ],
+    world: [
+      {id:"world-bien", name:"Cần biển xanh", price:0, gain:11.5, rare:1, color:"#0066B3", width:6,
+       desc:"🎣 Cần biển xanh: cần ra khơi câu cá thế giới."},
+      {id:"world-sanho", name:"Cần san hô", price:400, gain:13.5, rare:1.4, color:"#ff7e5f", width:7,
+       desc:"🎣 Cần san hô: cứng cáp như san hô, kéo cá hồi Canada khỏe re!"},
+      {id:"world-may", name:"⚙️ Cần câu máy biển khơi", price:650, gain:15, rare:1.6, color:"#2b8fd6", width:7, machine:true, auto:2.4,
+       desc:"⚙️ Cần câu máy biển khơi: máy quay mạnh, cá tầm Nga cũng phải lên bờ!"},
+      {id:"world-rong", name:"Cần rồng vàng thế giới", price:900, gain:16, rare:2.1, color:"#b8860b", width:8,
+       desc:"🎣 Cần rồng vàng thế giới: cần mạnh nhất, cá rồng vàng cũng phải nể!"}
+    ],
+    event: [
+      {id:"event-cauvong", name:"Cần cầu vồng", price:0, gain:13, rare:1, color:"#7b2ff7", width:7,
+       desc:"🎣 Cần cầu vồng: cần riêng của khu sự kiện, đủ sức đấu hai boss cầu vồng!"},
+      {id:"event-sau", name:"Cần vảy sấu cầu vồng", price:500, gain:15, rare:1, color:"#16A34A", width:8,
+       desc:"🎣 Cần vảy sấu cầu vồng: cứng như vảy cá sấu, kéo boss nhanh hơn hẳn!"},
+      {id:"event-may", name:"⚙️ Cần câu máy cầu vồng", price:750, gain:16, rare:1, color:"#7b2ff7", width:8, machine:true, auto:2.6,
+       desc:"⚙️ Cần câu máy cầu vồng: máy tự quay cực mạnh, đấu boss sự kiện đỡ mỏi tay!"},
+      {id:"event-rang", name:"Cần răng piranha", price:1000, gain:17, rare:1, color:"#e23b3b", width:8,
+       desc:"🎣 Cần răng piranha: cần mạnh nhất sự kiện, boss cầu vồng cũng phải sợ!"}
+    ]
+  };
+  var ownedRods = {"ao-tre":true, "sen-hong":true, "world-bien":true, "event-cauvong":true};
+  var chosenRod = {ao:RODS_BY_MAP.ao[0], sen:RODS_BY_MAP.sen[0], world:RODS_BY_MAP.world[0], event:RODS_BY_MAP.event[0]};
+  var selected = {};
+  GEAR.forEach(function(cat){ selected[cat.key] = cat.items[0]; });
+  selected.rod = chosenRod.ao;
+
+  function pickFish(){
+    var pool = FISH.filter(function(f){ return f.map === currentMap; });
+    var weights = pool.map(function(f){
+      var w = f.weight;
+      if (selected.bait.fav.indexOf(f.id) >= 0) w *= 2.2;
+      if (selected.hook && selected.hook.fav.indexOf(f.id) >= 0) w *= 1.8;
+      if (f.pts >= 40) w *= selected.bait.big;
+      if (f.pts >= 100) w *= selected.bait.rare * selected.rod.rare;
+      return w;
+    });
+    var total = weights.reduce(function(a,b){return a+b;},0), r = Math.random()*total;
+    for (var i=0;i<pool.length;i++){ r -= weights[i]; if (r<=0) return pool[i]; }
+    return pool[0];
+  }
+
+  /* ---------- Vẽ cá bằng SVG ---------- */
+  function fishSVG(f, w){
+    var h = Math.round(w*0.62), inner = "";
+    if (f.shape === "boot"){
+      inner = '<path d="M38 8 h26 v34 q26 4 34 16 q3 8 -6 10 H40 q-8 0 -8 -10 Z" fill="'+f.body+'"/>'
+            + '<rect x="34" y="2" width="34" height="12" rx="5" fill="'+f.fin+'"/>'
+            + '<path d="M32 60 h66 q6 8 -4 10 H38 q-8 -2 -6 -10Z" fill="#5c3a17"/>';
+      return '<svg viewBox="0 0 110 78" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    if (f.shape === "turtle"){
+      inner = '<ellipse cx="52" cy="42" rx="36" ry="24" fill="'+f.body+'"/>'
+            + '<path d="M24 42 a30 20 0 0 1 56 0 Z" fill="'+f.fin+'"/>'
+            + '<path d="M38 26 l14 12 14 -12 M38 50 l14 -12 14 12" stroke="'+f.belly+'" stroke-width="3" fill="none"/>'
+            + '<circle cx="94" cy="40" r="11" fill="'+f.belly+'"/><circle cx="98" cy="37" r="2.4" fill="#26221f"/>'
+            + '<path d="M98 44 q4 3 8 0" stroke="#357a3e" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+            + '<ellipse cx="34" cy="64" rx="10" ry="6" fill="'+f.belly+'"/><ellipse cx="70" cy="64" rx="10" ry="6" fill="'+f.belly+'"/>';
+      return '<svg viewBox="0 0 112 78" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    if (f.shape === "eel"){
+      inner = '<path d="M14 52 Q36 26 58 44 Q80 62 104 34" stroke="'+f.body+'" stroke-width="17" fill="none" stroke-linecap="round"/>'
+            + '<path d="M14 56 Q36 32 58 48 Q80 64 102 40" stroke="'+f.belly+'" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>'
+            + '<circle cx="106" cy="32" r="10" fill="'+f.body+'"/><circle cx="109" cy="29" r="2.6" fill="#26221f"/>'
+            + '<path d="M110 37 q5 3 9 0" stroke="'+f.fin+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+      return '<svg viewBox="0 0 124 78" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    if (f.shape === "shrimp"){
+      inner = '<path d="M34 58 Q22 30 52 20 Q86 10 100 32" stroke="'+f.body+'" stroke-width="15" fill="none" stroke-linecap="round"/>'
+            + '<path d="M40 46 q6 4 12 2 M52 32 q7 3 13 0 M70 24 q7 2 12 6" stroke="'+f.fin+'" stroke-width="3.4" fill="none"/>'
+            + '<path d="M34 58 L16 70 M34 58 L14 52 M36 62 L24 74" stroke="'+f.fin+'" stroke-width="5" fill="none" stroke-linecap="round"/>'
+            + '<circle cx="102" cy="34" r="9" fill="'+f.body+'"/><circle cx="105" cy="31" r="2.6" fill="#26221f"/>'
+            + '<path d="M108 26 Q122 12 118 2 M104 24 Q112 6 104 -2" stroke="'+f.fin+'" stroke-width="3" fill="none" stroke-linecap="round"/>'
+            + '<ellipse cx="98" cy="56" rx="13" ry="8" fill="'+f.fin+'" transform="rotate(-28 98 56)"/>'
+            + '<ellipse cx="76" cy="64" rx="11" ry="7" fill="'+f.body+'" transform="rotate(-18 76 64)"/>';
+      return '<svg viewBox="0 0 124 82" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    if (f.shape === "crab"){
+      inner = '<g stroke="'+f.fin+'" stroke-width="5" fill="none" stroke-linecap="round">'
+            + '<path d="M34 52 L16 64 M36 60 L20 74 M90 52 L108 64 M88 60 L104 74"/></g>'
+            + '<ellipse cx="62" cy="44" rx="34" ry="22" fill="'+f.body+'"/>'
+            + '<path d="M36 38 q26 -14 52 0" stroke="'+f.fin+'" stroke-width="4" fill="none"/>'
+            + '<circle cx="24" cy="24" r="13" fill="'+f.body+'"/><circle cx="100" cy="24" r="13" fill="'+f.body+'"/>'
+            + '<path d="M24 13 l6 10 M100 13 l-6 10" stroke="'+f.fin+'" stroke-width="4" stroke-linecap="round"/>'
+            + '<circle cx="52" cy="34" r="4" fill="#fff"/><circle cx="52" cy="34" r="2.2" fill="#26221f"/>'
+            + '<circle cx="72" cy="34" r="4" fill="#fff"/><circle cx="72" cy="34" r="2.2" fill="#26221f"/>'
+            + '<path d="M54 50 q8 6 16 0" stroke="'+f.fin+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      return '<svg viewBox="0 0 124 82" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    if (f.shape === "axolotl"){
+      inner = '<path d="M22 48 Q44 30 72 38 L96 30 Q104 44 94 54 Q60 68 30 60 Q16 56 22 48Z" fill="'+f.body+'"/>'
+            + '<path d="M24 50 Q10 40 6 52 Q14 62 28 58Z" fill="'+f.fin+'"/>'
+            + '<g stroke="'+f.fin+'" stroke-width="5" stroke-linecap="round"><path d="M86 30 l10 -12 M94 34 l14 -8 M98 42 l15 -2"/></g>'
+            + '<circle cx="88" cy="42" r="3.2" fill="#26221f"/>'
+            + '<path d="M92 50 q6 5 12 1" stroke="#d14e86" stroke-width="3" fill="none" stroke-linecap="round"/>'
+            + '<circle cx="98" cy="48" r="5" fill="#ff8fab" opacity=".75"/>'
+            + '<ellipse cx="44" cy="64" rx="9" ry="5" fill="'+f.fin+'"/><ellipse cx="74" cy="62" rx="9" ry="5" fill="'+f.fin+'"/>';
+      return '<svg viewBox="0 0 124 78" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    if (f.shape === "pleco"){
+      inner = '<path d="M18 39 L4 22 Q12 39 4 56Z" fill="'+f.fin+'"/>'
+        + '<ellipse cx="62" cy="39" rx="46" ry="21" fill="'+f.body+'"/>'
+        + '<path d="M44 22 Q62 4 84 20 Q64 28 44 22Z" fill="'+f.fin+'"/>'
+        + '<path d="M52 54 q14 12 26 4 q-14 10 -28 2Z" fill="'+f.fin+'" opacity=".9"/>';
+      var psp = [[36,32],[52,26],[68,32],[44,46],[62,48],[80,42],[92,32],[30,44]];
+      psp.forEach(function(p){ inner += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.6" fill="'+f.belly+'" opacity=".75"/>'; });
+      inner += '<ellipse cx="102" cy="46" rx="11" ry="8" fill="'+f.belly+'"/>'
+        + '<ellipse cx="102" cy="46" rx="6" ry="4.4" fill="'+f.fin+'"/>' /* miệng giác hút lau kiếng */
+        + '<circle cx="96" cy="30" r="4" fill="#fff"/><circle cx="97" cy="30" r="2.2" fill="#26221f"/>';
+      return '<svg viewBox="0 0 124 78" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    if (f.shape === "guppy"){
+      var gcols = ["#e23b3b","#F26522","#ffd23f","#16A34A","#0066B3","#7b2ff7"];
+      inner = "";
+      for (var gi=0;gi<6;gi++){ /* đuôi voan cầu vồng xòe rộng */
+        inner += '<path d="M52 39 Q'+(22-gi*3)+' '+(8+gi*11)+' '+(4+((gi%2)*8))+' '+(4+gi*13)
+               + ' Q'+(30-gi*2)+' '+(22+gi*7)+' 52 39Z" fill="'+gcols[gi]+'" opacity=".72"/>';
+      }
+      inner += '<ellipse cx="76" cy="39" rx="30" ry="15" fill="'+f.body+'"/>'
+        + '<path d="M56 48 Q80 60 102 46 Q80 54 60 52Z" fill="'+f.belly+'"/>'
+        + '<path d="M66 26 Q80 12 94 24 Q80 30 66 26Z" fill="'+gcols[5]+'" opacity=".85"/>'
+        + '<path d="M78 50 q12 12 22 8 q-8 10 -20 2Z" fill="'+gcols[1]+'" opacity=".85"/>'
+        + '<circle cx="96" cy="34" r="4.4" fill="#fff"/><circle cx="97" cy="34" r="2.5" fill="#26221f"/>'
+        + '<circle cx="102" cy="42" r="5" fill="#ffb59e" opacity=".85"/>'
+        + '<path d="M100 44 q5 4 10 0" stroke="#d14e86" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+        + '<g fill="#fff3b0"><path d="M112 12 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8Z"/>'
+        + '<path d="M20 66 l1.5 3.8 3.8 1.5 -3.8 1.5 -1.5 3.8 -1.5 -3.8 -3.8 -1.5 3.8 -1.5Z"/></g>';
+      return '<svg viewBox="0 0 124 82" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    if (f.shape === "croc" || f.shape === "piranha"){
+      var rb = ["#e23b3b","#F26522","#ffd23f","#16A34A","#0066B3","#7b2ff7"];
+      var spark = '<g fill="#fff3b0"><path d="M14 10 l2.2 5.6 5.6 2.2 -5.6 2.2 -2.2 5.6 -2.2 -5.6 -5.6 -2.2 5.6 -2.2Z"/>'
+                + '<path d="M126 6 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8Z"/></g>';
+      if (f.shape === "croc"){
+        inner = '<path d="M8 44 Q2 30 16 26 L34 34 Q20 40 14 52Z" fill="'+rb[5]+'"/>' /* đuôi */
+          + '<path d="M14 52 Q30 62 58 60 L104 56 Q124 54 126 46 Q124 36 102 33 L52 30 Q24 32 14 44Z" fill="'+rb[3]+'"/>';
+        for (var ci=0;ci<6;ci++){ /* vảy cầu vồng dọc thân */
+          inner += '<path d="M'+(30+ci*13)+' 31 q7 14 0 28" stroke="'+rb[ci]+'" stroke-width="7" fill="none" opacity=".85"/>';
+        }
+        inner += '<path d="M28 58 Q66 66 108 56 Q70 62 34 62Z" fill="'+f.belly+'"/>' /* bụng */
+          + '<g fill="#ffd23f"><path d="M34 30 l6 -11 6 10Z"/><path d="M52 29 l6 -12 6 11Z"/><path d="M70 29 l6 -12 6 11Z"/><path d="M88 30 l6 -10 5 9Z"/></g>' /* gai lưng */
+          + '<ellipse cx="46" cy="62" rx="11" ry="6" fill="'+rb[4]+'"/><ellipse cx="92" cy="60" rx="11" ry="6" fill="'+rb[1]+'"/>' /* chân */
+          + '<path d="M104 34 L140 40 Q146 44 140 48 L106 54 Q98 44 104 34Z" fill="'+rb[3]+'"/>' /* mõm */
+          + '<path d="M108 44 L140 45" stroke="#14532d" stroke-width="3.4" stroke-linecap="round"/>';
+        for (var ti=0;ti<5;ti++){ /* răng nhọn */
+          inner += '<path d="M'+(112+ti*6)+' 45 l3 8 3 -8Z" fill="#ffffff"/>';
+        }
+        inner += '<circle cx="108" cy="30" r="8" fill="'+rb[2]+'"/><circle cx="109" cy="30" r="4" fill="#fff"/>'
+          + '<circle cx="110" cy="30" r="2.2" fill="#e23b3b"/>'
+          + '<path d="M100 21 l15 5" stroke="#14532d" stroke-width="4" stroke-linecap="round"/>' /* mày dữ */
+          + '<circle cx="136" cy="39" r="2.4" fill="#14532d"/>' + spark;
+        return '<svg viewBox="0 0 150 78" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+      }
+      /* piranha khổng lồ */
+      inner = '<path d="M30 39 L6 16 Q14 39 6 62Z" fill="'+rb[5]+'"/>' /* đuôi */
+        + '<ellipse cx="72" cy="39" rx="46" ry="30" fill="'+rb[0]+'"/>';
+      for (var pi=0;pi<6;pi++){ /* sọc cầu vồng */
+        inner += '<path d="M'+(42+pi*11)+' 14 q8 25 0 50" stroke="'+rb[pi]+'" stroke-width="7" fill="none" opacity=".8"/>';
+      }
+      inner += '<path d="M40 58 Q74 74 108 56 Q76 66 46 64Z" fill="'+f.belly+'" opacity=".9"/>'
+        + '<path d="M58 12 Q76 -2 94 12 Q76 18 58 12Z" fill="'+rb[4]+'"/>' /* vây lưng */
+        + '<path d="M66 54 q16 12 6 20 q-16 -3 -18 -16Z" fill="'+rb[1]+'"/>' /* vây ngực */
+        + '<path d="M96 46 Q116 44 118 52 Q112 64 94 62 Q88 53 96 46Z" fill="#8f1d1d"/>'; /* hàm */
+      for (var pj=0;pj<4;pj++){ /* răng tam giác trên + dưới */
+        inner += '<path d="M'+(98+pj*5)+' 48 l2.6 8 2.6 -8Z" fill="#ffffff"/>'
+               + '<path d="M'+(100+pj*5)+' 61 l2.4 -7 2.4 7Z" fill="#ffffff"/>';
+      }
+      inner += '<circle cx="100" cy="30" r="7" fill="#fff"/><circle cx="101" cy="30" r="3.6" fill="#e23b3b"/>'
+        + '<circle cx="102" cy="30" r="1.7" fill="#26221f"/>'
+        + '<path d="M91 21 l16 6" stroke="#7f1d1d" stroke-width="4.4" stroke-linecap="round"/>' + spark;
+      return '<svg viewBox="0 0 130 82" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+    }
+    var long = f.shape === "long", flat = f.shape === "flat";
+    var bx = long ? 58 : 56, brx = long ? 46 : (flat ? 40 : 42), bry = long ? 17 : (flat ? 26 : 23);
+    var tailX = bx - brx;
+    inner += '<path d="M'+(tailX+6)+' 39 L'+(tailX-20)+' '+(39-bry-4)+' Q'+(tailX-8)+' 39 '+(tailX-20)+' '+(39+bry+4)+' Z" fill="'+f.fin+'"/>';
+    inner += '<ellipse cx="'+bx+'" cy="39" rx="'+brx+'" ry="'+bry+'" fill="'+f.body+'"/>';
+    inner += '<path d="M'+(bx-brx+8)+' 46 Q'+bx+' '+(39+bry+4)+' '+(bx+brx-10)+' 44 Q'+bx+' 56 '+(bx-brx+8)+' 46Z" fill="'+f.belly+'" opacity=".85"/>';
+    inner += '<path d="M'+(bx-14)+' '+(39-bry+4)+' Q'+bx+' '+(39-bry-12)+' '+(bx+18)+' '+(39-bry+6)+' Q'+bx+' '+(39-bry+12)+' '+(bx-14)+' '+(39-bry+4)+'Z" fill="'+f.fin+'"/>';
+    inner += '<path d="M'+(bx+8)+' 48 q14 10 6 18 q-14 -2 -16 -14Z" fill="'+f.fin+'" opacity=".9"/>';
+    if (f.stripes){
+      for (var i=0;i<4;i++){
+        var sx = bx-24+i*14;
+        inner += '<path d="M'+sx+' '+(39-bry+6)+' q6 '+bry+' 0 '+(bry*2-12)+'" stroke="'+f.fin+'" stroke-width="5" fill="none" opacity=".55"/>';
+      }
+    }
+    if (f.spots){
+      var sp = [[-26,-6],[-8,4],[8,-8],[22,2],[-16,8],[14,9]];
+      sp.forEach(function(p){ inner += '<circle cx="'+(bx+p[0])+'" cy="'+(39+p[1])+'" r="4.5" fill="'+f.fin+'" opacity=".6"/>'; });
+    }
+    if (f.rainbow){
+      var rcols = ["#e23b3b","#F26522","#ffd23f","#16A34A","#0066B3","#7b2ff7"];
+      for (var ri=0;ri<6;ri++){
+        var rx = bx-30+ri*11;
+        inner += '<path d="M'+rx+' '+(39-bry+5)+' q7 '+bry+' 0 '+(bry*2-10)+'" stroke="'+rcols[ri]+'" stroke-width="6" fill="none" opacity=".8"/>';
+      }
+    }
+    inner += '<path d="M'+(bx+brx-22)+' '+(39-bry+8)+' q8 '+bry+' 0 '+(bry*2-16)+'" stroke="'+f.fin+'" stroke-width="3.4" fill="none" opacity=".7"/>';
+    inner += '<circle cx="'+(bx+brx-13)+'" cy="33" r="4.6" fill="#fff"/><circle cx="'+(bx+brx-12)+'" cy="33" r="2.6" fill="#26221f"/>';
+    inner += '<path d="M'+(bx+brx-4)+' 44 q-5 4 -11 2" stroke="'+f.fin+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    if (f.whiskers){
+      inner += '<path d="M'+(bx+brx-2)+' 42 q16 -4 24 -14 M'+(bx+brx-2)+' 47 q16 2 25 10" stroke="#33383f" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    }
+    if (f.boss){
+      var mx2 = bx+brx-2;
+      inner += '<path d="M'+(mx2-16)+' 47 l4 8 4 -7 4 8 4 -9Z" fill="#ffffff"/>';
+      inner += '<path d="M'+(bx+brx-24)+' 24 l16 6" stroke="#16280f" stroke-width="4.4" stroke-linecap="round"/>';
+      inner += '<circle cx="'+(bx+brx-12)+'" cy="33" r="2" fill="#e23b3b"/>';
+      inner += '<path d="M'+(bx-16)+' '+(39-bry-8)+' l5 -13 8 9 7 -14 7 14 8 -9 5 13Z" fill="#ffd23f" stroke="#d99a06" stroke-width="2"/>';
+      inner += '<path d="M'+(bx-30)+' 30 l12 8 M'+(bx-18)+' 28 l-10 12" stroke="#e23b3b" stroke-width="3" stroke-linecap="round" opacity=".8"/>';
+    }
+    if (f.sparkle){
+      inner += '<g fill="#fff3b0"><path d="M18 12 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4Z"/>'
+             + '<path d="M96 8 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8Z"/>'
+             + '<path d="M104 56 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6Z"/></g>';
+    }
+    return '<svg viewBox="0 0 124 78" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
+  }
+
+  /* ---------- Bộ sưu tập ---------- */
+  var counts = {};
+  FISH.forEach(function(f){ counts[f.id] = 0; });
+  var grid = $("grid");
+  FISH.forEach(function(f){
+    var d = document.createElement("div");
+    d.className = "slot" + (f.map === "sen" ? " senFish" : f.map === "world" ? " worldFish" : "")
+      + (f.boss ? " bossFish" : "") + (f.eventBoss ? " eventFish" : "");
+    d.id = "slot-" + f.id;
+    var tag = f.country ? f.country
+      : f.map === "event" ? "🌈 Sự kiện cầu vồng"
+      : f.map === "sen" ? "🪷 Hồ sen" : "🏡 Ao vườn nhà";
+    d.innerHTML = fishSVG(f, 82)
+      + '<div class="name">' + f.name + '</div>'
+      + '<div class="mapTag">' + tag + '</div>'
+      + (f.rare ? '<div class="rare">' + f.rare + '</div>' : '')
+      + '<div class="count" id="count-' + f.id + '">Chưa câu được</div>';
+    grid.appendChild(d);
+  });
+
+  /* ---------- Âm thanh ---------- */
+  var audio = null, soundOn = true;
+  function ac(){
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+    if (audio && audio.state === "suspended") audio.resume();
+    return audio;
+  }
+  function tone(freq, dur, type, vol, delay, slideTo){
+    if (!soundOn) return; var ctx = ac(); if (!ctx) return;
+    var t = ctx.currentTime + (delay || 0);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol || .18, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  function splash(vol){
+    if (!soundOn) return; var ctx = ac(); if (!ctx) return;
+    var len = ctx.sampleRate * .28, buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var flt = ctx.createBiquadFilter(); flt.type = "lowpass"; flt.frequency.value = 900;
+    var g = ctx.createGain(); g.gain.value = vol || .22;
+    src.connect(flt); flt.connect(g); g.connect(ctx.destination); src.start();
+  }
+  $("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔊" : "🔇";
+    if (soundOn) tone(660, .12, "sine", .15);
+  });
+
+  /* ---------- Trạng thái game ---------- */
+  var state = "idle"; // idle | casting | waiting | bite | reeling | reveal
+  var score = 0, caught = 0, bestSize = 0, bestName = "";
+  /* Số lượt chơi: lưu trong trình duyệt để lần sau mở game vẫn còn */
+  var plays = 0;
+  try { plays = parseInt(localStorage.getItem("ao-vuon-nha-luot-choi"), 10) || 0; } catch(e){}
+  $("plays").textContent = plays;
+  function countPlay(){
+    plays++;
+    $("plays").textContent = plays;
+    try { localStorage.setItem("ao-vuon-nha-luot-choi", String(plays)); } catch(e){}
+  }
+  var bobber = {x:0, y:0, baseY:0};
+  var currentFish = null, timers = [], reel = 0, reelRAF = null, lastTick = 0;
+  /* Boss: gộp chiêu của hai khu (bơi nhanh / nằm yên dưới hồ / nấp bên tảng đá).
+     Boss sự kiện có tất cả chiêu đó + 6 chiêu riêng + 1 chiêu cuối khi nổi giận. */
+  var BOSS_SKILLS = {
+    /* --- 3 chiêu chung của ao nhà + hồ sen --- */
+    dash:{status:"⚡ BOSS bơi nhanh trên mặt nước!", move:"dash", dur:2400, drain:1.45, gain:.8,
+      hint:"Boss lao vun vút kéo tuột dây! Ấn KÉO liên tục, nhanh hơn nữa!", tone:[523,1047,"sawtooth"]},
+    sink:{status:"🌊 BOSS nằm yên dưới hồ!", move:"sink", dur:2800, drain:.55, gain:.45,
+      hint:"Boss chìm yên dưới đáy, nặng như tảng đá. Ấn KÉO liên tục để nhích dần lên!", tone:[196,98,"sine"]},
+    rock:{status:"🪨 BOSS nấp yên bên tảng đá!", move:"rock", dur:2800, drain:1.3, gain:.85,
+      hint:"Boss nấp bên tảng đá hồi sức, dây sắp tuột! Ấn KÉO thật nhanh kéo nó ra!", tone:[262,175,"triangle"]},
+    /* --- Chiêu riêng của Cá Sấu Ngoạ Tiễn Cầu Vồng --- */
+    tailwhip:{status:"🌊 CÁ SẤU quẫy đuôi tạo sóng!", move:"wave", dur:2500, drain:1.5, gain:.75,
+      hint:"Sóng to đẩy phao đi xa! Ấn KÉO liên tục giữ dây thật chắc!", tone:[330,660,"sine"]},
+    deathroll:{status:"🌀 CÁ SẤU lăn xoáy tử thần!", move:"circle", dur:2800, drain:1.35, gain:.55,
+      hint:"Cá sấu lăn vòng vòng làm dây xoắn lại! Kéo đều tay, đừng dừng!", tone:[440,110,"sawtooth"]},
+    snap:{status:"🦷 CÁ SẤU đớp hàm răng cầu vồng!", move:"jitter", dur:2200, drain:1.7, gain:.8,
+      hint:"Hàm răng đớp cạch cạch sát dây câu! Ấn KÉO thật nhanh kẻo đứt dây!", tone:[880,440,"square"]},
+    spray:{status:"🌈 CÁ SẤU phun nước cầu vồng!", move:"spray", dur:2600, drain:1.1, gain:.65,
+      hint:"Nước cầu vồng phun mù mịt che mất phao! Vẫn ấn KÉO liên tục nhé!", tone:[659,1319,"sine"]},
+    roar:{status:"📣 CÁ SẤU gầm rung cả mặt hồ!", move:"wave", dur:2400, drain:1.3, gain:.7,
+      hint:"Tiếng gầm làm mặt nước rung bần bật! Giữ chặt cần, kéo liên tục!", tone:[98,196,"sawtooth"]},
+    rainbowArrow:{status:"🏹 CÁ SẤU phóng tiễn cầu vồng!", move:"arrow", dur:2400, drain:1.4, gain:.6,
+      hint:"Tiễn cầu vồng bay vèo vèo kéo phao chạy loạn! Ấn KÉO nhanh hơn nữa!", tone:[1047,2093,"triangle"]},
+    crocUlt:{status:"🌈 CHIÊU CUỐI: NGOẠ TIỄN CẦU VỒNG!!!", move:"arrow", dur:3400, drain:1.55, gain:.5,
+      hint:"Chiêu cuối mạnh nhất của cá sấu! Dùng Làm Choáng / Làm Yếu nếu có, kéo hết sức!", tone:[147,1175,"sawtooth"]},
+    /* --- Chiêu riêng của Cá Piranha Khổng Lồ Cầu Vồng --- */
+    frenzy:{status:"🐟 Đàn piranha con cắn dây!", move:"jitter", dur:2600, drain:1.6, gain:.75,
+      hint:"Cả đàn piranha con bu vào cắn dây! Kéo nhanh kẻo dây đứt!", tone:[1175,587,"square"]},
+    whirlpool:{status:"🌪️ PIRANHA tạo xoáy nước!", move:"circleRev", dur:2800, drain:1.3, gain:.55,
+      hint:"Xoáy nước cuốn phao vòng vòng! Ấn KÉO liên tục thoát khỏi xoáy!", tone:[392,98,"sine"]},
+    leap:{status:"🐬 PIRANHA nhảy vồ lên mặt nước!", move:"leap", dur:2400, drain:1.45, gain:.7,
+      hint:"Piranha nhảy vồ đớp mồi trên không! Kéo ngay khi nó rơi xuống nước!", tone:[523,1568,"triangle"]},
+    bitechain:{status:"🦷 PIRANHA cắn liên hoàn!", move:"jerk", dur:2400, drain:1.75, gain:.8,
+      hint:"Răng cắn cạch cạch liên hồi! Ấn KÉO thật nhanh, đừng để tuột!", tone:[1568,784,"square"]},
+    bubbleShield:{status:"🫧 PIRANHA dựng khiên bong bóng cầu vồng!", move:"still", dur:3000, drain:.6, gain:.4,
+      hint:"Khiên bong bóng làm kéo nặng trĩu. Kiên nhẫn ấn KÉO, khiên sắp vỡ rồi!", tone:[880,1760,"sine"]},
+    redEyes:{status:"👁️ PIRANHA mắt đỏ tăng tốc!", move:"dashFast", dur:2200, drain:1.65, gain:.75,
+      hint:"Mắt đỏ rực, piranha bơi nhanh gấp đôi! Kéo liên tục, nhanh tay lên!", tone:[659,1319,"sawtooth"]},
+    piraUlt:{status:"🌈 CHIÊU CUỐI: BÃO RĂNG CẦU VỒNG!!!", move:"jitter", dur:3400, drain:1.65, gain:.5,
+      hint:"Bão răng cầu vồng mạnh nhất! Dùng Làm Choáng / Làm Yếu nếu có, kéo hết sức!", tone:[175,1397,"sawtooth"]}
+  };
+  function bossCls(){ return currentFish && currentFish.eventBoss ? "rainbow" : "boss"; }
+  var bossSkill = null, bossSkillEnd = 0, nextBossSkillAt = 0, lastBossSkill = "";
+  var bossStunUntil = 0, bossEnraged = false, weakenUntil = 0, justUnlockedSkill = "";
+  /* Kỹ năng người chơi: câu được boss mới mở khóa */
+  var skillCdUntil = {power:0, whirl:0};
+  var SKILLS = {
+    power:{btn:"skillPower", name:"🌿 Làm Yếu Sức Cá", cd:14000, unlockFish:"bossao",
+           locked:"🔒 Làm Yếu Sức Cá<small>Thắng BOSS Lóc Chúa Ao Nhà để mở khóa</small>",
+           ready:"🌿 Làm Yếu Sức Cá<small>Cá yếu đi 6 giây, kéo nhẹ hơn hẳn!</small>"},
+    whirl:{btn:"skillWhirl", name:"🌀 Làm Choáng Cá", cd:12000, unlockFish:"bosssen",
+           locked:"🔒 Làm Choáng Cá<small>Thắng BOSS Tra Chúa Hồ Sen để mở khóa</small>",
+           ready:"🌀 Làm Choáng Cá<small>Cá choáng 3 giây, không tuột dây!</small>"}
+  };
+  function skillUnlocked(key){ return counts[SKILLS[key].unlockFish] > 0; }
+  var skillRenderKey = "";
+  function renderSkills(){
+    var now = performance.now();
+    var key = state + "|" + skillUnlocked("power") + skillUnlocked("whirl")
+      + "|" + Math.max(0, Math.ceil((skillCdUntil.power-now)/1000))
+      + "|" + Math.max(0, Math.ceil((skillCdUntil.whirl-now)/1000));
+    if (key === skillRenderKey) return;
+    skillRenderKey = key;
+    $("skillPull").disabled = state !== "reeling";
+    $("skillPull").innerHTML = state === "reeling"
+      ? "🎣 Kéo! Kéo!<small>Ấn liên tục, đừng dừng tay!</small>"
+      : "🎣 Kéo<small>Ấn liên tục khi dính cá</small>";
+    $("skillJerk").disabled = state !== "bite";
+    $("skillJerk").innerHTML = state === "bite"
+      ? "⚡ GIẬT NGAY!<small>Phao chìm rồi, giật liền!</small>"
+      : "⚡ Giật<small>Giật ngay khi phao chìm hẳn</small>";
+    Object.keys(SKILLS).forEach(function(k){
+      var sk = SKILLS[k], b = $(sk.btn);
+      if (!skillUnlocked(k)){ b.innerHTML = sk.locked; b.disabled = true; return; }
+      var left = Math.ceil((skillCdUntil[k] - now)/1000);
+      if (left > 0){ b.innerHTML = sk.name + "<small>Đang hồi chiêu… " + left + " giây</small>"; b.disabled = true; }
+      else { b.innerHTML = sk.ready; b.disabled = state !== "reeling"; }
+    });
+  }
+  $("skillPull").addEventListener("click", function(){ if (state === "reeling") btn.click(); });
+  $("skillJerk").addEventListener("click", function(){ if (state === "bite") btn.click(); });
+  function hideBoss(){
+    bossSkill = null; bossEnraged = false; bossStunUntil = 0;
+    $("bossLayer").style.display = "none";
+    document.querySelector(".sceneWrap").classList.remove("shake");
+  }
+  $("skillPower").addEventListener("click", function(){
+    if (state !== "reeling" || !skillUnlocked("power") || performance.now() < skillCdUntil.power) return;
+    skillCdUntil.power = performance.now() + SKILLS.power.cd;
+    weakenUntil = performance.now() + 6000;
+    setStatus("🌿 LÀM YẾU SỨC CÁ! Kéo mau!", "boss");
+    hint.textContent = "Cá yếu đi rồi, sức kéo tuột giảm hẳn trong 6 giây. Ấn KÉO liên tục nào!";
+    splash(.24); ripple(bobber.x, bobber.y+6, true); splashDrops(bobber.x, bobber.y, 14);
+    tone(659, .3, "triangle", .2, 0, 330); tone(440, .35, "triangle", .18, .16, 262);
+    if (navigator.vibrate) navigator.vibrate(50);
+    renderSkills();
+  });
+  $("skillWhirl").addEventListener("click", function(){
+    if (state !== "reeling" || !skillUnlocked("whirl") || performance.now() < skillCdUntil.whirl) return;
+    skillCdUntil.whirl = performance.now() + SKILLS.whirl.cd;
+    bossStunUntil = performance.now() + 3000;
+    bossSkill = null;
+    nextBossSkillAt = bossStunUntil + 900;
+    setStatus("🌀 LÀM CHOÁNG CÁ! Kéo mau!", "boss");
+    splash(.32); ripple(bobber.x, bobber.y+6, true); ripple(bobber.x, bobber.y+6, true);
+    splashDrops(bobber.x, bobber.y, 22);
+    tone(880, .4, "sine", .2, 0, 220); tone(1175, .35, "sine", .16, .12, 330);
+    if (navigator.vibrate) navigator.vibrate([40,40,40]);
+    renderSkills();
+  });
+  var ROD_TIP = {x:338, y:178};
+
+  var statusEl = $("status"), btn = $("actionBtn"), hint = $("hint");
+  function setStatus(text, cls){
+    statusEl.textContent = text;
+    statusEl.className = cls || "";
+    statusEl.classList.add("pop");
+    setTimeout(function(){ statusEl.classList.remove("pop"); }, 160);
+  }
+  function later(fn, ms){ var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+  /* ---------- Đồ câu: chọn mồi / cần / dây / chì / phao ---------- */
+  function applyGear(){
+    $("rodPath").setAttribute("stroke", selected.rod.color);
+    $("rodPath").setAttribute("stroke-width", selected.rod.width || 6);
+    var line = $("line");
+    line.setAttribute("stroke", selected.line.color);
+    line.setAttribute("stroke-width", selected.line.width);
+    $("bobberTop").setAttribute("fill", selected.bobber.top);
+    $("bobberStem").setAttribute("fill", selected.bobber.stem);
+    $("bobberGlow").setAttribute("opacity", selected.bobber.glow);
+    var sk = $("sinker"), sz = selected.sinker.size;
+    sk.setAttribute("x", -sz/2); sk.setAttribute("width", sz);
+    sk.setAttribute("height", sz + 3);
+    if (selected.hook){
+      $("hookShape").setAttribute("stroke", selected.hook.color);
+      $("hookShape").setAttribute("stroke-width", selected.hook.width);
+    }
+    var reelEl = $("rodReel");
+    if (reelEl){
+      reelEl.setAttribute("r", selected.rod.machine ? 14 : 9);
+      reelEl.setAttribute("fill", selected.rod.machine ? "#7b2ff7" : "#444");
+      reelEl.setAttribute("stroke", selected.rod.machine ? "#ffd23f" : "#999");
+    }
+  }
+  function renderRods(){
+    var opts = $("rodOpts");
+    if (!opts) return;
+    opts.innerHTML = "";
+    RODS_BY_MAP[currentMap].forEach(function(rod){
+      var owned = !!ownedRods[rod.id];
+      var b = document.createElement("button");
+      b.className = "gearOpt" + (selected.rod === rod ? " on" : "");
+      b.textContent = owned ? rod.name : "🔒 " + rod.name + " · " + rod.price + "⭐";
+      b.setAttribute("aria-pressed", selected.rod === rod ? "true" : "false");
+      b.addEventListener("click", function(){
+        if (!ownedRods[rod.id]){
+          if (score >= rod.price){
+            score -= rod.price;
+            $("score").textContent = score;
+            ownedRods[rod.id] = true;
+            chosenRod[currentMap] = rod;
+            selected.rod = rod;
+            renderRods(); applyGear(); confetti();
+            $("gearDesc").textContent = "🎉 Đã đổi " + rod.price + " điểm lấy " + rod.name
+              + "! Điểm còn lại: " + score + "⭐. " + rod.desc;
+            setStatus("Mua được " + rod.name + " rồi! 🎣");
+            tone(784, .15, "triangle", .2); tone(988, .15, "triangle", .2, .12);
+            tone(1319, .3, "triangle", .22, .24);
+          } else {
+            $("gearDesc").textContent = "🔒 " + rod.name + " giá " + rod.price + "⭐. Minh Quân đang có "
+              + score + "⭐, còn thiếu " + (rod.price - score) + "⭐ nữa — câu thêm cá để kiếm điểm nào!";
+            tone(330, .2, "sine", .14, 0, 220);
+          }
+          return;
+        }
+        chosenRod[currentMap] = rod;
+        selected.rod = rod;
+        renderRods(); applyGear();
+        $("gearDesc").textContent = rod.desc;
+        tone(740, .1, "triangle", .14);
+      });
+      opts.appendChild(b);
+    });
+  }
+  (function buildGear(){
+    var wrap = $("gearRows");
+    GEAR.forEach(function(cat, catIdx){
+      var row = document.createElement("div"); row.className = "gearRow";
+      var lab = document.createElement("div"); lab.className = "gearLabel"; lab.textContent = cat.label;
+      var opts = document.createElement("div"); opts.className = "gearOpts";
+      cat.items.forEach(function(item){
+        var b = document.createElement("button");
+        b.className = "gearOpt" + (selected[cat.key] === item ? " on" : "");
+        b.textContent = item.name;
+        b.setAttribute("aria-pressed", selected[cat.key] === item ? "true" : "false");
+        b.addEventListener("click", function(){
+          selected[cat.key] = item;
+          var sibs = opts.children;
+          for (var i=0;i<sibs.length;i++){
+            sibs[i].classList.toggle("on", sibs[i] === b);
+            sibs[i].setAttribute("aria-pressed", sibs[i] === b ? "true" : "false");
+          }
+          $("gearDesc").textContent = item.desc;
+          applyGear();
+          tone(740, .1, "triangle", .14);
+        });
+        opts.appendChild(b);
+      });
+      row.appendChild(lab); row.appendChild(opts); wrap.appendChild(row);
+      if (catIdx === 0){
+        var rodRow = document.createElement("div"); rodRow.className = "gearRow";
+        var rodLab = document.createElement("div"); rodLab.className = "gearLabel";
+        rodLab.textContent = "🎣 Cần câu";
+        var rodOpts = document.createElement("div"); rodOpts.className = "gearOpts"; rodOpts.id = "rodOpts";
+        rodRow.appendChild(rodLab); rodRow.appendChild(rodOpts); wrap.appendChild(rodRow);
+        renderRods();
+      }
+    });
+    $("gearDesc").textContent = selected.bait.desc;
+  })();
+
+  /* ---------- Vẽ hồ sen + biển thế giới ---------- */
+  (function buildLotus(){
+    var layer = $("lotusLayer");
+    // sương sớm trên mặt hồ
+    [[300,338,150],[560,330,180],[700,346,110]].forEach(function(m){
+      el("ellipse", {cx:m[0], cy:m[1], rx:m[2], ry:13, fill:"#ffffff", opacity:".35"}, layer);
+    });
+    var leaves = [[286,392,42],[356,442,52],[452,398,38],[520,462,56],[606,416,44],
+                  [676,472,50],[726,404,36],[404,492,46],[300,486,38],[566,372,30],
+                  [648,352,28],[478,436,34],[712,448,30],[252,438,30]];
+    leaves.forEach(function(L, i){
+      var g = el("g", {transform:"translate("+L[0]+","+L[1]+")"}, layer);
+      el("path", {d:"M0 0 L"+L[2]+" "+(-L[2]*.34)+" A"+L[2]+" "+(L[2]*.42)+" 0 1 0 "+L[2]+" "+(L[2]*.3)+" Z",
+                  fill: i%2 ? "#2f9e5f" : "#37b06a"}, g);
+      el("path", {d:"M0 0 L"+(-L[2]*.7)+" "+(-L[2]*.2)+" M0 0 L"+(-L[2]*.5)+" "+(L[2]*.26),
+                  stroke:"#1f7a45", "stroke-width":2.4, fill:"none", opacity:".6"}, g);
+    });
+    function flower(x, y, sc){
+      var g = el("g", {transform:"translate("+x+","+y+") scale("+sc+")"}, layer);
+      el("path", {d:"M0 0 C-14 -4 -19 -20 -9 -30 C-2 -20 0 -9 0 0Z", fill:"#ff9ec4"}, g);
+      el("path", {d:"M0 0 C14 -4 19 -20 9 -30 C2 -20 0 -9 0 0Z", fill:"#ff9ec4"}, g);
+      el("path", {d:"M0 2 C-7 -9 -6 -27 0 -37 C6 -27 7 -9 0 2Z", fill:"#ffc2da"}, g);
+      el("circle", {cx:0, cy:-9, r:4.6, fill:"#ffd23f"}, g);
+    }
+    flower(330, 384, 1); flower(540, 404, 1.2); flower(690, 388, .95);
+    flower(452, 468, 1.1); flower(618, 486, .9); flower(262, 470, .85);
+    // búp sen + đài sen
+    [[402,420],[588,438],[736,470]].forEach(function(b){
+      var g = el("g", {transform:"translate("+b[0]+","+b[1]+")"}, layer);
+      el("path", {d:"M0 0 Q3 -22 0 -34" , stroke:"#2f8a42", "stroke-width":4, fill:"none"}, g);
+      el("path", {d:"M0 -52 C9 -42 9 -28 0 -22 C-9 -28 -9 -42 0 -52Z", fill:"#ff7eb0"}, g);
+    });
+    // chuồn chuồn
+    [[470,300],[640,272],[360,262]].forEach(function(d, i){
+      var g = el("g", {transform:"translate("+d[0]+","+d[1]+") rotate("+(i*14-12)+")"}, layer);
+      el("ellipse", {cx:-13, cy:-6, rx:15, ry:4.6, fill:"#ffffff", opacity:".75", transform:"rotate(-24)"}, g);
+      el("ellipse", {cx:13, cy:-6, rx:15, ry:4.6, fill:"#ffffff", opacity:".75", transform:"rotate(24)"}, g);
+      el("path", {d:"M0 -4 L0 26", stroke: i%2 ? "#e04e86" : "#0066B3", "stroke-width":5, "stroke-linecap":"round"}, g);
+      el("circle", {cx:0, cy:-7, r:5, fill: i%2 ? "#e04e86" : "#0066B3"}, g);
+    });
+  })();
+  (function buildWorld(){
+    var layer = $("worldLayer");
+    // thuyền buồm xa xa
+    var boat = el("g", {transform:"translate(636,300)"}, layer);
+    el("path", {d:"M0 26 L64 26 L52 42 L12 42 Z", fill:"#8a5a2b"}, boat);
+    el("rect", {x:30, y:-38, width:5, height:64, fill:"#6e4520"}, boat);
+    el("path", {d:"M37 -36 L37 22 L72 22 Z", fill:"#ffffff"}, boat);
+    el("path", {d:"M28 -30 L28 22 L-4 22 Z", fill:"#ffd23f"}, boat);
+    el("path", {d:"M35 -38 l20 6 l-20 6Z", fill:"#F26522"}, boat);
+    // sóng biển
+    for (var r=0;r<4;r++){
+      for (var i=0;i<12;i++){
+        var x = 150 + i*92 + (r%2)*40, y = 372 + r*34;
+        el("path", {d:"M"+x+" "+y+" q16 -13 32 0 q16 13 32 0", stroke:"#ffffff",
+                    "stroke-width":4, fill:"none", "stroke-linecap":"round", opacity:".5"}, layer);
+      }
+    }
+    // hải âu
+    [[250,120],[330,92],[560,140]].forEach(function(b){
+      el("path", {d:"M"+b[0]+" "+b[1]+" q10 -10 20 0 q10 -10 20 0", stroke:"#7a4a21",
+                  "stroke-width":3.4, fill:"none", "stroke-linecap":"round"}, layer);
+    });
+  })();
+
+  (function buildEvent(){
+    var layer = $("eventLayer");
+    var cols = ["#e23b3b","#F26522","#ffd23f","#16A34A","#0066B3","#7b2ff7"];
+    cols.forEach(function(c, i){
+      el("path", {d:"M"+(170+i*13)+" 318 A"+(230-i*13)+" "+(230-i*13)+" 0 0 1 "+(630-i*13)+" 318",
+                  fill:"none", stroke:c, "stroke-width":13, opacity:".75"}, layer);
+    });
+    cols.forEach(function(c, i){
+      el("path", {d:"M"+(520+i*9)+" 318 A"+(150-i*9)+" "+(150-i*9)+" 0 0 1 "+(820-i*9)+" 318",
+                  fill:"none", stroke:c, "stroke-width":9, opacity:".45"}, layer);
+    });
+    // cờ hội giăng ngang
+    el("path", {d:"M60 150 Q400 215 760 140", stroke:"#7a4a21", "stroke-width":3.4, fill:"none"}, layer);
+    for (var i=0;i<14;i++){
+      var fx = 92 + i*48, fy = 158 + Math.sin(i/13*Math.PI)*34 - i*1.1;
+      el("path", {d:"M"+fx+" "+fy+" l24 3 l-11 22Z", fill:cols[i % cols.length]}, layer);
+    }
+    // bóng bay
+    [[120,120,"#e23b3b"],[700,96,"#0066B3"],[648,150,"#ffd23f"]].forEach(function(b){
+      el("ellipse", {cx:b[0], cy:b[1], rx:20, ry:25, fill:b[2], opacity:".92"}, layer);
+      el("path", {d:"M"+b[0]+" "+(b[1]+25)+" q6 26 -4 44", stroke:"#5b7263", "stroke-width":2.4, fill:"none"}, layer);
+    });
+    // sao lấp lánh trên mặt nước
+    [[300,400],[470,452],[610,398],[390,488],[690,462]].forEach(function(s){
+      el("path", {d:"M"+s[0]+" "+(s[1]-11)+" l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z", fill:"#fff3b0", opacity:".95"}, layer);
+    });
+  })();
+
+  /* ---------- Đổi map: mỗi map cảnh khác, cá khác hẳn ---------- */
+  var MAP_LOOK = {
+    ao:    {sky:["#8fd8f7","#dff6ff"], water:["#3fb6c9","#1f93ad","#0d6e8c"], sign:"Ao vườn nhà",
+            title:"🐠 Bộ sưu tập cá — Ao vườn nhà",
+            sub:"Cá rô, cá lóc con, cá lòng tong rỉa mồi, cá lau kiếng, cá cảnh đuôi voan cầu vồng… và cá vàng may mắn. Câu đủ 14 loài ở ao nhà nào, kể cả BOSS Lóc Chúa!",
+            status:"Ao vườn nhà thân quen đây rồi! 🎣"},
+    sen:   {sky:["#ffb7d5","#fff3d6"], water:["#35b598","#178a72","#0b6655"], sign:"Hồ sen",
+            title:"🪷 Bộ sưu tập cá — Hồ sen",
+            sub:"Hồ sen có 19 loài: cá linh, rô phi hồng, thát lát, tôm càng xanh, cá trâm rỉa mồi, cá lóc cầu vồng trưởng thành và cá lóc cầu vồng con… và BOSS Tra Chúa nguy hiểm!",
+            status:"Hồ sen thơm ngát, cá mới nhiều lắm! 🪷"},
+    world: {sky:["#ff9e64","#ffe9c4"], water:["#2b8fd6","#0066B3","#00497e"], sign:"Cá thế giới",
+            title:"🌍 Bộ sưu tập cá — Vòng quanh thế giới",
+            sub:"Mỗi nước một loài cá: koi Nhật Bản, betta Thái Lan, cá hồi Canada, kỳ nhông Mexico… và cá rồng vàng Indonesia!",
+            status:"Ra khơi câu cá thế giới thôi! 🌍"},
+    event: {sky:["#c39bff","#ffe3f3"], water:["#35c4b5","#128a9e","#5b3a9e"], sign:"Sự kiện",
+            title:"🌈 Bộ sưu tập — Boss sự kiện cầu vồng",
+            sub:"Chỉ có 2 boss sự kiện: Cá Sấu Ngoạ Tiễn Cầu Vồng và Cá Piranha Khổng Lồ Cầu Vồng. Cả hai đều có tất cả chiêu của ao nhà và hồ sen, thêm 6 chiêu riêng và chiêu cuối cầu vồng!",
+            status:"Khu sự kiện cầu vồng mở rồi! Đấu boss thôi! 🌈"}
+  };
+  function switchMap(map){
+    if (map === currentMap && state === "idle") return;
+    currentMap = map;
+    clearTimers(); state = "idle";
+    if (typeof heroSwimmer !== "undefined" && heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
+    if (reelRAF) cancelAnimationFrame(reelRAF);
+    $("reelBar").style.display = "none";
+    $("biteMark").style.display = "none";
+    $("reveal").classList.remove("show");
+    if (typeof hideBoss === "function") hideBoss();
+    hideTackle();
+    var look = MAP_LOOK[map];
+    $("skyStop1").setAttribute("stop-color", look.sky[0]);
+    $("skyStop2").setAttribute("stop-color", look.sky[1]);
+    $("waterStop1").setAttribute("stop-color", look.water[0]);
+    $("waterStop2").setAttribute("stop-color", look.water[1]);
+    $("waterStop3").setAttribute("stop-color", look.water[2]);
+    $("signText").textContent = look.sign;
+    $("lotusLayer").style.display = map === "sen" ? "" : "none";
+    $("worldLayer").style.display = map === "world" ? "" : "none";
+    $("eventLayer").style.display = map === "event" ? "" : "none";
+    if (typeof swimmers !== "undefined"){
+      swimmers.forEach(function(s, i){ s.g.style.display = (map === "ao" && i >= 7) ? "none" : ""; });
+    }
+    [["mapAo","ao"],["mapSen","sen"],["mapWorld","world"],["mapEvent","event"]].forEach(function(pair){
+      var t = $(pair[0]), on = pair[1] === map;
+      t.classList.toggle("on", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    selected.rod = chosenRod[map];
+    renderRods(); applyGear();
+    $("collectionTitle").textContent = look.title;
+    $("collectionSub").textContent = look.sub;
+    setStatus(look.status);
+    hint.textContent = map === "event"
+      ? "Khu sự kiện chỉ có 2 boss cầu vồng siêu mạnh, mỗi con 9 chiêu + chiêu cuối. Thắng boss ao nhà và hồ sen để mở kỹ năng trước thì dễ hơn đó!"
+      : "Bấm “Thả câu”, chờ phao chìm hẳn rồi giật cần thật nhanh. Đừng giật sớm kẻo cá chạy mất nhé!";
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!";
+    tone(587, .12, "triangle", .15); tone(880, .16, "triangle", .15, .1);
+  }
+  function renderMapTabs(){
+    var sen = $("mapSen"), world = $("mapWorld");
+    sen.innerHTML = unlockedMaps.sen
+      ? "🪷 Hồ sen<small>19 loài, có cá lóc cầu vồng!</small>"
+      : "🔒 Hồ sen<small>Cần cấp " + MAP_COST.sen.level + " · mua " + MAP_COST.sen.price + "⭐</small>";
+    world.innerHTML = unlockedMaps.world
+      ? "🌍 Cá thế giới<small>Mỗi nước một loài cá!</small>"
+      : "🔒 Cá thế giới<small>Cần cấp " + MAP_COST.world.level + " · mua " + MAP_COST.world.price + "⭐</small>";
+  }
+  function tryEnterMap(map){
+    ac();
+    if (unlockedMaps[map]){ switchMap(map); return; }
+    var cost = MAP_COST[map], look = MAP_LOOK[map];
+    if (level < cost.level || score < cost.price){
+      var missing = [];
+      if (level < cost.level) missing.push("cấp " + cost.level + " (Minh Quân đang cấp " + level
+        + ", câu thêm " + (LEVELS[cost.level-1].need - caught) + " con cá nữa là lên cấp)");
+      if (score < cost.price) missing.push(cost.price + "⭐ (đang có " + score + "⭐, còn thiếu " + (cost.price - score) + "⭐)");
+      setStatus("🔒 Chưa qua được " + look.sign + " đâu!");
+      hint.textContent = "Để mua map " + look.sign + " cần " + missing.join(" và ") + ". Câu cá kiếm điểm tiếp nào!";
+      tone(330, .22, "sine", .14, 0, 220);
+      return;
+    }
+    score -= cost.price;
+    $("score").textContent = score;
+    unlockedMaps[map] = true;
+    renderMapTabs();
+    switchMap(map);
+    confetti();
+    setStatus("🎉 Mở khóa " + look.sign + "! Trừ " + cost.price + "⭐, còn " + score + "⭐");
+  }
+  $("mapAo").addEventListener("click", function(){ ac(); switchMap("ao"); });
+  $("mapSen").addEventListener("click", function(){ tryEnterMap("sen"); });
+  $("mapWorld").addEventListener("click", function(){ tryEnterMap("world"); });
+  $("mapEvent").addEventListener("click", function(){ ac(); switchMap("event"); });
+
+  /* ---------- Cá bơi dưới ao + bong bóng ---------- */
+  var shadowLayer = $("shadows"), bubbleLayer = $("bubbles");
+  var swimmers = [];
+  for (var i=0;i<7;i++){
+    var g = el("g", {}, shadowLayer);
+    el("path", {d:"M0 0 Q16 -9 34 0 Q16 9 0 0 Z M2 0 L-12 -8 Q-7 0 -12 8 Z", fill:"#0a4a63", opacity:".38"}, g);
+    el("circle", {cx:27, cy:-2, r:1.8, fill:"#083a4f", opacity:".5"}, g);
+    swimmers.push({
+      g:g, x:140+Math.random()*540, y:372+Math.random()*104,
+      dir:Math.random()<.5?-1:1, speed:.25+Math.random()*.5,
+      phase:Math.random()*6.28, scale:.8+Math.random()*.9, target:null
+    });
+  }
+  var bubbles = [];
+  function spawnBubble(){
+    var c = el("circle", {r:2.5+Math.random()*3.5, fill:"#ffffff", opacity:".55"}, bubbleLayer);
+    bubbles.push({c:c, x:150+Math.random()*520, y:492, speed:.5+Math.random()*.8, wob:Math.random()*6.28});
+  }
+  var heroSwimmer = null; // con cá đang rình phao
+
+  function ripple(x, y, big){
+    var layer = $("ripples");
+    for (var i=0;i<(big?3:2);i++){
+      (function(i){
+        var e = el("ellipse", {cx:x, cy:y, rx:6, ry:2.4, fill:"none", stroke:"#ffffff", "stroke-width":2.4, opacity:.85}, layer);
+        var start = performance.now() + i*140;
+        (function anim(now){
+          var p = (now - start) / 900;
+          if (p < 0){ requestAnimationFrame(anim); return; }
+          if (p >= 1){ e.remove(); return; }
+          e.setAttribute("rx", 6 + p*(big?58:34));
+          e.setAttribute("ry", 2.4 + p*(big?19:11));
+          e.setAttribute("opacity", .85*(1-p));
+          requestAnimationFrame(anim);
+        })(performance.now());
+      })(i);
+    }
+  }
+  function splashDrops(x, y, n){
+    var layer = $("ripples");
+    for (var i=0;i<n;i++){
+      (function(){
+        var c = el("circle", {cx:x, cy:y, r:2+Math.random()*2.6, fill:"#dff6ff"}, layer);
+        var vx = (Math.random()-.5)*4.4, vy = -(2.4+Math.random()*3), px=x, py=y, life=0;
+        (function anim(){
+          life++; px+=vx; py+=vy; vy+=.32;
+          c.setAttribute("cx",px); c.setAttribute("cy",py);
+          if (py > y+4 || life>40){ c.remove(); return; }
+          requestAnimationFrame(anim);
+        })();
+      })();
+    }
+  }
+
+  /* ---------- Vẽ dây + phao ---------- */
+  var lineEl = $("line"), bobberEl = $("bobber"), biteEl = $("biteMark");
+  function drawLine(taut){
+    var mx = (ROD_TIP.x + bobber.x)/2, my = Math.min(ROD_TIP.y, bobber.y) + (taut ? 6 : 46);
+    lineEl.setAttribute("d", "M"+ROD_TIP.x+" "+ROD_TIP.y+" Q"+mx+" "+my+" "+bobber.x+" "+(bobber.y-16));
+  }
+  function placeBobber(){
+    bobberEl.setAttribute("transform", "translate("+bobber.x+","+bobber.y+")");
+  }
+
+  /* ---------- Vòng lặp cảnh ---------- */
+  var t0 = performance.now();
+  function sceneLoop(now){
+    var t = (now - t0)/1000;
+    swimmers.forEach(function(s){
+      if (s.target){
+        var dx = s.target.x - s.x, dy = (s.target.y + 16) - s.y;
+        s.x += dx*.012; s.y += dy*.012;
+        s.dir = dx >= 0 ? 1 : -1;
+      } else {
+        s.x += s.dir * s.speed;
+        s.y += Math.sin(t*1.4 + s.phase) * .35;
+        if (s.x > 716) s.dir = -1;
+        if (s.x < 118) s.dir = 1;
+        if (s.y < 362) s.y = 362;
+        if (s.y > 492) s.y = 492;
+      }
+      var wag = Math.sin(t*7 + s.phase) * 5;
+      s.g.setAttribute("transform",
+        "translate("+s.x+","+s.y+") scale("+(s.dir*s.scale)+","+s.scale+") rotate("+wag+")");
+    });
+    if (Math.random() < .05 && bubbles.length < 14) spawnBubble();
+    bubbles = bubbles.filter(function(b){
+      b.y -= b.speed; b.x += Math.sin(t*3 + b.wob)*.4;
+      b.c.setAttribute("cx", b.x); b.c.setAttribute("cy", b.y);
+      if (b.y < 330){ b.c.remove(); return false; }
+      return true;
+    });
+    if (state === "waiting" || state === "bite"){
+      var dip = state === "bite" ? 15 : Math.sin(t*2.6)*3;
+      bobber.y = bobber.baseY + dip;
+      placeBobber(); drawLine(state === "bite");
+    }
+    // chân đung đưa
+    $("legs").setAttribute("transform", "rotate("+(Math.sin(t*2.2)*3.4)+" 160 344)");
+    requestAnimationFrame(sceneLoop);
+  }
+  requestAnimationFrame(sceneLoop);
+
+  /* ---------- Luồng chơi ---------- */
+  function cast(){
+    state = "casting"; clearTimers(); countPlay();
+    btn.disabled = true; btn.className = "wait"; btn.textContent = "Đang thả câu…";
+    setStatus("Vút… thả mồi " + selected.bait.name + " xuống " + MAPS[currentMap].name + "!");
+    tone(500, .3, "sine", .12, 0, 980);
+    var target = {x: 400 + Math.random()*196 + selected.sinker.cast, y: 356 + Math.random()*78};
+    var start = {x: ROD_TIP.x, y: ROD_TIP.y}, startT = performance.now(), dur = 720;
+    bobberEl.style.display = "";
+    (function anim(now){
+      var p = Math.min(1, (now - startT)/dur);
+      bobber.x = start.x + (target.x - start.x)*p;
+      bobber.y = start.y + (target.y - start.y)*p - Math.sin(p*Math.PI)*105;
+      placeBobber(); drawLine(false);
+      if (p < 1){ requestAnimationFrame(anim); return; }
+      bobber.baseY = target.y; bobber.y = target.y;
+      splash(.2); ripple(bobber.x, bobber.y+4, false); splashDrops(bobber.x, bobber.y, 8);
+      waitForFish();
+    })(performance.now());
+  }
+
+  function waitForFish(){
+    state = "waiting"; renderSkills();
+    currentFish = pickFish();
+    btn.disabled = false; btn.className = "wait"; btn.textContent = "Giật cần!";
+    setStatus("Chờ cá ở " + MAPS[currentMap].name + " cắn câu… 🐟");
+    hint.textContent = "Phao nhúc nhích nhẹ là cá đang rỉa mồi — khoan giật! Phao chìm hẳn mới giật nhé.";
+    heroSwimmer = swimmers[Math.floor(Math.random()*swimmers.length)];
+    heroSwimmer.target = bobber;
+    var waitMs = (1400 + Math.random()*2800) * selected.bait.wait * selected.sinker.wait
+      * (currentFish.nibbler ? .8 : 1);
+    // cá rỉa mồi vài lần cho hồi hộp — cá hay rỉa mồi thì rỉa lia lịa
+    var nibbles = currentFish.nibbler ? 3 + Math.floor(Math.random()*3)
+                                      : 1 + Math.floor(Math.random()*3);
+    for (var i=0;i<nibbles;i++){
+      later(function(){
+        if (state !== "waiting") return;
+        ripple(bobber.x, bobber.y+4, !!(currentFish && currentFish.boss));
+        tone(currentFish && currentFish.boss ? 196 : 880, .14, "sine", .13);
+        setStatus(currentFish && currentFish.boss
+          ? "Mặt nước động mạnh… có gì TO LẮM dưới đó! ⚠️"
+          : currentFish && currentFish.nibbler
+          ? "Cá hay rỉa mồi đang rỉa lia lịa! Khoan giật nhé!"
+          : "Phao nhúc nhích… cá đang rỉa mồi!");
+      }, waitMs * (0.3 + 0.55*Math.random()));
+    }
+    later(bite, waitMs);
+  }
+
+  function bite(){
+    if (state !== "waiting") return;
+    state = "bite"; renderSkills();
+    btn.className = "bite"; btn.textContent = "GIẬT CẦN NGAY! ⚡";
+    if (currentFish.boss){
+      setStatus(currentFish.eventBoss
+        ? "🌈 BOSS SỰ KIỆN " + currentFish.name.toUpperCase() + " CẮN CÂU!!!"
+        : "⚠️ BOSS " + currentFish.name.toUpperCase() + " CẮN CÂU!!!", bossCls());
+      hint.textContent = currentFish.eventBoss
+        ? "Boss sự kiện có tất cả chiêu của hai khu cộng chiêu riêng cầu vồng! Giật cần rồi ấn KÉO liên tục!"
+        : "Boss nguy hiểm đó! Giật cần rồi ấn KÉO liên tục, boss sẽ xài chiêu liên hồi!";
+      tone(147, .35, "sawtooth", .14); tone(110, .45, "sawtooth", .14, .2);
+      document.querySelector(".sceneWrap").classList.add("shake");
+    } else {
+      setStatus("CÁ CẮN CÂU RỒI!!!", "bite");
+      hint.textContent = "Giật nhanh lên Minh Quân ơi!";
+    }
+    splash(.3); ripple(bobber.x, bobber.y+6, true); splashDrops(bobber.x, bobber.y, 16);
+    biteEl.style.display = "";
+    biteEl.setAttribute("transform", "translate("+(bobber.x+34)+","+(bobber.y-42)+")");
+    tone(1175, .14, "square", .12); tone(1568, .2, "square", .12, .13);
+    if (navigator.vibrate) navigator.vibrate(60);
+    later(function(){
+      if (state === "bite") escape(currentFish.boss
+        ? "Boss nhả mồi lặn mất rồi! Tiếc quá Minh Quân ơi…"
+        : "Ôi, chậm một chút là cá nhả mồi mất rồi!");
+    }, selected.bobber.window * (selected.hook ? selected.hook.windowMul : 1)
+       * (currentFish.nibbler ? .85 : 1) + (currentFish.boss ? 900 : 0));
+  }
+
+  function escape(msg){
+    clearTimers(); state = "idle";
+    hideBoss(); renderSkills();
+    if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
+    biteEl.style.display = "none";
+    $("reelBar").style.display = "none";
+    if (reelRAF) cancelAnimationFrame(reelRAF);
+    splash(.18); ripple(bobber.x, bobber.y+4, true);
+    tone(520, .35, "sine", .14, 0, 220);
+    setStatus(msg);
+    hint.textContent = "Không sao, " + MAPS[currentMap].name + " cá nhiều lắm. Thả câu lại nào!";
+    hideTackle();
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!";
+  }
+
+  function hideTackle(){
+    bobberEl.style.display = "none";
+    lineEl.setAttribute("d", "");
+  }
+
+  function startReel(){
+    clearTimers(); state = "reeling";
+    biteEl.style.display = "none";
+    btn.className = ""; btn.textContent = "KÉO! KÉO! 💪";
+    if (currentFish.boss){
+      setStatus(currentFish.eventBoss
+        ? "🌈 ĐẤU BOSS SỰ KIỆN! Ấn KÉO liên tục!!!"
+        : "👑 ĐẤU BOSS! Ấn KÉO liên tục!!!", bossCls());
+      hint.textContent = currentFish.eventBoss
+        ? currentFish.name + " có tất cả chiêu của ao nhà và hồ sen, cộng 6 chiêu riêng và chiêu cuối cầu vồng. Đừng dừng tay!"
+        : "Boss gộp cả 3 chiêu: bơi nhanh trên mặt nước, nằm yên dưới hồ, nấp bên tảng đá. Đừng dừng tay!";
+      bossSkill = null; lastBossSkill = ""; bossEnraged = false; bossStunUntil = 0;
+      nextBossSkillAt = performance.now() + 1300;
+      $("bossLayer").style.display = "";
+      $("bossFin").setAttribute("fill", currentFish.eventBoss ? "url(#rainbowGrad)" : currentFish.fin);
+      $("bossShadow").setAttribute("rx", currentFish.eventBoss ? 96 : 72);
+      tone(98, .5, "sawtooth", .15); tone(147, .5, "sawtooth", .13, .25);
+    } else {
+      setStatus("Dính cá rồi! Bấm KÉO liên tục!");
+      hint.textContent = currentFish.strength >= 3.4
+        ? "Cá gì to mà khỏe vậy trời! Kéo nhanh kẻo tuột, dây " + selected.line.name.toLowerCase() + " giữ chắc vào!"
+        : "Bấm nút thật nhanh để kéo cá lên bờ nhé!";
+    }
+    reel = currentFish.eventBoss ? 36 : currentFish.boss ? 30 : 34; lastTick = performance.now();
+    renderSkills();
+    $("reelBar").style.display = "block";
+    updateReelBar();
+    fishThrash();
+    reelRAF = requestAnimationFrame(reelLoop);
+  }
+  function updateReelBar(){
+    $("reelFill").style.width = Math.max(0, Math.min(100, reel)) + "%";
+    $("reelBar").className = reel < 26 ? "low" : "";
+    $("reelBar").id = "reelBar";
+  }
+  function bossGainMul(){
+    if (performance.now() < bossStunUntil) return 1.25;
+    if (bossSkill && BOSS_SKILLS[bossSkill]) return BOSS_SKILLS[bossSkill].gain;
+    return 1;
+  }
+  function startBossSkill(now, forced){
+    var pool = (currentFish.skillSet || ["dash","sink","rock"])
+      .filter(function(k){ return k !== lastBossSkill; });
+    bossSkill = forced || pool[Math.floor(Math.random()*pool.length)];
+    lastBossSkill = bossSkill;
+    var def = BOSS_SKILLS[bossSkill];
+    var dur = def.dur;
+    if (bossEnraged && !forced) dur *= .85;
+    bossSkillEnd = now + dur;
+    setStatus(def.status, bossCls());
+    hint.textContent = def.hint;
+    tone(def.tone[0], .35, def.tone[2], .13, 0, def.tone[1]);
+    splash(.28); ripple(bobber.x, bobber.y+6, true); splashDrops(bobber.x, bobber.y, 16);
+    if (navigator.vibrate) navigator.vibrate(70);
+  }
+  function reelLoop(now){
+    if (state !== "reeling") return;
+    var dt = Math.min(.05, (now - lastTick)/1000); lastTick = now;
+    var stunned = now < bossStunUntil;
+    if (currentFish.boss && !stunned){
+      if (bossSkill && now >= bossSkillEnd){
+        bossSkill = null;
+        nextBossSkillAt = now + (bossEnraged ? 900 : 1700) + Math.random()*800;
+        setStatus("Boss đang lấy sức… Ấn KÉO liên tục!", "boss");
+      } else if (!bossSkill && now >= nextBossSkillAt){
+        startBossSkill(now);
+      }
+      if (!bossEnraged && reel >= 68){
+        bossEnraged = true;
+        document.querySelector(".sceneWrap").classList.add("shake");
+        if (currentFish.ultimate){
+          setStatus("🔥 BOSS NỔI GIẬN! Sắp tung chiêu cuối!", bossCls());
+          hint.textContent = "Sắp thắng rồi Minh Quân ơi! Chuẩn bị đỡ chiêu cuối cầu vồng!";
+          tone(147, .4, "sawtooth", .15, 0, 294);
+          startBossSkill(now, currentFish.ultimate);
+        } else {
+          setStatus("🔥 BOSS NỔI GIẬN! Chiêu ra nhanh hơn!", "boss");
+          hint.textContent = "Sắp thắng rồi Minh Quân ơi! Ấn KÉO liên tục, dùng kỹ năng nếu có!";
+          tone(147, .4, "sawtooth", .15, 0, 294);
+        }
+      }
+    }
+    var drainMul = stunned ? 0 : 1;
+    if (now < weakenUntil) drainMul *= .45;
+    if (bossSkill && BOSS_SKILLS[bossSkill] && !stunned) drainMul *= BOSS_SKILLS[bossSkill].drain;
+    reel -= (4.5 + currentFish.strength*3.4) * selected.line.drain * drainMul * dt;
+    if (selected.rod.auto) reel += selected.rod.auto * dt; /* cần câu máy tự quay hỗ trợ */
+    // cá/boss kéo phao theo chiêu đang xài
+    var move = (!stunned && bossSkill && BOSS_SKILLS[bossSkill]) ? BOSS_SKILLS[bossSkill].move : "";
+    if (move === "dash" || move === "dashFast"){
+      var spd = move === "dashFast" ? 11 : 7.5;
+      bobber.x += Math.sin(now/(move === "dashFast" ? 38 : 55)) * spd;
+      bobber.y = bobber.baseY + Math.sin(now/70)*4;
+      if (Math.random() < .3) splashDrops(bobber.x, bobber.y, 3);
+    } else if (move === "sink" || move === "still"){
+      bobber.x += Math.sin(now/300) * .5;
+      bobber.y = bobber.baseY + (move === "sink" ? 16 : 8);
+      if (move === "still" && Math.random() < .25) ripple(bobber.x, bobber.y+4, false);
+    } else if (move === "rock"){
+      bobber.x += (682 - bobber.x) * .045;
+      bobber.y += (456 - bobber.y) * .045;
+    } else if (move === "wave"){
+      bobber.x += Math.sin(now/90) * 5;
+      bobber.y = bobber.baseY + Math.sin(now/65)*11;
+      if (Math.random() < .3) splashDrops(bobber.x, bobber.y, 4);
+    } else if (move === "circle" || move === "circleRev"){
+      var dirn = move === "circle" ? 1 : -1;
+      bobber.x += Math.cos(now/160) * 4.6 * dirn;
+      bobber.y = bobber.baseY + Math.sin(now/160) * 13;
+      if (Math.random() < .2) ripple(bobber.x, bobber.y+4, false);
+    } else if (move === "jitter" || move === "jerk"){
+      bobber.x += (Math.random()-.5) * (move === "jerk" ? 15 : 10);
+      bobber.y = bobber.baseY + (Math.random()-.5)*10;
+      if (Math.random() < .4) splashDrops(bobber.x, bobber.y, 3);
+    } else if (move === "spray"){
+      bobber.x += Math.sin(now/120) * 3;
+      bobber.y = bobber.baseY + Math.sin(now/80)*6;
+      if (Math.random() < .55) splashDrops(bobber.x + (Math.random()-.5)*46, bobber.y-8, 5);
+    } else if (move === "arrow"){
+      bobber.x += Math.sin(now/48) * 10;
+      bobber.y = bobber.baseY - Math.abs(Math.sin(now/95))*16;
+      if (Math.random() < .3) splashDrops(bobber.x, bobber.y+6, 3);
+    } else if (move === "leap"){
+      bobber.x += Math.sin(now/140) * 4;
+      bobber.y = bobber.baseY - Math.abs(Math.sin(now/210))*34;
+      if (Math.random() < .35) splashDrops(bobber.x, bobber.baseY, 5);
+    } else {
+      bobber.x += Math.sin(now/130) * currentFish.strength * .9;
+      bobber.y = bobber.baseY + Math.sin(now/90)*5;
+    }
+    bobber.x = Math.max(300, Math.min(716, bobber.x));
+    placeBobber(); drawLine(true);
+    if (currentFish.boss){
+      var bl = $("bossLayer");
+      bl.setAttribute("transform", "translate("+(bobber.x-14)+","+(bobber.y-4)+")");
+      $("bossFin").setAttribute("opacity", stunned ? .25 : bossSkill === "dash" ? 1 : bossSkill === "sink" ? .12 : bossSkill === "rock" ? .4 : .75);
+      $("bossShadow").setAttribute("rx", bossSkill === "sink" ? 92 : 72);
+      $("bossEye").setAttribute("opacity", bossSkill === "sink" ? .3 : 1);
+    }
+    updateReelBar(); renderSkills();
+    if (reel <= 0){
+      escape(currentFish.boss
+        ? "Boss giật đứt dây chạy mất rồi! Lần sau ấn nhanh hơn nhé!"
+        : "Tuột mất rồi! Cá khỏe quá…");
+      return;
+    }
+    if (reel >= 100){ landFish(); return; }
+    reelRAF = requestAnimationFrame(reelLoop);
+  }
+  function fishThrash(){
+    if (state !== "reeling") return;
+    splash(currentFish.boss ? .26 : .14); ripple(bobber.x, bobber.y+4, !!currentFish.boss);
+    splashDrops(bobber.x, bobber.y, currentFish.boss ? 18 : 10);
+    var layer = $("splashFish");
+    layer.innerHTML = "";
+    var g = el("g", {transform:"translate("+(bobber.x-34)+","+(bobber.y-34)+") rotate(-24) scale("+(currentFish.boss ? .98 : .62)+")"}, layer);
+    g.innerHTML = fishSVG(currentFish, 110).replace(/<\/?svg[^>]*>/g, "");
+    later(function(){ layer.innerHTML = ""; }, 420);
+    later(fishThrash, 480 + Math.random()*420);
+  }
+
+  function landFish(){
+    clearTimers(); state = "reveal";
+    hideBoss(); renderSkills();
+    if (reelRAF) cancelAnimationFrame(reelRAF);
+    if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
+    $("reelBar").style.display = "none";
+    splash(.3); splashDrops(bobber.x, bobber.y, 20);
+
+    var f = currentFish;
+    var size = f.size[1] ? Math.round(f.size[0] + Math.random()*(f.size[1]-f.size[0])) : 0;
+    var sizeBonus = f.size[1] ? Math.round(f.pts * (size - f.size[0]) / Math.max(1,(f.size[1]-f.size[0])) * .8 * selected.sinker.deep) : 0;
+    // cá rô hay cắn chùm: lâu lâu dính 2-3 con một lúc
+    var bunch = 1;
+    if ((f.id === "ro" || f.id === "calinh" || f.id === "longtong" || f.id === "catram" || f.id === "loccon") && Math.random() < .3) bunch = Math.random() < .4 ? 3 : 2;
+    var pts = (f.pts + sizeBonus) * bunch;
+
+    justUnlockedSkill = "";
+    if (f.boss && counts[f.id] === 0){
+      justUnlockedSkill = f.id === "bossao" ? "🌿 Làm Yếu Sức Cá"
+        : f.id === "bosssen" ? "🌀 Làm Choáng Cá" : "";
+    }
+    score += pts; caught += bunch; counts[f.id] += bunch;
+    renderSkills();
+    if (size > bestSize){ bestSize = size; bestName = f.name; }
+    $("score").textContent = score;
+    $("caughtCount").textContent = caught;
+    var newLevel = levelFor(caught);
+    if (newLevel > level){
+      level = newLevel;
+      $("level").textContent = level;
+      later(function(){
+        setStatus("🏅 Lên cấp " + level + " — " + LEVELS[level-1].name + "!");
+        hint.textContent = !unlockedMaps.sen && level >= MAP_COST.sen.level
+          ? "Đủ cấp qua Hồ sen rồi! Có " + MAP_COST.sen.price + "⭐ là bấm tab Hồ sen để mua map nhé."
+          : !unlockedMaps.world && level >= MAP_COST.world.level
+          ? "Đủ cấp ra Cá thế giới rồi! Có " + MAP_COST.world.price + "⭐ là bấm tab Cá thế giới để mua map nhé."
+          : "Cấp " + level + " rồi, giỏi quá Minh Quân ơi!";
+        confetti();
+        tone(659, .15, "triangle", .2); tone(880, .15, "triangle", .2, .13); tone(1175, .32, "triangle", .22, .26);
+      }, 900);
+    }
+    $("best").textContent = bestSize ? bestSize + "cm" : "—";
+    var slot = $("slot-" + f.id);
+    slot.classList.add("got");
+    $("count-" + f.id).textContent = "Đã câu × " + counts[f.id];
+    // cá vào xô (trừ rùa thả lại, ủng để bên bờ)
+    if (f.id !== "rua" && f.id !== "ung" && f.id !== "axolotl"){
+      var bf = $("bucketFish");
+      var g = el("g", {transform:"translate("+(6+Math.random()*22)+",-16) rotate("+(-24+Math.random()*48)+") scale(.34)"}, bf);
+      g.innerHTML = fishSVG(f, 110).replace(/<\/?svg[^>]*>/g, "");
+      while (bf.children.length > 4) bf.removeChild(bf.firstChild);
+    }
+
+    // cá bay lên bờ
+    hideTackle();
+    var fly = $("flyFish");
+    fly.innerHTML = "";
+    var fg = el("g", {}, fly);
+    fg.innerHTML = fishSVG(f, 120).replace(/<\/?svg[^>]*>/g, "");
+    var sx = bobber.x, sy = bobber.y, startT = performance.now();
+    (function anim(now){
+      var p = Math.min(1, (now - startT)/650);
+      var x = sx + (120 - sx)*p, y = sy + (300 - sy)*p - Math.sin(p*Math.PI)*150;
+      fg.setAttribute("transform", "translate("+(x-60)+","+y+") rotate("+(-30*p + Math.sin(now/60)*10)+") scale("+(1-p*.35)+")");
+      if (p < 1) requestAnimationFrame(anim);
+      else { fly.innerHTML = ""; showReveal(f, size, pts, bunch); }
+    })(performance.now());
+
+    tone(784, .16, "triangle", .2); tone(988, .16, "triangle", .2, .13);
+    tone(1319, .3, "triangle", .22, .26);
+    if (pts >= 90 || bunch > 1) confetti();
+    setStatus(bunch > 1 ? "Wow, " + f.name + " cắn chùm " + bunch + " con!" : "Câu được " + f.name + " rồi! 🎉");
+    btn.disabled = true; btn.className = "wait"; btn.textContent = "…";
+  }
+
+  function showReveal(f, size, pts, bunch){
+    $("revealArt").innerHTML = fishSVG(f, 250);
+    $("revealName").textContent = bunch > 1 ? f.name + " × " + bunch + " con!" : f.name;
+    $("revealMeta").textContent = (f.country ? f.country + " · " : "") + (size ? "Dài " + size + "cm. " : "") + f.note;
+    $("revealLucky").textContent = f.eventBoss
+      ? "🌈 THẮNG BOSS SỰ KIỆN " + f.name.toUpperCase() + " RỒI!!! 🌈 Minh Quân giỏi quá!"
+      : f.boss
+      ? "👑 THẮNG BOSS " + f.name.toUpperCase() + " RỒI!!! 👑"
+        + (justUnlockedSkill ? " Mở khóa kỹ năng mới: " + justUnlockedSkill + "!" : "")
+      : f.id === "chepsen" ? "✨ Cá chép sen hồng huyền thoại của hồ sen! ✨"
+      : f.id === "cacanh" ? "✨ Cá cảnh đuôi voan cầu vồng đẹp nhất ao nhà! ✨"
+      : f.id === "loccauvong" ? "🌈 Cá lóc cầu vồng trưởng thành bảy màu! 🌈"
+      : f.id === "loccauvongcon" ? "🌈 Cá lóc cầu vồng con bé xinh! 🌈"
+      : f.id === "arowana" ? "✨ Cá rồng vàng — vua của mọi loài cá! ✨"
+      : f.id === "vang" ? "✨ Cá vàng may mắn — điểm gấp bội niềm vui! ✨"
+      : bunch > 1 ? "Cá đi theo đàn nên cắn chùm luôn!" : "";
+    $("revealPts").textContent = pts > 0 ? "+" + pts + " điểm" : "0 điểm, nhưng vui!";
+    $("reveal").classList.add("show");
+    $("againBtn").focus();
+  }
+  $("againBtn").addEventListener("click", function(){
+    $("reveal").classList.remove("show");
+    state = "idle"; renderSkills();
+    setStatus("Câu tiếp ở " + MAPS[currentMap].name + " nào Minh Quân! 🎣");
+    hint.textContent = "Bấm “Thả câu”, chờ phao chìm hẳn rồi giật cần thật nhanh.";
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!";
+  });
+
+  function confetti(){
+    var colors = ["#F26522","#0066B3","#16A34A","#ffd23f","#ff9ec4"];
+    for (var i=0;i<42;i++){
+      var d = document.createElement("div");
+      d.className = "confetti";
+      var s = 7 + Math.random()*8;
+      d.style.cssText = "left:"+(Math.random()*100)+"vw;width:"+s+"px;height:"+(s*.55)+"px;background:"
+        + colors[i % colors.length] + ";transform:rotate("+(Math.random()*360)+"deg)";
+      document.body.appendChild(d);
+      (function(d){
+        var y = -20, vy = 2.4 + Math.random()*3, rot = Math.random()*360, vr = (Math.random()-.5)*14, sway = Math.random()*6.28;
+        (function anim(){
+          y += vy; rot += vr; sway += .06;
+          d.style.top = y + "px";
+          d.style.marginLeft = Math.sin(sway)*26 + "px";
+          d.style.transform = "rotate("+rot+"deg)";
+          if (y < window.innerHeight + 30) requestAnimationFrame(anim);
+          else d.remove();
+        })();
+      })(d);
+    }
+  }
+
+  applyGear();
+  renderMapTabs();
+  renderSkills();
+
+  /* ---------- Nút chính ---------- */
+  btn.addEventListener("click", function(){
+    ac();
+    if (state === "idle") cast();
+    else if (state === "waiting"){
+      escape("Giật sớm quá, cá sợ chạy mất tiêu!");
+    }
+    else if (state === "bite") startReel();
+    else if (state === "reeling"){
+      reel += selected.rod.gain * bossGainMul() * (selected.hook ? selected.hook.gainMul : 1);
+      tone(420 + reel*4, .07, "triangle", .12);
+      if (navigator.vibrate) navigator.vibrate(18);
+      updateReelBar();
+    }
+  });
+})();
+</script>
+<script>
+/* Bộ đếm lượt truy cập thật: đếm chung mọi khách vào trang qua CountAPI công khai (không khóa bí mật).
+   Nếu dịch vụ đếm không gọi được, hiện dấu gạch và game vẫn chơi bình thường. */
+(function(){
+  var el = document.getElementById("visitCount");
+  if (!el || !window.fetch) { if (el) el.textContent = "—"; return; }
+  fetch("https://countapi.mileshilliard.com/api/v1/hit/quanlhm-cauca-luot-truy-cap-2026")
+    .then(function(r){ if (!r.ok) throw new Error("counter"); return r.json(); })
+    .then(function(d){
+      el.textContent = (d && typeof d.value === "number") ? d.value.toLocaleString("vi-VN") : "—";
+    })
+    .catch(function(){ el.textContent = "—"; });
+})();
+</script>
+</body>
+</html>

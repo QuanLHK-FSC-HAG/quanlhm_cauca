@@ -1,0 +1,25 @@
+# Game câu cá ao vườn nhà 🎣
+
+Game câu cá do **Lê Hữu Minh Quân** — Lớp 5A5, Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ — sáng tạo.
+
+## Cách chơi
+
+- Bấm **Thả câu**, chờ phao chìm rồi **giật cần**, sau đó bấm **KÉO** liên tục để kéo cá lên.
+- Câu cá kiếm điểm ⭐, lên cấp 🏅, mua cần câu riêng cho từng map và mở map mới bằng điểm + cấp độ.
+- Chọn đồ câu trong tủ đồ: mồi, dây, chì, phao, lưỡi câu — mỗi món đều có tác dụng thật.
+
+## Các map
+
+- 🏡 **Ao vườn nhà** — map khởi đầu với cá đồng Việt Nam, có boss **Lóc Chúa Ao Nhà**.
+- 🪷 **Hồ sen** — nhiều loài cá mới, có boss **Tra Chúa Hồ Sen**.
+- 🌍 **Cá thế giới** — mỗi nước một loài cá.
+- 🌈 **Sự kiện cầu vồng** — hai boss sự kiện: Cá Sấu Hỏa Tiễn Cầu Vồng và Cá Piranha Khổng Lồ Cầu Vồng, với rất nhiều kỹ năng khác nhau.
+
+Thắng boss sẽ mở khóa kỹ năng cho người chơi: Làm Yếu Sức Cá, Làm Choáng Cá.
+
+## Bộ đếm lượt truy cập
+
+Trang hiển thị **Lượt truy cập** thật, đếm chung mọi khách vào chơi qua dịch vụ đếm công khai CountAPI (không cần đăng ký, không khóa bí mật). Nếu dịch vụ đếm tạm thời không gọi được, số sẽ hiện dấu gạch và game vẫn chơi bình thường.
+
+---
+Tác giả: Lê Hữu Minh Quân — Lớp 5A5, Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ.
