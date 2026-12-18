@@ -53,6 +53,57 @@
   .chip b{color:var(--orange);font-size:1.1rem}
   .chip.blue b{color:var(--blue)} .chip.green b{color:var(--green)}
   .spacer{flex:1}
+  /* Người chơi + lưu tiến độ + dashboard thống kê */
+  .playerBar{
+    background:var(--card);border-radius:20px;padding:13px 16px;box-shadow:var(--shadow);
+    margin-bottom:10px;
+  }
+  .playerRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .playerRow label{font-family:"Baloo 2",cursive;font-weight:800;font-size:1.02rem;
+    display:inline-flex;gap:8px;align-items:center;flex:1 1 240px}
+  #playerName{
+    flex:1;min-width:140px;font-family:"Be Vietnam Pro",sans-serif;font-weight:700;font-size:1rem;
+    color:var(--ink);background:rgba(0,102,179,.07);border:2px solid rgba(0,102,179,.3);
+    border-radius:999px;padding:9px 16px;min-height:44px;outline:none;
+  }
+  #playerName:focus{border-color:var(--orange)}
+  .playerBtn{
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:1rem;color:#fff;border:0;cursor:pointer;
+    border-radius:999px;padding:10px 20px;min-height:44px;touch-action:manipulation;
+    background:linear-gradient(180deg,#2fbf5f,var(--green));box-shadow:0 4px 0 #0d7031;
+  }
+  .playerBtn.dash{background:linear-gradient(180deg,#2b8fd6,var(--blue));box-shadow:0 4px 0 #00497e}
+  .playerBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0d7031}
+  #saveNote{margin:8px 2px 0;color:var(--muted);font-weight:600;font-size:.9rem}
+  #dashboard{margin-top:12px;border-top:2px dashed rgba(22,163,74,.3);padding-top:12px}
+  #dashboard h2{font-family:"Baloo 2",cursive;margin:0 0 2px;font-size:1.3rem}
+  #dashboard .dashSub{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+  .dashSummary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .dashGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .playerCard{
+    border-radius:16px;padding:12px 14px;background:rgba(0,102,179,.06);
+    border:2px solid rgba(0,102,179,.22);
+  }
+  .playerCard.current{border-color:var(--orange);background:rgba(242,101,34,.09)}
+  .playerCard .pHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .playerCard .pName{font-family:"Baloo 2",cursive;font-weight:800;font-size:1.15rem;word-break:break-word}
+  .playerCard .pBadge{
+    font-size:.72rem;font-weight:800;color:#fff;background:var(--orange);
+    border-radius:999px;padding:2px 10px;
+  }
+  .playerCard .pStats{margin:0;color:var(--ink);font-weight:600;font-size:.93rem;line-height:1.55}
+  .playerCard .pWhen{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:.84rem}
+  .playerCard .pBtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .miniBtn{
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:.92rem;cursor:pointer;
+    border-radius:999px;padding:7px 16px;min-height:38px;touch-action:manipulation;
+    border:2px solid var(--green);background:transparent;color:var(--green);
+  }
+  .miniBtn.del{border-color:rgba(226,59,59,.55);color:#e23b3b}
+  .miniBtn.confirm{background:#e23b3b;border-color:#e23b3b;color:#fff}
+  .dashFoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .dashFoot .miniBtn{border-color:rgba(242,101,34,.6);color:var(--orange)}
+  .dashFoot .miniBtn.confirm{background:var(--orange);border-color:var(--orange);color:#fff}
   #soundBtn{
     border:0;background:var(--chip);color:var(--ink);border-radius:999px;
     width:42px;height:42px;font-size:1.15rem;cursor:pointer;box-shadow:var(--shadow);
@@ -212,6 +263,27 @@
     <span class="spacer"></span>
     <button id="soundBtn" aria-label="Bật/tắt tiếng">🔊</button>
   </div>
+
+  <section class="playerBar" aria-label="Tên người chơi, lưu tiến độ và thống kê">
+    <div class="playerRow">
+      <label for="playerName">👤 Tên người chơi
+        <input id="playerName" type="text" maxlength="24" autocomplete="off"
+               placeholder="Nhập tên của bạn (để trống thì là Khách)" />
+      </label>
+      <button class="playerBtn" id="savePlayerBtn">💾 Lưu tên &amp; tiến độ</button>
+      <button class="playerBtn dash" id="dashBtn" aria-expanded="false" aria-controls="dashboard">📊 Thống kê người chơi</button>
+    </div>
+    <p id="saveNote" aria-live="polite">Không cần đăng nhập: điểm, cấp độ, cá đã câu và đồ câu tự lưu trên trình duyệt này, lần sau mở game là chơi tiếp được luôn.</p>
+    <div id="dashboard" hidden>
+      <h2>📊 Bảng thống kê người chơi</h2>
+      <p class="dashSub">Mỗi tên là một người chơi riêng, tiến độ lưu ngay trên trình duyệt này. Bấm “▶ Chơi” để đổi người chơi.</p>
+      <div class="dashSummary" id="dashSummary"></div>
+      <div class="dashGrid" id="dashGrid"></div>
+      <div class="dashFoot">
+        <button class="miniBtn" id="resetBtn">🔄 Chơi lại từ đầu (người chơi hiện tại)</button>
+      </div>
+    </div>
+  </section>
 
   <div class="mapTabs" role="tablist" aria-label="Chọn map câu cá">
     <button class="mapTab on" id="mapAo" role="tab" aria-selected="true">🏡 Ao vườn nhà<small>Map cũ thân quen</small></button>
@@ -626,6 +698,308 @@
   GEAR.forEach(function(cat){ selected[cat.key] = cat.items[0]; });
   selected.rod = chosenRod.ao;
 
+  /* ---------- Lưu tiến độ trên trình duyệt (không cần đăng nhập) ----------
+     Mỗi tên người chơi là một hồ sơ riêng trong localStorage: điểm, cấp độ,
+     số cá đã câu, bộ sưu tập, cá to nhất, map đã mở, cần đã mua, đồ câu đang
+     chọn và lượt chơi. Không nhập tên thì người chơi tên là "Khách". */
+  var SAVE_KEY = "ao-vuon-nha-nguoi-choi-v1";
+  var playerName = "Khách";
+  var saveStore = { current: "khách", profiles: {} };
+  var saveOk = true, saveReady = false;
+
+  function nameKey(name){ return String(name || "").trim().toLowerCase() || "khách"; }
+  function cleanName(name){
+    var n = String(name || "").trim().replace(/\s+/g, " ").slice(0, 24);
+    return n || "Khách";
+  }
+  function num(v){ v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
+  function freshProfile(name){
+    return { name: cleanName(name), score: 0, caught: 0, bestSize: 0, bestName: "",
+      counts: {}, unlockedMaps: {ao:true, sen:false, world:false, event:true},
+      ownedRods: {"ao-tre":true, "sen-hong":true, "world-bien":true, "event-cauvong":true},
+      chosenRodIds: {}, gearIds: {}, currentMap: "ao", plays: 0, soundOn: true,
+      updatedAt: Date.now() };
+  }
+  function snapshotProfile(){
+    var gearIds = {}, chosenRodIds = {};
+    GEAR.forEach(function(cat){ gearIds[cat.key] = selected[cat.key].id; });
+    Object.keys(RODS_BY_MAP).forEach(function(m){ chosenRodIds[m] = chosenRod[m].id; });
+    return { name: playerName, score: score, caught: caught, level: level,
+      bestSize: bestSize, bestName: bestName, counts: counts,
+      unlockedMaps: unlockedMaps, ownedRods: ownedRods,
+      chosenRodIds: chosenRodIds, gearIds: gearIds, currentMap: currentMap,
+      plays: plays, soundOn: soundOn, updatedAt: Date.now() };
+  }
+  function persistStore(){
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveStore)); saveOk = true; }
+    catch(e){ saveOk = false; }
+  }
+  function loadStore(){
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (raw){
+        var data = JSON.parse(raw);
+        if (data && data.profiles && typeof data.profiles === "object"){
+          saveStore = data;
+          if (!saveStore.profiles[saveStore.current])
+            saveStore.current = Object.keys(saveStore.profiles)[0] || "khách";
+          return;
+        }
+      }
+    } catch(e){ saveOk = false; }
+    /* Lần đầu có tính năng lưu: giữ lại số lượt chơi của bản cũ cho Khách */
+    var first = freshProfile("Khách");
+    try { first.plays = num(localStorage.getItem("ao-vuon-nha-luot-choi")); } catch(e){}
+    saveStore = { current: "khách", profiles: { "khách": first } };
+    persistStore();
+  }
+  function saveProgress(){
+    if (!saveReady) return;
+    saveStore.current = nameKey(playerName);
+    saveStore.profiles[saveStore.current] = snapshotProfile();
+    persistStore();
+    var note = $("saveNote");
+    if (note){
+      var t = new Date();
+      var hh = ("0" + t.getHours()).slice(-2), mm = ("0" + t.getMinutes()).slice(-2);
+      note.textContent = saveOk
+        ? "✅ Đã tự lưu tiến độ của " + playerName + " lúc " + hh + ":" + mm
+          + " trên trình duyệt này — đóng game rồi mở lại vẫn chơi tiếp được."
+        : "⚠️ Trình duyệt này không cho lưu tiến độ (có thể đang ở chế độ riêng tư), đóng game là mất điểm đó!";
+    }
+    if (!$("dashboard").hidden) renderDashboard();
+  }
+  function applyProfile(p){
+    playerName = cleanName(p.name);
+    score = num(p.score); caught = num(p.caught);
+    bestSize = num(p.bestSize); bestName = String(p.bestName || "");
+    plays = num(p.plays);
+    level = levelFor(caught);
+    counts = {};
+    FISH.forEach(function(f){ counts[f.id] = p.counts ? num(p.counts[f.id]) : 0; });
+    unlockedMaps = {ao:true, sen:false, world:false, event:true};
+    if (p.unlockedMaps) Object.keys(unlockedMaps).forEach(function(m){
+      if (p.unlockedMaps[m]) unlockedMaps[m] = true;
+    });
+    ownedRods = {"ao-tre":true, "sen-hong":true, "world-bien":true, "event-cauvong":true};
+    if (p.ownedRods) Object.keys(p.ownedRods).forEach(function(id){
+      if (p.ownedRods[id]) ownedRods[id] = true;
+    });
+    Object.keys(RODS_BY_MAP).forEach(function(m){
+      var want = p.chosenRodIds && p.chosenRodIds[m];
+      var rod = RODS_BY_MAP[m].filter(function(r){ return r.id === want && ownedRods[r.id]; })[0];
+      chosenRod[m] = rod || RODS_BY_MAP[m][0];
+    });
+    GEAR.forEach(function(cat){
+      var want = p.gearIds && p.gearIds[cat.key];
+      selected[cat.key] = cat.items.filter(function(it){ return it.id === want; })[0] || cat.items[0];
+    });
+    soundOn = p.soundOn !== false;
+    $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+    var map = MAPS[p.currentMap] && unlockedMaps[p.currentMap] ? p.currentMap : "ao";
+    /* Làm mới toàn bộ giao diện theo hồ sơ vừa nạp */
+    $("score").textContent = score;
+    $("caughtCount").textContent = caught;
+    $("best").textContent = bestSize ? bestSize + "cm" : "—";
+    $("plays").textContent = plays;
+    $("level").textContent = level;
+    $("playerName").value = playerName === "Khách" ? "" : playerName;
+    FISH.forEach(function(f){
+      var slot = $("slot-" + f.id);
+      if (slot) slot.classList.toggle("got", counts[f.id] > 0);
+      var c = $("count-" + f.id);
+      if (c) c.textContent = counts[f.id] > 0 ? "Đã câu × " + counts[f.id] : "Chưa câu được";
+    });
+    var gearBtns = document.querySelectorAll("[data-gear-key]");
+    for (var i = 0; i < gearBtns.length; i++){
+      var on = selected[gearBtns[i].getAttribute("data-gear-key")].id
+        === gearBtns[i].getAttribute("data-gear-id");
+      gearBtns[i].classList.toggle("on", on);
+      gearBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    skillRenderKey = "";
+    currentMap = "__nap-ho-so__"; /* ép switchMap vẽ lại cảnh của map đã lưu */
+    switchMap(map, true);
+    renderMapTabs(); renderSkills();
+    if (!$("dashboard").hidden) renderDashboard();
+  }
+  function switchToPlayer(name){
+    saveProgress(); /* cất tiến độ người chơi hiện tại trước khi đổi */
+    var key = nameKey(name);
+    if (!saveStore.profiles[key]) saveStore.profiles[key] = freshProfile(name);
+    saveStore.current = key;
+    persistStore();
+    applyProfile(saveStore.profiles[key]);
+    saveProgress();
+    var p = saveStore.profiles[key];
+    setStatus(p.caught > 0
+      ? "Chào mừng " + playerName + " quay lại! Cấp " + level + " · " + score + "⭐ 🎣"
+      : "Chào " + playerName + "! Câu cá thôi nào 🎣");
+    hint.textContent = "Tiến độ của " + playerName
+      + " tự lưu trên trình duyệt này, không cần đăng nhập. Bấm “Thả câu” để bắt đầu!";
+  }
+  function saveNameAndProgress(){
+    var typed = cleanName($("playerName").value);
+    if (nameKey(typed) === nameKey(playerName)){
+      playerName = typed; saveProgress();
+      setStatus("💾 Đã lưu tiến độ của " + playerName + " rồi!");
+      tone(784, .14, "triangle", .18); tone(1047, .2, "triangle", .18, .11);
+      return;
+    }
+    if (saveStore.profiles[nameKey(typed)]){
+      switchToPlayer(typed); /* tên đã có hồ sơ: nạp lại tiến độ của người đó */
+      return;
+    }
+    /* Tên mới: đổi tên hồ sơ hiện tại, giữ nguyên điểm/cấp/cá đã câu */
+    delete saveStore.profiles[nameKey(playerName)];
+    playerName = typed;
+    saveProgress();
+    if (!$("dashboard").hidden) renderDashboard();
+    setStatus("💾 Từ giờ tiến độ này lưu dưới tên " + playerName + " nhé!");
+    tone(784, .14, "triangle", .18); tone(1047, .2, "triangle", .18, .11);
+  }
+  function speciesGot(p){
+    if (!p.counts) return 0;
+    return FISH.filter(function(f){ return num(p.counts[f.id]) > 0; }).length;
+  }
+  function whenText(ts){
+    if (!ts) return "chưa lưu lần nào";
+    try {
+      return new Date(ts).toLocaleString("vi-VN",
+        {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+    } catch(e){ return ""; }
+  }
+  function renderDashboard(){
+    var keys = Object.keys(saveStore.profiles);
+    var list = keys.map(function(k){
+      var p = (k === nameKey(playerName) && saveReady) ? snapshotProfile() : saveStore.profiles[k];
+      if (saveStore.profiles[k]) p.updatedAt = saveStore.profiles[k].updatedAt;
+      return { key: k, p: p };
+    }).sort(function(a, b){
+      return num(b.p.score) - num(a.p.score) || num(b.p.caught) - num(a.p.caught);
+    });
+    var totalCaught = 0, totalPlays = 0;
+    list.forEach(function(x){ totalCaught += num(x.p.caught); totalPlays += num(x.p.plays); });
+    var sum = $("dashSummary"); sum.innerHTML = "";
+    [["👥 Người chơi", list.length], ["🐟 Tổng cá đã câu", totalCaught],
+     ["🎮 Tổng lượt chơi", totalPlays]].forEach(function(pair){
+      var chip = document.createElement("span"); chip.className = "chip";
+      chip.textContent = pair[0] + " ";
+      var b = document.createElement("b"); b.textContent = pair[1];
+      chip.appendChild(b); sum.appendChild(chip);
+    });
+    var grid = $("dashGrid"); grid.innerHTML = "";
+    var medals = ["🥇", "🥈", "🥉"];
+    list.forEach(function(x, idx){
+      var p = x.p, isCurrent = x.key === nameKey(playerName);
+      var lv = levelFor(num(p.caught));
+      var mapsOpen = p.unlockedMaps
+        ? Object.keys(MAPS).filter(function(m){ return p.unlockedMaps[m]; }).length : 2;
+      var card = document.createElement("div");
+      card.className = "playerCard" + (isCurrent ? " current" : "");
+      var head = document.createElement("div"); head.className = "pHead";
+      var nm = document.createElement("span"); nm.className = "pName";
+      nm.textContent = (medals[idx] ? medals[idx] + " " : "") + cleanName(p.name);
+      head.appendChild(nm);
+      if (isCurrent){
+        var badge = document.createElement("span"); badge.className = "pBadge";
+        badge.textContent = "ĐANG CHƠI"; head.appendChild(badge);
+      }
+      card.appendChild(head);
+      var stats = document.createElement("p"); stats.className = "pStats";
+      stats.textContent = "🏅 Cấp " + lv + " (" + LEVELS[lv-1].name + ") · ⭐ " + num(p.score)
+        + " điểm · 🐟 Đã câu " + num(p.caught) + " con"
+        + " · 📚 Bộ sưu tập " + speciesGot(p) + "/" + FISH.length + " loài"
+        + " · 🏆 Cá to nhất " + (num(p.bestSize)
+            ? num(p.bestSize) + "cm" + (p.bestName ? " (" + p.bestName + ")" : "") : "—")
+        + " · 🗺️ Đã mở " + mapsOpen + "/" + Object.keys(MAPS).length + " map"
+        + " · 🎮 " + num(p.plays) + " lượt chơi";
+      card.appendChild(stats);
+      var when = document.createElement("p"); when.className = "pWhen";
+      when.textContent = "🕐 Lưu gần nhất: " + whenText(p.updatedAt);
+      card.appendChild(when);
+      var btns = document.createElement("div"); btns.className = "pBtns";
+      if (!isCurrent){
+        var play = document.createElement("button"); play.className = "miniBtn";
+        play.textContent = "▶ Chơi với tên này";
+        play.addEventListener("click", function(){ ac(); switchToPlayer(p.name); });
+        btns.appendChild(play);
+      }
+      var del = document.createElement("button"); del.className = "miniBtn del";
+      del.textContent = "🗑️ Xóa hồ sơ";
+      del.addEventListener("click", function(){
+        if (!del.classList.contains("confirm")){
+          del.classList.add("confirm"); del.textContent = "Xóa thật nhé?";
+          setTimeout(function(){
+            del.classList.remove("confirm"); del.textContent = "🗑️ Xóa hồ sơ";
+          }, 3000);
+          return;
+        }
+        delete saveStore.profiles[x.key];
+        if (isCurrent){
+          if (!saveStore.profiles["khách"])
+            saveStore.profiles["khách"] = freshProfile("Khách");
+          saveStore.current = "khách";
+          persistStore(); applyProfile(saveStore.profiles["khách"]); saveProgress();
+          setStatus("Đã xóa hồ sơ cũ. Chào Khách, câu cá thôi nào 🎣");
+        } else {
+          persistStore(); renderDashboard();
+        }
+      });
+      btns.appendChild(del);
+      card.appendChild(btns);
+      grid.appendChild(card);
+    });
+  }
+  function initSaveSystem(){
+    loadStore();
+    saveReady = true;
+    applyProfile(saveStore.profiles[saveStore.current]);
+    saveProgress();
+    var p = saveStore.profiles[saveStore.current];
+    if (p && num(p.caught) > 0){
+      setStatus("Chào mừng " + playerName + " quay lại! Cấp " + level + " · " + score + "⭐ 🎣");
+      hint.textContent = "Đã nạp lại tiến độ đã lưu của " + playerName
+        + " trên trình duyệt này. Câu tiếp thôi nào!";
+    } else {
+      setStatus("Chào " + playerName + "! Câu cá thôi nào 🎣");
+    }
+    $("savePlayerBtn").addEventListener("click", function(){ ac(); saveNameAndProgress(); });
+    $("playerName").addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); ac(); saveNameAndProgress(); }
+    });
+    $("dashBtn").addEventListener("click", function(){
+      var dash = $("dashboard"), open = dash.hidden;
+      dash.hidden = !open;
+      this.setAttribute("aria-expanded", open ? "true" : "false");
+      this.textContent = open ? "📊 Ẩn thống kê" : "📊 Thống kê người chơi";
+      if (open){ saveProgress(); renderDashboard(); }
+    });
+    var resetBtn = $("resetBtn");
+    resetBtn.addEventListener("click", function(){
+      if (!resetBtn.classList.contains("confirm")){
+        resetBtn.classList.add("confirm");
+        resetBtn.textContent = "⚠️ Xóa hết điểm, cấp và cá của " + playerName + "? Bấm nữa để chắc chắn";
+        setTimeout(function(){
+          resetBtn.classList.remove("confirm");
+          resetBtn.textContent = "🔄 Chơi lại từ đầu (người chơi hiện tại)";
+        }, 3500);
+        return;
+      }
+      resetBtn.classList.remove("confirm");
+      resetBtn.textContent = "🔄 Chơi lại từ đầu (người chơi hiện tại)";
+      var fresh = freshProfile(playerName);
+      saveStore.profiles[nameKey(playerName)] = fresh;
+      persistStore(); applyProfile(fresh); saveProgress(); renderDashboard();
+      setStatus("🔄 " + playerName + " chơi lại từ đầu! Câu cá thôi nào 🎣");
+    });
+    /* Rời trang / chuyển tab cũng tự lưu cho chắc */
+    window.addEventListener("pagehide", saveProgress);
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "hidden") saveProgress();
+    });
+  }
+
   function pickFish(){
     var pool = FISH.filter(function(f){ return f.map === currentMap; });
     var weights = pool.map(function(f){
@@ -869,19 +1243,18 @@
     soundOn = !soundOn;
     this.textContent = soundOn ? "🔊" : "🔇";
     if (soundOn) tone(660, .12, "sine", .15);
+    saveProgress();
   });
 
   /* ---------- Trạng thái game ---------- */
   var state = "idle"; // idle | casting | waiting | bite | reeling | reveal
   var score = 0, caught = 0, bestSize = 0, bestName = "";
-  /* Số lượt chơi: lưu trong trình duyệt để lần sau mở game vẫn còn */
+  /* Lượt chơi nằm trong hồ sơ người chơi, tự lưu trên trình duyệt */
   var plays = 0;
-  try { plays = parseInt(localStorage.getItem("ao-vuon-nha-luot-choi"), 10) || 0; } catch(e){}
-  $("plays").textContent = plays;
   function countPlay(){
     plays++;
     $("plays").textContent = plays;
-    try { localStorage.setItem("ao-vuon-nha-luot-choi", String(plays)); } catch(e){}
+    saveProgress();
   }
   var bobber = {x:0, y:0, baseY:0};
   var currentFish = null, timers = [], reel = 0, reelRAF = null, lastTick = 0;
@@ -1049,7 +1422,7 @@
             ownedRods[rod.id] = true;
             chosenRod[currentMap] = rod;
             selected.rod = rod;
-            renderRods(); applyGear(); confetti();
+            renderRods(); applyGear(); confetti(); saveProgress();
             $("gearDesc").textContent = "🎉 Đã đổi " + rod.price + " điểm lấy " + rod.name
               + "! Điểm còn lại: " + score + "⭐. " + rod.desc;
             setStatus("Mua được " + rod.name + " rồi! 🎣");
@@ -1064,7 +1437,7 @@
         }
         chosenRod[currentMap] = rod;
         selected.rod = rod;
-        renderRods(); applyGear();
+        renderRods(); applyGear(); saveProgress();
         $("gearDesc").textContent = rod.desc;
         tone(740, .1, "triangle", .14);
       });
@@ -1080,6 +1453,8 @@
       cat.items.forEach(function(item){
         var b = document.createElement("button");
         b.className = "gearOpt" + (selected[cat.key] === item ? " on" : "");
+        b.setAttribute("data-gear-key", cat.key);
+        b.setAttribute("data-gear-id", item.id);
         b.textContent = item.name;
         b.setAttribute("aria-pressed", selected[cat.key] === item ? "true" : "false");
         b.addEventListener("click", function(){
@@ -1090,7 +1465,7 @@
             sibs[i].setAttribute("aria-pressed", sibs[i] === b ? "true" : "false");
           }
           $("gearDesc").textContent = item.desc;
-          applyGear();
+          applyGear(); saveProgress();
           tone(740, .1, "triangle", .14);
         });
         opts.appendChild(b);
@@ -1220,7 +1595,7 @@
             sub:"Chỉ có 2 boss sự kiện: Cá Sấu Ngoạ Tiễn Cầu Vồng và Cá Piranha Khổng Lồ Cầu Vồng. Cả hai đều có tất cả chiêu của ao nhà và hồ sen, thêm 6 chiêu riêng và chiêu cuối cầu vồng!",
             status:"Khu sự kiện cầu vồng mở rồi! Đấu boss thôi! 🌈"}
   };
-  function switchMap(map){
+  function switchMap(map, silent){
     if (map === currentMap && state === "idle") return;
     currentMap = map;
     clearTimers(); state = "idle";
@@ -1258,7 +1633,10 @@
       ? "Khu sự kiện chỉ có 2 boss cầu vồng siêu mạnh, mỗi con 9 chiêu + chiêu cuối. Thắng boss ao nhà và hồ sen để mở kỹ năng trước thì dễ hơn đó!"
       : "Bấm “Thả câu”, chờ phao chìm hẳn rồi giật cần thật nhanh. Đừng giật sớm kẻo cá chạy mất nhé!";
     btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!";
-    tone(587, .12, "triangle", .15); tone(880, .16, "triangle", .15, .1);
+    if (!silent){
+      tone(587, .12, "triangle", .15); tone(880, .16, "triangle", .15, .1);
+      saveProgress();
+    }
   }
   function renderMapTabs(){
     var sen = $("mapSen"), world = $("mapWorld");
@@ -1704,6 +2082,7 @@
     var slot = $("slot-" + f.id);
     slot.classList.add("got");
     $("count-" + f.id).textContent = "Đã câu × " + counts[f.id];
+    saveProgress(); /* câu được cá là lưu điểm/cấp/bộ sưu tập ngay */
     // cá vào xô (trừ rùa thả lại, ủng để bên bờ)
     if (f.id !== "rua" && f.id !== "ung" && f.id !== "axolotl"){
       var bf = $("bucketFish");
@@ -1788,6 +2167,7 @@
   applyGear();
   renderMapTabs();
   renderSkills();
+  initSaveSystem(); /* nạp hồ sơ người chơi đã lưu trên trình duyệt này */
 
   /* ---------- Nút chính ---------- */
   btn.addEventListener("click", function(){

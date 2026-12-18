@@ -17,6 +17,10 @@ Game câu cá do **Lê Hữu Minh Quân** — Lớp 5A5, Trường Tiểu học 
 
 Thắng boss sẽ mở khóa kỹ năng cho người chơi: Làm Yếu Sức Cá, Làm Choáng Cá.
 
+## Người chơi và lưu tiến độ
+
+Không cần đăng nhập: nhập tên người chơi (để trống thì là **Khách**), mỗi tên có hồ sơ riêng. Điểm, cấp độ, cá đã câu, bộ sưu tập, map/cần/đồ câu đã mở và lượt chơi tự lưu ngay trên trình duyệt của từng người; nút **📊 Thống kê người chơi** mở dashboard xếp hạng các hồ sơ trên cùng máy.
+
 ## Bộ đếm lượt truy cập
 
 Trang hiển thị **Lượt truy cập** thật, đếm chung mọi khách vào chơi qua dịch vụ đếm công khai CountAPI (không cần đăng ký, không khóa bí mật). Nếu dịch vụ đếm tạm thời không gọi được, số sẽ hiện dấu gạch và game vẫn chơi bình thường.
