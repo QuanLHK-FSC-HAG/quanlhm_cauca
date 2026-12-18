@@ -525,6 +525,33 @@
   #levelFill{height:100%;width:0%;border-radius:999px;transition:width .6s cubic-bezier(.2,1.2,.4,1);
     background:repeating-linear-gradient(45deg,#ffd23f 0 14px,#ffb703 14px 28px)}
   #levelHint{margin:0;font-weight:700;font-size:.92rem;color:var(--muted)}
+  .lvTimeline{position:relative;display:flex;justify-content:space-between;margin:7px 2px 1px}
+  .lvLine{position:absolute;left:12.5%;right:12.5%;top:20px;height:7px;border-radius:999px;
+    background:rgba(0,150,214,.18);overflow:hidden}
+  .lvFill{height:100%;width:0%;border-radius:999px;transition:width .7s cubic-bezier(.2,1.2,.4,1);
+    background:linear-gradient(90deg,var(--green),#ffd23f,var(--orange));
+    box-shadow:0 0 10px rgba(255,183,3,.75)}
+  .lvNode{position:relative;z-index:1;width:25%;background:none;border:0;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 2px;
+    font:inherit;color:var(--muted);-webkit-tap-highlight-color:transparent}
+  .lvDot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;
+    background:#e8f4fb;border:3px solid #bcd9ea;transition:transform .25s}
+  .lvNode.done{color:var(--green)}
+  .lvNode.done .lvDot{background:linear-gradient(180deg,#3ecf6e,#16A34A);border-color:#fff;
+    box-shadow:0 3px 10px rgba(22,163,74,.45)}
+  .lvNode.current{color:var(--orange)}
+  .lvNode.current .lvDot{width:47px;height:47px;font-size:1.4rem;border-color:#fff;
+    background:linear-gradient(180deg,#ffd23f,#F26522);animation:lvPulse 1.6s ease-in-out infinite}
+  .lvNode.locked{opacity:.55;filter:grayscale(.65)}
+  .lvName{font-family:"Baloo 2",cursive;font-weight:800;font-size:.86rem;line-height:1.15;white-space:nowrap}
+  .lvSub{font-size:.76rem;font-weight:700;line-height:1.15;white-space:nowrap}
+  @keyframes lvPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(242,101,34,.45)}
+    50%{transform:scale(1.09);box-shadow:0 0 0 10px rgba(242,101,34,0)}}
+  @media (prefers-reduced-motion:reduce){.lvNode.current .lvDot{animation:none}}
+  body.fishingFocus .lvTimeline{margin-top:4px}
+  body.fishingFocus .lvDot{width:32px;height:32px;font-size:1rem}
+  body.fishingFocus .lvNode.current .lvDot{width:38px;height:38px;font-size:1.15rem}
+  body.fishingFocus .lvLine{top:16px}
 
   .bubbleDock{
     position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:40;
@@ -1016,7 +1043,6 @@
   <header class="hero">
     <span class="dot d1" aria-hidden="true"></span><span class="dot d2" aria-hidden="true"></span><span class="dot d3" aria-hidden="true"></span>
     <h1><span class="hook" aria-hidden="true">🎣</span> Game Câu cá</h1>
-    <p>Bay map · câu ngày, đêm, mưa · đổi cá lấy gold sắm đồ!</p>
     <span class="bell" aria-hidden="true"></span>
   </header>
   <div class="chips" aria-label="Điểm số">
@@ -1030,9 +1056,8 @@
   </div>
 
   <section class="levelBar" aria-label="Tiến độ lên cấp">
-    <div class="levelTop"><span id="levelTitle">🏅 Cấp 1 — Câu thủ ao nhà</span><span id="levelNext"></span></div>
-    <div class="levelTrack"><div id="levelFill"></div></div>
-    <p id="levelHint" aria-live="polite"></p>
+    <div class="levelTop"><span id="levelTitle">🏅 Cấp 1</span><span id="levelNext"></span></div>
+    <div class="lvTimeline" id="lvTimeline" role="group" aria-label="Timeline cấp và map"></div>
   </section>
 
   <div class="popup" id="popPlayer" hidden role="dialog" aria-modal="true" aria-label="Người chơi và thành tích">
@@ -1040,19 +1065,18 @@
     <button class="popClose" data-close aria-label="Đóng">✕</button>
   <section class="playerBar" aria-label="Tên người chơi, lưu tiến độ và thống kê">
     <div class="playerRow">
-      <label for="playerName">👤 Tên người chơi
+      <label for="playerName">👤 Tên
         <input id="playerName" type="text" maxlength="24" autocomplete="off"
-               placeholder="Nhập tên của bạn (để trống thì là Khách)" />
+               placeholder="Tên của bạn" />
       </label>
-      <button class="playerBtn" id="savePlayerBtn">💾 Lưu tên &amp; tiến độ</button>
+      <button class="playerBtn" id="savePlayerBtn">💾 Lưu</button>
       <button class="playerBtn dash" id="dashBtn" aria-expanded="false" aria-controls="dashboard">📊 Thống kê</button>
     </div>
-    <p id="saveNote" aria-live="polite">💾 Tự lưu trên máy này</p>
-    <p id="syncNote" aria-live="polite">🏆 Tự ghi lên bảng chung</p>
+    <p id="saveNote" aria-live="polite"></p>
+    <p id="syncNote" aria-live="polite"></p>
     <div id="dashboard" hidden>
       <div class="globalBoardWrap">
-        <h2>🏆 Bảng xếp hạng chung</h2>
-        <p class="dashSub">🌐 Mọi máy · tự cập nhật</p>
+        <h2>🏆 Bảng chung</h2>
         <div class="dashSummary globalSummary" id="globalSummary" aria-live="polite"></div>
         <div id="globalBoard" aria-live="polite">
           <p class="boardMsg loading">⏳ Đang tải bảng chung…</p>
@@ -1079,8 +1103,7 @@
    <div class="popupCard mapCard">
     <button class="popClose" data-close aria-label="Đóng">✕</button>
     <section class="mapPanel" id="mapPanel" aria-label="Chọn map bằng chong chóng tre">
-      <h2>🗺️ Chuyển map bằng chong chóng tre</h2>
-      <p class="mapSub">Mỗi cấp độ mở một map mới. Bấm vào đảo khác, bạn nhỏ mới đội chong chóng tre bay tới đó — đáp xuống là tháo chong chóng, câu bình thường!</p>
+      <h2>🗺️ Bay map</h2>
       <div class="skyMap" id="skyMap">
         <svg class="flightPath" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path d="M14 78 Q30 52 40 58 T66 34 T86 18" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round" opacity=".9"/>
@@ -1090,7 +1113,7 @@
         <button class="island isl-world" data-map="world"></button>
         <button class="island isl-cloud" data-map="cloud"></button>
       </div>
-      <h3 class="seasonTitle">🎪 Sự kiện boss theo 4 mùa</h3>
+      <h3 class="seasonTitle">🎪 Boss 4 mùa</h3>
       <div class="seasonRow">
         <button class="seasonBtn s-xuan" data-map="xuan"></button>
         <button class="seasonBtn s-ha" data-map="ha"></button>
@@ -1306,6 +1329,9 @@
       </g>
       <g id="bobber" style="display:none">
         <circle id="bobberGlow" r="17" fill="#ffe066" opacity="0"/>
+        <circle id="baitRingBg" r="16" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3.5" style="display:none"/>
+        <circle id="baitRing" r="16" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"
+          stroke-dasharray="100.5" stroke-dashoffset="0" transform="rotate(-90)" opacity=".85" style="display:none"/>
         <rect id="sinker" x="-4" y="12" width="8" height="11" rx="4" fill="#5a5f66"/>
         <circle id="bobberBody" r="10" fill="#fff" stroke="#d14e12" stroke-width="2"/>
         <path id="bobberTop" d="M-10 0 a10 10 0 0 1 20 0 Z" fill="#e23b3b"/>
@@ -1325,7 +1351,7 @@
       </g>
       <g><circle cx="30" cy="500" r="6" fill="#ff9ec4"/><circle cx="52" cy="508" r="5" fill="#ffd23f"/><circle cx="756" cy="492" r="6" fill="#ff9ec4"/></g>
     </svg>
-    <div id="status" role="status" aria-live="polite">Chào Minh Quân! Câu cá thôi nào 🎣</div>
+    <div id="status" role="status" aria-live="polite">🏡 Ao vườn nhà</div>
     <div class="focusBtns">
       <button class="focusBtn" id="fsBtn" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶<span class="fbLabel"> Toàn màn hình</span></button>
       <button class="focusBtn" id="focusExitBtn" type="button" title="Thu nhỏ lại" aria-label="Thu nhỏ lại">🗗<span class="fbLabel"> Thu nhỏ</span></button>
@@ -1335,7 +1361,7 @@
 
   <div class="controls">
     <button id="actionBtn">🎣 Thả câu!</button>
-    <p id="hint">Thả câu nào! Lên cấp mở map mới, đổi cá lấy gold sắm đồ cần thủ nhé!</p>
+    <p id="hint"></p>
     <div id="quickSkills" aria-label="Kỹ năng dùng nhanh khi kéo cá"></div>
   </div>
 
@@ -1343,8 +1369,7 @@
    <div class="popupCard">
     <button class="popClose" data-close aria-label="Đóng">✕</button>
   <section class="gear" aria-label="Đồ câu cá">
-    <h2>🎒 Đồ câu của Minh Quân</h2>
-    <p class="sub">Chọn mồi ngon (có cả mồi lure và mồi nhái giả), lưỡi câu xịn, dây chắc, chì nặng, phao tốt. Riêng cần câu thì mỗi map một bộ khác nhau, có cả cần câu máy tự quay: câu cá kiếm điểm rồi đổi điểm mua cần xịn hơn, mua xong điểm sẽ trừ đi đó!</p>
+    <h2>🎒 Đồ câu</h2>
     <div id="gearRows"></div>
     <p id="gearDesc" aria-live="polite"></p>
   </section>
@@ -1355,8 +1380,7 @@
    <div class="popupCard">
     <button class="popClose" data-close aria-label="Đóng">✕</button>
   <section class="collection" aria-label="Bộ sưu tập cá">
-    <h2 id="collectionTitle">🐠 Bộ sưu tập cá</h2>
-    <p id="collectionSub">Ao vườn nhà có cá rô, cá lóc… còn hồ sen có thêm thật nhiều cá mới. Câu đủ cả bộ nào!</p>
+    <h2 id="collectionTitle">🐠 Sưu tập</h2>
     <div class="grid" id="grid"></div>
   </section>
    </div>
@@ -1368,7 +1392,6 @@
     <button class="popClose" data-close aria-label="Đóng">✕</button>
     <section class="gear" aria-label="Kỹ năng">
       <h2>⚡ Kỹ năng</h2>
-      <p class="sub">Chạm thẻ để dùng ngay khi dính cá. Hồi chiêu xong thẻ sáng lại!</p>
       <div id="skillList"></div>
     </section>
    </div>
@@ -1378,12 +1401,11 @@
    <div class="popupCard">
     <button class="popClose" data-close aria-label="Đóng">✕</button>
     <section class="gear" aria-label="Trời câu và trang phục">
-      <h2>🌦️ Trời &amp; trang phục <span class="goldPill">🪙 <b id="styleGold">0</b></span></h2>
-      <p class="sub">Cá đổi thành gold 🪙 — sắm từng món, nhân vật đẹp và chuyên nghiệp dần lên!</p>
+      <h2>🌦️ Trời · 🧥 Đồ <span class="goldPill">🪙 <b id="styleGold">0</b></span></h2>
       <p id="styleNote" aria-live="polite"></p>
-      <h3 class="styleTitle">🌤️ Câu lúc nào?</h3>
+      <h3 class="styleTitle">🌤️ Trời</h3>
       <div class="weatherGrid" id="weatherGrid"></div>
-      <h3 class="styleTitle">🧥 Trang phục cần thủ</h3>
+      <h3 class="styleTitle">🧥 Trang phục</h3>
       <div class="stylePreview" id="stylePreview" aria-live="polite"></div>
       <div class="outfitGrid" id="outfitGrid"></div>
     </section>
@@ -1571,93 +1593,93 @@
   /* ---------- Đồ câu: mồi ăn, cần, dây, chì, phao ---------- */
   var GEAR = [
     {key:"bait", label:"🍽️ Mồi ăn", items:[
-      {id:"giun", name:"🪱 Giun đất", wait:1, big:1, rare:1, fav:[], desc:"🪱 Giun đất: mồi quen thuộc, cá nào cũng thích."},
-      {id:"cam", name:"🍞 Cám thơm", wait:.62, big:.9, rare:1, fav:["chep","tramco","dieuhong","rophi","mevinh","calinh"], desc:"🍞 Cám thơm: cá ngửi thấy là bơi tới liền, cắn câu nhanh hơn!"},
-      {id:"tep", name:"🦐 Tép tươi", wait:.95, big:1.9, rare:1.3, fav:["loc","thatlat","catra","luon","canheo","camang","bass","salmon","barra","bossao","bosssen","bosscroc","bosspiranha"], desc:"🦐 Tép tươi: cá to mê lắm, dễ câu được cá bự!"},
-      {id:"bap", name:"🌽 Bắp ngọt", wait:.85, big:1.2, rare:1.1, fav:["chep","rophi","cahe","taituong"], desc:"🌽 Bắp ngọt: cá chép, cá rô phi, cá he thích ăn nhất."},
-      {id:"hatsen", name:"🪷 Hạt sen đặc biệt", wait:1.1, big:1.4, rare:2.6, fav:["chepsen","vang","tomcang","arowana","axolotl","koi","bossao","bosssen","bosscroc","bosspiranha"], desc:"🪷 Hạt sen đặc biệt: mồi thần kỳ, cá hiếm cũng phải ghé thăm!"},
-      {id:"lure", name:"🎣 Mồi lure cá giả", wait:.9, big:1.7, rare:1.3, fav:["loc","loccauvong","bass","barra","salmon","bossao","bosscroc","bosspiranha"], desc:"🎣 Mồi lure: cá giả bơi lấp lánh, cá săn mồi như cá lóc, cá lóc cầu vồng lao tới đớp liền!"},
-      {id:"nhai", name:"🐸 Mồi nhái giả", wait:.95, big:1.5, rare:1.2, fav:["loc","loccon","loccauvong","loccauvongcon","tre","bossao","bosscroc"], desc:"🐸 Mồi nhái giả: nhái nhảy trên mặt nước, cá lóc và cá sấu mê tít!"}
+      {id:"giun", name:"🪱 Giun đất", wait:1, life:9000, cost:2, big:1, rare:1, fav:[], desc:"mồi quen thuộc, cá nào cũng thích."},
+      {id:"cam", name:"🍞 Cám thơm", wait:.62, life:7000, cost:3, big:.9, rare:1, fav:["chep","tramco","dieuhong","rophi","mevinh","calinh"], desc:"cá ngửi thấy là bơi tới liền, cắn câu nhanh hơn!"},
+      {id:"tep", name:"🦐 Tép tươi", wait:.95, life:10500, cost:5, big:1.9, rare:1.3, fav:["loc","thatlat","catra","luon","canheo","camang","bass","salmon","barra","bossao","bosssen","bosscroc","bosspiranha"], desc:"cá to mê lắm, dễ câu được cá bự!"},
+      {id:"bap", name:"🌽 Bắp ngọt", wait:.85, life:8500, cost:3, big:1.2, rare:1.1, fav:["chep","rophi","cahe","taituong"], desc:"cá chép, cá rô phi, cá he thích ăn nhất."},
+      {id:"hatsen", name:"🪷 Hạt sen đặc biệt", wait:1.1, life:13000, cost:8, big:1.4, rare:2.6, fav:["chepsen","vang","tomcang","arowana","axolotl","koi","bossao","bosssen","bosscroc","bosspiranha"], desc:"mồi thần kỳ, cá hiếm cũng phải ghé thăm!"},
+      {id:"lure", name:"🎣 Mồi lure cá giả", wait:.9, life:16000, cost:6, big:1.7, rare:1.3, fav:["loc","loccauvong","bass","barra","salmon","bossao","bosscroc","bosspiranha"], desc:"cá giả bơi lấp lánh, cá săn mồi như cá lóc, cá lóc cầu vồng lao tới đớp liền!"},
+      {id:"nhai", name:"🐸 Mồi nhái giả", wait:.95, life:15000, cost:6, big:1.5, rare:1.2, fav:["loc","loccon","loccauvong","loccauvongcon","tre","bossao","bosscroc"], desc:"nhái nhảy trên mặt nước, cá lóc và cá sấu mê tít!"}
     ]},
     {key:"hook", label:"🪝 Lưỡi câu", items:[
       {id:"hook-thuong", name:"Lưỡi thường", windowMul:1, gainMul:1, fav:[], color:"#c0c8ce", width:3,
-       desc:"🪝 Lưỡi thường: lưỡi câu quen thuộc, cá nào cũng dính."},
+       desc:"lưỡi câu quen thuộc, cá nào cũng dính."},
       {id:"hook-nho", name:"Lưỡi nhỏ xíu", windowMul:1.25, gainMul:.95, fav:["longtong","camuong","catram","loccon","cacanh","calinh","betta"], color:"#ffd23f", width:2.2,
-       desc:"🪝 Lưỡi nhỏ xíu: chuyên trị cá rỉa mồi và cá con, có thêm thời gian giật cần!"},
+       desc:"chuyên trị cá rỉa mồi và cá con, có thêm thời gian giật cần!"},
       {id:"hook-to", name:"Lưỡi to khỏe", windowMul:.95, gainMul:1.12, fav:["loc","catra","loccauvong","sturgeon","bossao","bosssen"], color:"#8a97a3", width:4.2,
-       desc:"🪝 Lưỡi to khỏe: móc chắc cá to, kéo khỏe hơn hẳn!"},
+       desc:"móc chắc cá to, kéo khỏe hơn hẳn!"},
       {id:"hook-batieu", name:"Lưỡi ba tiêu", windowMul:1.05, gainMul:1.18, fav:["bosscroc","bosspiranha","bossao","bosssen","loccauvong"], color:"#F26522", width:3.6,
-       desc:"🪝 Lưỡi ba tiêu: ba mũi móc cùng lúc, boss cũng khó thoát!"},
+       desc:"ba mũi móc cùng lúc, boss cũng khó thoát!"},
       {id:"hook-cauvong", name:"Lưỡi cầu vồng phát sáng", windowMul:1.2, gainMul:1.15, fav:["cacanh","loccauvong","loccauvongcon","chepsen","vang","bosscroc","bosspiranha"], color:"#7b2ff7", width:3.8,
-       desc:"🪝 Lưỡi cầu vồng phát sáng: sáng bảy màu dưới nước, cá cầu vồng và boss sự kiện mê lắm!"}
+       desc:"sáng bảy màu dưới nước, cá cầu vồng và boss sự kiện mê lắm!"}
     ]},
     {key:"line", label:"🧵 Dây câu", items:[
-      {id:"thuong", name:"Dây thường", drain:1, width:2, color:"#ffffff", desc:"🧵 Dây thường: đủ dùng cho cá nhỏ."},
-      {id:"chac", name:"Dây chắc", drain:.82, width:3, color:"#ffffff", desc:"🧵 Dây chắc: cá kéo khó tuột hơn."},
-      {id:"sieuben", name:"Dây siêu bền", drain:.64, width:3.6, color:"#ffd23f", desc:"🧵 Dây siêu bền: cá tra to cũng không đứt nổi!"}
+      {id:"thuong", name:"Dây thường", drain:1, width:2, color:"#ffffff", desc:"đủ dùng cho cá nhỏ."},
+      {id:"chac", name:"Dây chắc", drain:.82, width:3, color:"#ffffff", desc:"cá kéo khó tuột hơn."},
+      {id:"sieuben", name:"Dây siêu bền", drain:.64, width:3.6, color:"#ffd23f", desc:"cá tra to cũng không đứt nổi!"}
     ]},
     {key:"sinker", label:"⚖️ Chì", items:[
-      {id:"nhe", name:"Chì nhẹ", cast:0, wait:.9, deep:1, size:6, desc:"⚖️ Chì nhẹ: phao nổi gần bờ, cá cắn nhanh."},
-      {id:"vua", name:"Chì vừa", cast:36, wait:1, deep:1.08, size:9, desc:"⚖️ Chì vừa: thả xa hơn một chút, cá to hơn một chút."},
-      {id:"nang", name:"Chì nặng", cast:74, wait:1.08, deep:1.22, size:13, desc:"⚖️ Chì nặng: mồi chìm sâu giữa hồ, nơi cá to trú ẩn!"}
+      {id:"nhe", name:"Chì nhẹ", cast:0, wait:.9, deep:1, size:6, desc:"phao nổi gần bờ, cá cắn nhanh."},
+      {id:"vua", name:"Chì vừa", cast:36, wait:1, deep:1.08, size:9, desc:"thả xa hơn một chút, cá to hơn một chút."},
+      {id:"nang", name:"Chì nặng", cast:74, wait:1.08, deep:1.22, size:13, desc:"mồi chìm sâu giữa hồ, nơi cá to trú ẩn!"}
     ]},
     {key:"bobber", label:"🔴 Phao", items:[
-      {id:"tron", name:"Phao tròn đỏ", window:2100, top:"#e23b3b", stem:"#ffd23f", glow:0, desc:"🔴 Phao tròn đỏ: phao quen thuộc ở ao nhà."},
-      {id:"dai", name:"Phao dài", window:2700, top:"#0066B3", stem:"#ff8a3d", glow:0, desc:"🔵 Phao dài: nhìn rõ hơn, có thêm thời gian giật cần."},
-      {id:"sang", name:"Phao phát sáng", window:3400, top:"#16A34A", stem:"#ffe066", glow:.55, desc:"🟢 Phao phát sáng: sáng rực mặt nước, giật cần thong thả luôn!"}
+      {id:"tron", name:"Phao tròn đỏ", window:2100, top:"#e23b3b", stem:"#ffd23f", glow:0, desc:"phao quen thuộc ở ao nhà."},
+      {id:"dai", name:"Phao dài", window:2700, top:"#0066B3", stem:"#ff8a3d", glow:0, desc:"nhìn rõ hơn, có thêm thời gian giật cần."},
+      {id:"sang", name:"Phao phát sáng", window:3400, top:"#16A34A", stem:"#ffe066", glow:.55, desc:"sáng rực mặt nước, giật cần thong thả luôn!"}
     ]}
   ];
   /* Cần câu riêng của từng map: câu cá kiếm điểm rồi đổi điểm mua cần */
   var RODS_BY_MAP = {
     ao: [
       {id:"ao-tre", name:"Cần tre", price:0, gain:10.5, rare:1, color:"#7a4a21", width:6,
-       desc:"🎣 Cần tre: cần của ông bà ngày xưa, dẻo dai lắm."},
+       desc:"cần của ông bà ngày xưa, dẻo dai lắm."},
       {id:"ao-truc", name:"Cần trúc vàng", price:150, gain:12.5, rare:1.2, color:"#c9a227", width:7,
-       desc:"🎣 Cần trúc vàng: nhẹ và chắc, kéo cá nhanh hơn!"},
+       desc:"nhẹ và chắc, kéo cá nhanh hơn!"},
       {id:"ao-may", name:"⚙️ Cần câu máy ao nhà", price:250, gain:13.5, rare:1.3, color:"#0066B3", width:7, machine:true, auto:2,
-       desc:"⚙️ Cần câu máy: máy tự quay hỗ trợ kéo cá, ấn KÉO nhẹ tay hơn hẳn! Hợp với mồi lure và mồi nhái."},
+       desc:"máy tự quay hỗ trợ kéo cá, ấn KÉO nhẹ tay hơn hẳn! Hợp với mồi lure và mồi nhái."},
       {id:"ao-huyenthoai", name:"Cần ao nhà huyền thoại", price:350, gain:14.5, rare:1.7, color:"#F26522", width:8,
-       desc:"🎣 Cần ao nhà huyền thoại: kéo siêu nhanh, cá vàng may mắn cũng ghé thăm!"}
+       desc:"kéo siêu nhanh, cá vàng may mắn cũng ghé thăm!"}
     ],
     sen: [
       {id:"sen-hong", name:"Cần sen hồng", price:0, gain:11, rare:1, color:"#e04e86", width:6,
-       desc:"🎣 Cần sen hồng: cần riêng của hồ sen, xinh như hoa sen."},
+       desc:"cần riêng của hồ sen, xinh như hoa sen."},
       {id:"sen-la", name:"Cần lá sen xanh", price:250, gain:13, rare:1.3, color:"#16A34A", width:7,
-       desc:"🎣 Cần lá sen xanh: dẻo như lá sen, kéo cá tra cũng không gãy!"},
+       desc:"dẻo như lá sen, kéo cá tra cũng không gãy!"},
       {id:"sen-may", name:"⚙️ Cần câu máy hồ sen", price:400, gain:14, rare:1.4, color:"#e04e86", width:7, machine:true, auto:2.2,
-       desc:"⚙️ Cần câu máy hồ sen: máy quay êm ru, kéo cá lóc cầu vồng cũng nhẹ nhàng!"},
+       desc:"máy quay êm ru, kéo cá lóc cầu vồng cũng nhẹ nhàng!"},
       {id:"sen-vang", name:"Cần hoa sen vàng", price:600, gain:15, rare:1.9, color:"#d99a06", width:8,
-       desc:"🎣 Cần hoa sen vàng: cần quý nhất hồ sen, cá chép sen hồng mê lắm!"}
+       desc:"cần quý nhất hồ sen, cá chép sen hồng mê lắm!"}
     ],
     world: [
       {id:"world-bien", name:"Cần biển xanh", price:0, gain:11.5, rare:1, color:"#0066B3", width:6,
-       desc:"🎣 Cần biển xanh: cần ra khơi câu cá thế giới."},
+       desc:"cần ra khơi câu cá thế giới."},
       {id:"world-sanho", name:"Cần san hô", price:400, gain:13.5, rare:1.4, color:"#ff7e5f", width:7,
-       desc:"🎣 Cần san hô: cứng cáp như san hô, kéo cá hồi Canada khỏe re!"},
+       desc:"cứng cáp như san hô, kéo cá hồi Canada khỏe re!"},
       {id:"world-may", name:"⚙️ Cần câu máy biển khơi", price:650, gain:15, rare:1.6, color:"#2b8fd6", width:7, machine:true, auto:2.4,
-       desc:"⚙️ Cần câu máy biển khơi: máy quay mạnh, cá tầm Nga cũng phải lên bờ!"},
+       desc:"máy quay mạnh, cá tầm Nga cũng phải lên bờ!"},
       {id:"world-rong", name:"Cần rồng vàng thế giới", price:900, gain:16, rare:2.1, color:"#b8860b", width:8,
-       desc:"🎣 Cần rồng vàng thế giới: cần mạnh nhất, cá rồng vàng cũng phải nể!"}
+       desc:"cần mạnh nhất, cá rồng vàng cũng phải nể!"}
     ],
     event: [
       {id:"event-cauvong", name:"Cần cầu vồng", price:0, gain:13, rare:1, color:"#7b2ff7", width:7,
-       desc:"🎣 Cần cầu vồng: cần riêng của khu sự kiện, đủ sức đấu hai boss cầu vồng!"},
+       desc:"cần riêng của khu sự kiện, đủ sức đấu hai boss cầu vồng!"},
       {id:"event-sau", name:"Cần vảy sấu cầu vồng", price:500, gain:15, rare:1, color:"#16A34A", width:8,
-       desc:"🎣 Cần vảy sấu cầu vồng: cứng như vảy cá sấu, kéo boss nhanh hơn hẳn!"},
+       desc:"cứng như vảy cá sấu, kéo boss nhanh hơn hẳn!"},
       {id:"event-may", name:"⚙️ Cần câu máy cầu vồng", price:750, gain:16, rare:1, color:"#7b2ff7", width:8, machine:true, auto:2.6,
-       desc:"⚙️ Cần câu máy cầu vồng: máy tự quay cực mạnh, đấu boss sự kiện đỡ mỏi tay!"},
+       desc:"máy tự quay cực mạnh, đấu boss sự kiện đỡ mỏi tay!"},
       {id:"event-rang", name:"Cần răng piranha", price:1000, gain:17, rare:1, color:"#e23b3b", width:8,
-       desc:"🎣 Cần răng piranha: cần mạnh nhất sự kiện, boss cầu vồng cũng phải sợ!"}
+       desc:"cần mạnh nhất sự kiện, boss cầu vồng cũng phải sợ!"}
     ],
     cloud: [
       {id:"cloud-trang", name:"Cần mây trắng", price:0, gain:14, rare:1.2, color:"#57b8e8", width:7,
-       desc:"🎣 Cần mây trắng: cần riêng của Đảo mây, nhẹ như mây bay."},
+       desc:"cần riêng của Đảo mây, nhẹ như mây bay."},
       {id:"cloud-sao", name:"Cần sao băng", price:700, gain:15.5, rare:1.6, color:"#f2b63c", width:7,
-       desc:"🎣 Cần sao băng: vút nhanh như sao băng, cá sao cũng phải dính!"},
+       desc:"vút nhanh như sao băng, cá sao cũng phải dính!"},
       {id:"cloud-may", name:"⚙️ Cần câu máy chong chóng tre", price:1000, gain:16.5, rare:1.8, color:"#e60012", width:8, machine:true, auto:2.8,
-       desc:"⚙️ Cần câu máy chong chóng tre: cánh quạt quay tít tự kéo cá, đấu Rồng Mây Chúa Đảo đỡ mỏi tay!"},
+       desc:"cánh quạt quay tít tự kéo cá, đấu Rồng Mây Chúa Đảo đỡ mỏi tay!"},
       {id:"cloud-rong", name:"Cần rồng mây huyền thoại", price:1400, gain:18, rare:2.4, color:"#7b2ff7", width:8,
-       desc:"🎣 Cần rồng mây huyền thoại: cần mạnh nhất game, cá phượng hoàng lửa cũng phải nể!"}
+       desc:"cần mạnh nhất game, cá phượng hoàng lửa cũng phải nể!"}
     ]
   };
   /* 4 mùa dùng chung bộ cần sự kiện cầu vồng */
@@ -1678,20 +1700,16 @@
   var WEATHERS = [
     {id:"ngay", icon:"☀️", name:"Câu ngày", tag:"🐟 cá thường · nắng đẹp", price:0,
      waitMul:1, windowMul:1, drainMul:1,
-     status:"☀️ Nắng đẹp! Câu ngày thôi nào!",
-     hint:"Trời nắng đẹp, cá bơi tung tăng như mọi ngày. Thả câu nào!"},
+     status:"☀️ Câu ngày", hint:""},
     {id:"hoanghon", icon:"🌇", name:"Hoàng hôn", tag:"✨ cá hiếm ghé nhiều", price:0,
      waitMul:.88, windowMul:1.05, drainMul:1,
-     status:"🌇 Hoàng hôn vàng rực!",
-     hint:"Hoàng hôn là giờ cá hiếm đi ăn: cá lấp lánh, cá điểm cao dễ dính hơn đó!"},
+     status:"🌇 Hoàng hôn", hint:"✨ Cá hiếm +"},
     {id:"mua", icon:"🌧️", name:"Trời mưa", tag:"💦 cá nổi · đớp mạnh!", price:80,
      waitMul:.68, windowMul:.94, drainMul:1.12,
-     status:"🌧️ Mưa rồi, cá nổi đớp mồi!",
-     hint:"Mưa xuống cá nổi mặt nước đớp mạnh và nhanh lắm, nhưng kéo cũng khỏe hơn. Giật nhanh tay nhé!"},
+     status:"🌧️ Trời mưa", hint:"💦 Cá đớp mạnh!"},
     {id:"dem", icon:"🌙", name:"Câu đêm", tag:"🦎 trê · lươn · cá săn mồi", price:150,
      waitMul:.82, windowMul:1.14, drainMul:1.05,
-     status:"🌙 Câu đêm dưới trăng!",
-     hint:"Đêm xuống cá trê, lươn và cá săn mồi mới ra ăn. Đèn pin + phao phát sáng giúp giật thong thả hơn!"}
+     status:"🌙 Câu đêm", hint:"🦎 Trê · lươn +"}
   ];
   /* Trang phục lên đồ dần từng món: mặc định tóc gọn + áo thun + quần
      short + dép; sắm bằng gold thêm mũ, kính, vest, găng + ủng, hộp mồi,
@@ -2249,7 +2267,7 @@
       var slot = $("slot-" + f.id);
       if (slot) slot.classList.toggle("got", counts[f.id] > 0);
       var c = $("count-" + f.id);
-      if (c) c.textContent = counts[f.id] > 0 ? "Đã câu × " + counts[f.id] : "Chưa câu được";
+      if (c) c.textContent = counts[f.id] > 0 ? "× " + counts[f.id] : "—";
     });
     var gearBtns = document.querySelectorAll("[data-gear-key]");
     for (var i = 0; i < gearBtns.length; i++){
@@ -2274,16 +2292,15 @@
     saveProgress();
     var p = saveStore.profiles[key];
     setStatus(p.caught > 0
-      ? "Chào mừng " + playerName + " quay lại! Cấp " + level + " · " + score + "⭐ 🎣"
-      : "Chào " + playerName + "! Câu cá thôi nào 🎣");
-    hint.textContent = goldConvertNote || ("Tiến độ của " + playerName
-      + " tự lưu trên trình duyệt này, không cần đăng nhập. Bấm “Thả câu” để bắt đầu!");
+      ? "👋 " + playerName + " · Cấp " + level + " · " + score + "⭐"
+      : "👋 " + playerName + " 🎣");
+    hint.textContent = goldConvertNote || "";
   }
   function saveNameAndProgress(){
     var typed = cleanName($("playerName").value);
     if (nameKey(typed) === nameKey(playerName)){
       playerName = typed; saveProgress();
-      setStatus("💾 Đã lưu tiến độ của " + playerName + " rồi!");
+      setStatus("💾 " + playerName);
       tone(784, .14, "triangle", .18); tone(1047, .2, "triangle", .18, .11);
       closePopupSoon("popPlayer", 500);
       return;
@@ -2410,11 +2427,10 @@
     saveProgress();
     var p = saveStore.profiles[saveStore.current];
     if (p && num(p.caught) > 0){
-      setStatus("Chào mừng " + playerName + " quay lại! Cấp " + level + " · " + score + "⭐ 🎣");
-      hint.textContent = goldConvertNote || ("Đã nạp lại tiến độ đã lưu của " + playerName
-        + " trên trình duyệt này. Câu tiếp thôi nào!");
+      setStatus("👋 " + playerName + " · Cấp " + level + " · " + score + "⭐");
+      hint.textContent = goldConvertNote || "";
     } else {
-      setStatus("Chào " + playerName + "! Câu cá thôi nào 🎣");
+      setStatus("👋 " + playerName + " 🎣");
     }
     $("savePlayerBtn").addEventListener("click", function(){ ac(); saveNameAndProgress(); });
     $("playerName").addEventListener("keydown", function(e){
@@ -2794,7 +2810,7 @@
       + '<div class="name">' + f.name + '</div>'
       + '<div class="mapTag">' + tag + '</div>'
       + (f.rare ? '<div class="rare">' + f.rare + '</div>' : '')
-      + '<div class="count" id="count-' + f.id + '">Chưa câu được</div>';
+      + '<div class="count" id="count-' + f.id + '">—</div>';
     grid.appendChild(d);
   });
   /* Cá của map cấp cao chưa mở: chỉ thấy bóng mờ dấu ?, lên cấp mới mở thấy */
@@ -2807,32 +2823,38 @@
       if (nm) nm.textContent = locked ? "???" : f.name;
       var c = $("count-" + f.id);
       if (c) c.textContent = locked
-        ? "🔒 Lên cấp " + MAP_REQ[f.map] + " để thấy cá này"
-        : counts[f.id] > 0 ? "Đã câu × " + counts[f.id] : "Chưa câu được";
+        ? "🔒 Cấp " + MAP_REQ[f.map]
+        : counts[f.id] > 0 ? "× " + counts[f.id] : "—";
     });
   }
-  /* Thanh tiến độ + gợi ý còn bao lâu nữa lên cấp kế */
+  /* Timeline 4 mốc cấp/map: đã qua sáng, hiện tại nhấp nháy, sắp tới khóa + số cá còn thiếu */
   function renderLevelProgress(){
-    var title = $("levelTitle"), fill = $("levelFill"),
-        hintEl = $("levelHint"), nextEl = $("levelNext");
-    if (!title) return;
-    title.textContent = "🏅 Cấp " + level + " — " + LEVELS[level-1].name;
-    if (level >= LEVELS.length){
-      fill.style.width = "100%";
-      nextEl.textContent = "👑 Cấp cao nhất!";
-      hintEl.textContent = "Đã câu " + caught + " con cá. Minh Quân là Vua câu Đảo mây rồi, câu tiếp sưu tập đủ cá và thắng boss 4 mùa nào!";
-      return;
-    }
-    var cur = LEVELS[level-1], nxt = LEVELS[level];
-    var remain = Math.max(0, nxt.need - caught);
-    var pct = Math.min(100, Math.max(0, (caught - cur.need) / (nxt.need - cur.need) * 100));
-    fill.style.width = pct.toFixed(1) + "%";
-    nextEl.textContent = "➡️ Cấp " + (level + 1) + ": " + MAPS[nxt.map].icon + " " + MAPS[nxt.map].name;
-    var estCasts = Math.max(1, Math.ceil(remain / 0.9));
-    hintEl.textContent = "Đã câu " + caught + "/" + nxt.need + " con — còn " + remain
-      + " con cá nữa là lên cấp " + (level + 1) + " (" + nxt.name + "), mở map "
-      + MAPS[nxt.map].icon + " " + MAPS[nxt.map].name
-      + ". Ước tính khoảng " + estCasts + " lượt câu nữa thôi, cố lên!";
+    var title = $("levelTitle"), nextEl = $("levelNext"), tl = $("lvTimeline");
+    if (!title || !tl) return;
+    title.textContent = "🏅 Cấp " + level + " · " + LEVELS[level-1].name;
+    var maxed = level >= LEVELS.length;
+    var nxt = maxed ? null : LEVELS[level];
+    nextEl.textContent = maxed ? "👑 " + caught + " 🐟"
+      : caught + "/" + nxt.need + " 🐟 → Cấp " + (level + 1) + " " + MAPS[nxt.map].icon;
+    var seg = maxed ? 1 : Math.min(1, Math.max(0,
+      (caught - LEVELS[level-1].need) / (nxt.need - LEVELS[level-1].need)));
+    var fillPct = ((level - 1) + seg) / (LEVELS.length - 1) * 100;
+    var html = '<div class="lvLine"><div class="lvFill" style="width:' + fillPct.toFixed(1) + '%"></div></div>';
+    LEVELS.forEach(function(L, i){
+      var lv = i + 1, cls = lv < level ? "done" : lv === level ? "current" : "locked";
+      var sub = lv < level ? "✓"
+        : lv === level ? (maxed ? "👑 " + caught + " 🐟" : caught + "/" + nxt.need + " 🐟")
+        : "🔒 " + Math.max(0, L.need - caught) + " 🐟";
+      html += '<button type="button" class="lvNode ' + cls + '" data-lvmap="' + L.map + '"'
+        + ' aria-label="Cấp ' + lv + " " + MAPS[L.map].name + '">'
+        + '<span class="lvDot">' + MAPS[L.map].icon + '</span>'
+        + '<span class="lvName">Cấp ' + lv + '</span>'
+        + '<span class="lvSub">' + sub + '</span></button>';
+    });
+    tl.innerHTML = html;
+    tl.querySelectorAll("[data-lvmap]").forEach(function(b){
+      b.addEventListener("click", function(){ ac(); tone(880, .1, "triangle", .12); openPopup("popMap"); });
+    });
   }
 
   /* ---------- Âm thanh ---------- */
@@ -2985,41 +3007,41 @@
   var BOSS_SKILLS = {
     /* --- 3 chiêu chung của ao nhà + hồ sen --- */
     dash:{status:"⚡ BOSS bơi nhanh trên mặt nước!", move:"dash", dur:2400, drain:1.45, gain:.8,
-      hint:"Boss lao vun vút kéo tuột dây! Ấn KÉO liên tục, nhanh hơn nữa!", tone:[523,1047,"sawtooth"]},
+      hint:"💪 KÉO liên tục!", tone:[523,1047,"sawtooth"]},
     sink:{status:"🌊 BOSS nằm yên dưới hồ!", move:"sink", dur:2800, drain:.55, gain:.45,
-      hint:"Boss chìm yên dưới đáy, nặng như tảng đá. Ấn KÉO liên tục để nhích dần lên!", tone:[196,98,"sine"]},
+      hint:"💪 KÉO liên tục!", tone:[196,98,"sine"]},
     rock:{status:"🪨 BOSS nấp yên bên tảng đá!", move:"rock", dur:2800, drain:1.3, gain:.85,
-      hint:"Boss nấp bên tảng đá hồi sức, dây sắp tuột! Ấn KÉO thật nhanh kéo nó ra!", tone:[262,175,"triangle"]},
+      hint:"💪 KÉO liên tục!", tone:[262,175,"triangle"]},
     /* --- Chiêu riêng của Cá Sấu Ngoạ Tiễn Cầu Vồng --- */
     tailwhip:{status:"🌊 CÁ SẤU quẫy đuôi tạo sóng!", move:"wave", dur:2500, drain:1.5, gain:.75,
-      hint:"Sóng to đẩy phao đi xa! Ấn KÉO liên tục giữ dây thật chắc!", tone:[330,660,"sine"]},
+      hint:"💪 KÉO liên tục!", tone:[330,660,"sine"]},
     deathroll:{status:"🌀 CÁ SẤU lăn xoáy tử thần!", move:"circle", dur:2800, drain:1.35, gain:.55,
-      hint:"Cá sấu lăn vòng vòng làm dây xoắn lại! Kéo đều tay, đừng dừng!", tone:[440,110,"sawtooth"]},
+      hint:"💪 KÉO liên tục!", tone:[440,110,"sawtooth"]},
     snap:{status:"🦷 CÁ SẤU đớp hàm răng cầu vồng!", move:"jitter", dur:2200, drain:1.7, gain:.8,
-      hint:"Hàm răng đớp cạch cạch sát dây câu! Ấn KÉO thật nhanh kẻo đứt dây!", tone:[880,440,"square"]},
+      hint:"💪 KÉO liên tục!", tone:[880,440,"square"]},
     spray:{status:"🌈 CÁ SẤU phun nước cầu vồng!", move:"spray", dur:2600, drain:1.1, gain:.65,
-      hint:"Nước cầu vồng phun mù mịt che mất phao! Vẫn ấn KÉO liên tục nhé!", tone:[659,1319,"sine"]},
+      hint:"💪 KÉO liên tục!", tone:[659,1319,"sine"]},
     roar:{status:"📣 CÁ SẤU gầm rung cả mặt hồ!", move:"wave", dur:2400, drain:1.3, gain:.7,
-      hint:"Tiếng gầm làm mặt nước rung bần bật! Giữ chặt cần, kéo liên tục!", tone:[98,196,"sawtooth"]},
+      hint:"💪 KÉO liên tục!", tone:[98,196,"sawtooth"]},
     rainbowArrow:{status:"🏹 CÁ SẤU phóng tiễn cầu vồng!", move:"arrow", dur:2400, drain:1.4, gain:.6,
-      hint:"Tiễn cầu vồng bay vèo vèo kéo phao chạy loạn! Ấn KÉO nhanh hơn nữa!", tone:[1047,2093,"triangle"]},
+      hint:"💪 KÉO liên tục!", tone:[1047,2093,"triangle"]},
     crocUlt:{status:"🌈 CHIÊU CUỐI: NGOẠ TIỄN CẦU VỒNG!!!", move:"arrow", dur:3400, drain:1.55, gain:.5,
-      hint:"Chiêu cuối mạnh nhất của cá sấu! Dùng Làm Choáng / Làm Yếu nếu có, kéo hết sức!", tone:[147,1175,"sawtooth"]},
+      hint:"⚡ Kỹ năng · KÉO hết sức!", tone:[147,1175,"sawtooth"]},
     /* --- Chiêu riêng của Cá Piranha Khổng Lồ Cầu Vồng --- */
     frenzy:{status:"🐟 Đàn piranha con cắn dây!", move:"jitter", dur:2600, drain:1.6, gain:.75,
-      hint:"Cả đàn piranha con bu vào cắn dây! Kéo nhanh kẻo dây đứt!", tone:[1175,587,"square"]},
+      hint:"💪 KÉO liên tục!", tone:[1175,587,"square"]},
     whirlpool:{status:"🌪️ PIRANHA tạo xoáy nước!", move:"circleRev", dur:2800, drain:1.3, gain:.55,
-      hint:"Xoáy nước cuốn phao vòng vòng! Ấn KÉO liên tục thoát khỏi xoáy!", tone:[392,98,"sine"]},
+      hint:"💪 KÉO liên tục!", tone:[392,98,"sine"]},
     leap:{status:"🐬 PIRANHA nhảy vồ lên mặt nước!", move:"leap", dur:2400, drain:1.45, gain:.7,
-      hint:"Piranha nhảy vồ đớp mồi trên không! Kéo ngay khi nó rơi xuống nước!", tone:[523,1568,"triangle"]},
+      hint:"💪 KÉO liên tục!", tone:[523,1568,"triangle"]},
     bitechain:{status:"🦷 PIRANHA cắn liên hoàn!", move:"jerk", dur:2400, drain:1.75, gain:.8,
-      hint:"Răng cắn cạch cạch liên hồi! Ấn KÉO thật nhanh, đừng để tuột!", tone:[1568,784,"square"]},
+      hint:"💪 KÉO liên tục!", tone:[1568,784,"square"]},
     bubbleShield:{status:"🫧 PIRANHA dựng khiên bong bóng cầu vồng!", move:"still", dur:3000, drain:.6, gain:.4,
-      hint:"Khiên bong bóng làm kéo nặng trĩu. Kiên nhẫn ấn KÉO, khiên sắp vỡ rồi!", tone:[880,1760,"sine"]},
+      hint:"💪 KÉO liên tục!", tone:[880,1760,"sine"]},
     redEyes:{status:"👁️ PIRANHA mắt đỏ tăng tốc!", move:"dashFast", dur:2200, drain:1.65, gain:.75,
-      hint:"Mắt đỏ rực, piranha bơi nhanh gấp đôi! Kéo liên tục, nhanh tay lên!", tone:[659,1319,"sawtooth"]},
+      hint:"💪 KÉO liên tục!", tone:[659,1319,"sawtooth"]},
     piraUlt:{status:"🌈 CHIÊU CUỐI: BÃO RĂNG CẦU VỒNG!!!", move:"jitter", dur:3400, drain:1.65, gain:.5,
-      hint:"Bão răng cầu vồng mạnh nhất! Dùng Làm Choáng / Làm Yếu nếu có, kéo hết sức!", tone:[175,1397,"sawtooth"]}
+      hint:"⚡ Kỹ năng · KÉO hết sức!", tone:[175,1397,"sawtooth"]}
   };
   function bossCls(){ return currentFish && currentFish.eventBoss ? "rainbow" : "boss"; }
   var bossSkill = null, bossSkillEnd = 0, nextBossSkillAt = 0, lastBossSkill = "";
@@ -3150,12 +3172,6 @@
       !!(stormSt && stormSt.usable), function(){ useSkill("storm"); }));
     wrap.innerHTML = "";
     wrap.appendChild(grid);
-    var note = document.createElement("div");
-    note.className = "skillCard";
-    note.innerHTML = "<h3>🐟 Cá &amp; boss cũng khôn dần</h3>"
-      + "<p>Cá cấp cao rỉa mồi giả, ăn trộm mồi, né giật và kéo dây bất ngờ. "
-      + "Boss thêm chiêu theo cấp của Minh Quân, thưởng cũng tăng theo!</p>";
-    wrap.appendChild(note);
   }
   /* Hồi chiêu đếm giây ngay trong pop-up và trên nút nhanh */
   setInterval(function(){
@@ -3174,7 +3190,7 @@
       skillCdUntil.power = performance.now() + weakenCd();
       weakenUntil = performance.now() + weakenDur();
       setStatus("🌿 LÀM YẾU SỨC CÁ cấp " + level + "! Kéo mau!", "boss");
-      hint.textContent = "Cá yếu đi rồi! Ấn KÉO liên tục nào!";
+      hint.textContent = "💪 KÉO liên tục!";
       splash(.24); ripple(bobber.x, bobber.y+6, true); splashDrops(bobber.x, bobber.y, 14);
       tone(659, .3, "triangle", .2, 0, 330); tone(440, .35, "triangle", .18, .16, 262);
       if (navigator.vibrate) navigator.vibrate(50);
@@ -3197,7 +3213,7 @@
       nextBossSkillAt = bossStunUntil + 900;
       reel = Math.min(99, reel + stormPower());
       setStatus("🌪️ XOÁY NƯỚC THẦN cấp " + (level - 2) + "! Cuốn cá lên!", "boss");
-      hint.textContent = "Xoáy nước cuốn cá lên rồi! Ấn KÉO liên tục nào!";
+      hint.textContent = "🌀 KÉO liên tục!";
       splash(.4); ripple(bobber.x, bobber.y+6, true); ripple(bobber.x, bobber.y+6, true);
       splashDrops(bobber.x, bobber.y, 30);
       tone(330, .55, "sawtooth", .16, 0, 1320); tone(660, .5, "triangle", .14, .12, 1760);
@@ -3266,16 +3282,14 @@
             chosenRod[currentMap] = rod;
             selected.rod = rod;
             renderRods(); applyGear(); confetti(); saveProgress();
-            $("gearDesc").textContent = "🎉 Đã đổi " + rod.price + " điểm lấy " + rod.name
-              + "! Điểm còn lại: " + score + "⭐. " + rod.desc;
+            $("gearDesc").textContent = "🎉 " + rod.name + " · còn " + score + "⭐";
             hint.textContent = $("gearDesc").textContent;
             closePopupSoon("popGear", 650);
-            setStatus("Mua được " + rod.name + " rồi! 🎣");
+            setStatus("🎣 " + rod.name);
             tone(784, .15, "triangle", .2); tone(988, .15, "triangle", .2, .12);
             tone(1319, .3, "triangle", .22, .24);
           } else {
-            $("gearDesc").textContent = "🔒 " + rod.name + " giá " + rod.price + "⭐. Minh Quân đang có "
-              + score + "⭐, còn thiếu " + (rod.price - score) + "⭐ nữa — câu thêm cá để kiếm điểm nào!";
+            $("gearDesc").textContent = "🔒 " + rod.price + "⭐ · thiếu " + (rod.price - score) + "⭐";
             tone(330, .2, "sine", .14, 0, 220);
           }
           return;
@@ -3283,8 +3297,8 @@
         chosenRod[currentMap] = rod;
         selected.rod = rod;
         renderRods(); applyGear(); saveProgress();
-        $("gearDesc").textContent = rod.desc;
-        hint.textContent = rod.desc;
+        $("gearDesc").textContent = "";
+        hint.textContent = "";
         tone(740, .1, "triangle", .14);
         closePopupSoon("popGear", 450);
       });
@@ -3311,8 +3325,8 @@
             sibs[i].classList.toggle("on", sibs[i] === b);
             sibs[i].setAttribute("aria-pressed", sibs[i] === b ? "true" : "false");
           }
-          $("gearDesc").textContent = item.desc;
-          hint.textContent = item.desc;
+          $("gearDesc").textContent = "";
+          hint.textContent = "";
           applyGear(); saveProgress();
           tone(740, .1, "triangle", .14);
           closePopupSoon("popGear", 450);
@@ -3329,7 +3343,7 @@
         renderRods();
       }
     });
-    $("gearDesc").textContent = selected.bait.desc;
+    $("gearDesc").textContent = "";
   })();
 
 
@@ -3622,8 +3636,7 @@
     for (var i = 0; i < 7; i++) stars += i < (o.stage || 0) ? "⭐" : "☆";
     box.innerHTML = outfitPreview(o, true)
       + '<div><div class="spName">' + o.name + '</div>'
-      + '<div class="spStars" aria-hidden="true">' + stars + '</div>'
-      + '<div class="spPerk">' + o.perk + '</div></div>';
+      + '<div class="spStars" aria-hidden="true">' + stars + '</div>' + '</div>';
   }
 
   /* ---------- Gold + pop-up Trời & Đồ ---------- */
@@ -3637,10 +3650,11 @@
   }
   function goldFloatFx(amount){
     var wrap = document.querySelector(".sceneWrap");
-    if (!wrap || amount <= 0) return;
+    if (!wrap || !amount) return;
     var d = document.createElement("div");
     d.className = "goldFloat";
-    d.textContent = "+" + amount + " 🪙";
+    if (amount < 0) d.style.color = "#e23b3b";
+    d.textContent = (amount > 0 ? "+" : "−") + Math.abs(amount) + " 🪙";
     d.style.left = "56%"; d.style.top = "42%";
     wrap.appendChild(d);
     setTimeout(function(){ d.remove(); }, 1600);
@@ -3655,8 +3669,7 @@
     return b;
   }
   function notEnoughGold(card, price, what){
-    styleNoteText = "🪙 " + what + " giá " + price + " gold. Minh Quân có " + gold
-      + "🪙, còn thiếu " + (price - gold) + "🪙 — câu thêm cá đổi gold nào, boss cho nhiều gold nhất!";
+    styleNoteText = "🔒 " + price + "🪙 · thiếu " + (price - gold) + "🪙";
     $("styleNote").textContent = styleNoteText;
     card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
     tone(330, .2, "sine", .14, 0, 220);
@@ -3674,14 +3687,13 @@
         : '<span class="price free">Câu ngay</span>';
       wg.appendChild(styleCard(
         '<span class="sIcon">' + w.icon + '</span>' + w.name
-        + '<small>' + w.tag + '</small>' + price,
+        + price,
         on, locked, w.name + ". " + w.tag, function(card){
           ac();
           if (!unlockedWeather[w.id]){
             if (gold < w.price){ notEnoughGold(card, w.price, w.name); return; }
             gold -= w.price; unlockedWeather[w.id] = true;
-            styleNoteText = "🎉 Đã mở khóa " + w.icon + " " + w.name + " bằng " + w.price
-              + "🪙! Còn " + gold + "🪙.";
+            styleNoteText = "🎉 " + w.icon + " " + w.name + " · còn " + gold + "🪙";
             confetti();
             tone(784, .15, "triangle", .2); tone(1047, .15, "triangle", .2, .12);
             tone(1319, .3, "triangle", .22, .24);
@@ -3698,15 +3710,14 @@
         : locked ? '<span class="price">🔒 ' + o.price + ' 🪙</span>'
         : '<span class="price free">Mặc ngay</span>';
       og.appendChild(styleCard(
-        outfitPreview(o) + o.name + '<small>' + o.perk + '</small>' + price,
+        outfitPreview(o) + o.name + price,
         on, locked, "Trang phục " + o.name + ". " + o.perk, function(card){
           ac();
           renderStylePreview(o); /* xem trước nhân vật mặc thử bộ này */
           if (!ownedOutfits[o.id]){
             if (gold < o.price){ notEnoughGold(card, o.price, "Bộ " + o.name); return; }
             gold -= o.price; ownedOutfits[o.id] = true;
-            styleNoteText = "🎉 Đã mở khóa bộ " + o.name + " bằng " + o.price
-              + "🪙! Còn " + gold + "🪙. Mặc luôn cho chuẩn cần thủ!";
+            styleNoteText = "🎉 " + o.name + " · còn " + gold + "🪙";
             confetti();
             tone(784, .15, "triangle", .2); tone(1047, .15, "triangle", .2, .12);
             tone(1319, .3, "triangle", .22, .24);
@@ -3714,15 +3725,15 @@
           currentOutfit = o.id;
           applyOutfit(); updateGoldUI(true); renderStylePopup();
           if (state === "idle"){
-            setStatus("🧥 Mặc " + o.name + " — đẹp dần lên rồi!");
-            hint.textContent = o.perk + ". Thả câu khoe bộ đồ mới nào!";
+            setStatus("🧥 " + o.name);
+            hint.textContent = "";
           }
           saveProgress();
           closePopupSoon("popStyle", 650);
         }));
     });
     $("styleNote").textContent = styleNoteText
-      || "🪙 Cá câu được tự đổi thành gold · boss cho nhiều gold nhất!";
+      || "";
   }
   applyOutfit();
   renderStylePopup();
@@ -3936,37 +3947,29 @@
   /* ---------- Đổi map: mỗi cấp một map, mỗi mùa một khu sự kiện ---------- */
   var MAP_LOOK = {
     ao:    {sky:["#8fd8f7","#dff6ff"], water:["#3fb6c9","#1f93ad","#0d6e8c"], sign:"Ao vườn nhà",
-            title:"🐠 Bộ sưu tập cá — Cấp 1 · Ao vườn nhà",
-            sub:"Cá rô, cá chép, cá trắm cỏ, cá diêu hồng, cá sặc gấm, cá ngạnh, cá lóc con, cá lòng tong rỉa mồi, cá lau kiếng, cá cảnh đuôi voan cầu vồng… và cá vàng may mắn. Câu đủ 18 loài ở ao nhà nào, kể cả BOSS Lóc Chúa! Cá của map cấp cao hơn hiện bóng mờ dấu ? trong bộ sưu tập.",
-            status:"Ao vườn nhà thân quen đây rồi! 🎣"},
+            title:"🐠 Sưu tập · 🏡 Ao vườn nhà",
+            status:"🏡 Ao vườn nhà"},
     sen:   {sky:["#ffb7d5","#fff3d6"], water:["#35b598","#178a72","#0b6655"], sign:"Hồ sen",
-            title:"🪷 Bộ sưu tập cá — Cấp 2 · Hồ sen",
-            sub:"Hồ sen có 23 loài: cá linh, rô phi hồng, thát lát, tôm càng xanh, cá măng, cá ngão, cá nheo, cá he đuôi đỏ, cá trâm rỉa mồi, cá lóc cầu vồng trưởng thành và cá lóc cầu vồng con… và BOSS Tra Chúa nguy hiểm!",
-            status:"Hồ sen thơm ngát, cá mới nhiều lắm! 🪷"},
+            title:"🐠 Sưu tập · 🪷 Hồ sen",
+            status:"🪷 Hồ sen"},
     world: {sky:["#ff9e64","#ffe9c4"], water:["#2b8fd6","#0066B3","#00497e"], sign:"Cá thế giới",
-            title:"🌍 Bộ sưu tập cá — Cấp 3 · Vòng quanh thế giới",
-            sub:"Mỗi nước một loài cá: koi Nhật Bản, betta Thái Lan, cá hồi Canada, kỳ nhông Mexico… và cá rồng vàng Indonesia!",
-            status:"Ra khơi câu cá thế giới thôi! 🌍"},
+            title:"🐠 Sưu tập · 🌍 Cá thế giới",
+            status:"🌍 Cá thế giới"},
     cloud: {sky:["#7fd4ff","#ffe3f3"], water:["#57b8e8","#2b8fd6","#5b3a9e"], sign:"Đảo mây",
-            title:"☁️ Bộ sưu tập cá — Cấp 4 · Đảo mây",
-            sub:"Map cấp cao nhất! Cá mây trắng, cá sao băng, cá phượng hoàng lửa… và BOSS Rồng Mây Chúa Đảo mạnh nhất trong 4 map, thưởng 800⭐!",
-            status:"Đáp xuống Đảo mây rồi! ☁️"},
+            title:"🐠 Sưu tập · ☁️ Đảo mây",
+            status:"☁️ Đảo mây"},
     xuan:  {sky:["#ffd3e4","#fff3d6"], water:["#35b598","#178a72","#0b6655"], sign:"Hội xuân",
-            title:"🌸 Sự kiện mùa Xuân — Hội xuân hoa đào",
-            sub:"Cá chép hoa đào, cá vàng phúc lộc và BOSS Chép Chúa Hoa Đào. Thắng boss mùa Xuân được 700⭐ tiền lì xì!",
-            status:"Hội xuân mở rồi! Đấu boss nào! 🌸"},
+            title:"🐠 Sưu tập · 🌸 Hội xuân",
+            status:"🌸 Hội xuân"},
     ha:    {sky:["#c39bff","#ffe3f3"], water:["#35c4b5","#128a9e","#5b3a9e"], sign:"Hội mùa hạ",
-            title:"🌈 Sự kiện mùa Hạ — Hội cầu vồng",
-            sub:"2 boss cầu vồng quen thuộc: Cá Sấu Ngoạ Tiễn và Cá Piranha Khổng Lồ, mỗi con 9 chiêu + chiêu cuối, thưởng tới 1.000⭐. Thêm cá rô mưa rào và cá lóc nắng vàng!",
-            status:"Hội cầu vồng mùa hạ mở rồi! 🌈"},
+            title:"🐠 Sưu tập · 🌈 Hội mùa hạ",
+            status:"🌈 Hội mùa hạ"},
     thu:   {sky:["#ffb36b","#ffe9c4"], water:["#2b93ad","#14708c","#0b4a66"], sign:"Hội mùa thu",
-            title:"🍂 Sự kiện mùa Thu — Hội lá vàng",
-            sub:"Cá thu lá vàng, cá cốm, cá trăng rằm và BOSS Lươn Chúa Lá Vàng lăn xoáy giữa mưa lá. Thắng boss mùa Thu được 750⭐!",
-            status:"Hội lá vàng mở rồi! Đấu boss nào! 🍂"},
+            title:"🐠 Sưu tập · 🍂 Hội mùa thu",
+            status:"🍂 Hội mùa thu"},
     dong:  {sky:["#bdeaff","#ffffff"], water:["#57b8e8","#2b7fb8","#14507e"], sign:"Hội mùa đông",
-            title:"❄️ Sự kiện mùa Đông — Hội băng tuyết",
-            sub:"Cá tuyết trắng, cá hồi tuyết, cá pha lê băng và BOSS Tầm Chúa Băng Giá mạnh nhất 4 mùa. Thắng boss mùa Đông được 850⭐!",
-            status:"Hội băng tuyết mở rồi! Đấu boss nào! ❄️"}
+            title:"🐠 Sưu tập · ❄️ Hội mùa đông",
+            status:"❄️ Hội mùa đông"}
   };
   function switchMap(map, silent){
     if (map === currentMap && state === "idle") return;
@@ -4005,13 +4008,8 @@
     renderRods(); applyGear();
     applyWeather(true); /* trời câu giữ nguyên khi bay sang map mới */
     $("collectionTitle").textContent = look.title;
-    $("collectionSub").textContent = look.sub;
     setStatus(look.status);
-    hint.textContent = SEASON_REWARD[map]
-      ? "Khu sự kiện mùa này có boss thưởng " + SEASON_REWARD[map] + "⭐. Thắng boss ao nhà và hồ sen để mở kỹ năng trước thì dễ hơn đó!"
-      : map === "cloud"
-      ? "Đảo mây là map cấp 4 cao nhất: cá to, điểm cao, BOSS Rồng Mây Chúa Đảo thưởng 800⭐!"
-      : "Bấm “Thả câu”, chờ phao chìm hẳn rồi giật cần thật nhanh. Đừng giật sớm kẻo cá chạy mất nhé!";
+    hint.textContent = SEASON_REWARD[map] ? "👑 Boss · " + SEASON_REWARD[map] + "⭐" : "";
     btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!";
     placeFlyKid(map);
     if (!silent){
@@ -4025,10 +4023,10 @@
       var m = b.getAttribute("data-map"), open = mapUnlocked(m);
       var remain = Math.max(0, LEVELS[MAP_REQ[m]-1].need - caught);
       var small = SEASON_REWARD[m]
-        ? (open ? "Boss thưởng " + SEASON_REWARD[m] + "⭐ · Cấp " + MAP_REQ[m]
-                : "🔒 Cần cấp " + MAP_REQ[m] + " · còn " + remain + " con cá")
-        : (open ? "Cấp " + MAP_REQ[m] + (m === currentMap ? " · đang ở đây" : " · bay tới nào!")
-                : "🔒 Cần cấp " + MAP_REQ[m] + " · còn " + remain + " con cá");
+        ? (open ? "👑 " + SEASON_REWARD[m] + "⭐ · Cấp " + MAP_REQ[m]
+                : "🔒 Cấp " + MAP_REQ[m] + " · " + remain + " 🐟")
+        : (open ? "Cấp " + MAP_REQ[m] + (m === currentMap ? " · 📍" : " · 🚁")
+                : "🔒 Cấp " + MAP_REQ[m] + " · " + remain + " 🐟");
       b.innerHTML = '<span class="islIcon">' + MAPS[m].icon + '</span>' + MAPS[m].name
         + "<small>" + small + "</small>";
       b.classList.toggle("locked", !open);
@@ -4102,8 +4100,7 @@
       var b = document.querySelector('[data-map="' + map + '"]');
       if (b){ b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
       setStatus("🔒 " + MAPS[map].name + " cần cấp " + MAP_REQ[map] + "!");
-      hint.textContent = "Còn " + remain + " con cá nữa là lên cấp " + MAP_REQ[map]
-        + " mở " + MAPS[map].name + " — ước tính khoảng " + est + " lượt câu nữa. Câu tiếp nào!";
+      hint.textContent = "🔒 Còn " + remain + " 🐟 → Cấp " + MAP_REQ[map] + " " + MAPS[map].icon;
       tone(330, .22, "sine", .14, 0, 220);
       return;
     }
@@ -4328,6 +4325,23 @@
     var my = Math.min(tip.y, bobber.y) + (taut ? 8 + rodBend*10 : 48 + Math.sin(now*2.4)*7);
     lineEl.setAttribute("d", "M"+tip.x+" "+tip.y+" Q"+mx+" "+my+" "+bobber.x+" "+(bobber.y-16));
   }
+  var baitStartAt = 0, baitLifeMs = 0;
+  function baitLeftFrac(){
+    if (!baitLifeMs) return 1;
+    return Math.max(0, 1 - (performance.now() - baitStartAt) / baitLifeMs);
+  }
+  function drawBaitRing(){
+    var ring = $("baitRing"), bg = $("baitRingBg");
+    if (!ring) return;
+    var show = state === "waiting" && baitLifeMs > 0;
+    ring.style.display = show ? "" : "none";
+    if (bg) bg.style.display = show ? "" : "none";
+    if (!show) return;
+    var f = baitLeftFrac();
+    ring.setAttribute("stroke-dashoffset", (100.5 * (1 - f)).toFixed(1));
+    ring.setAttribute("stroke", f > .45 ? "#16A34A" : f > .2 ? "#F26522" : "#e23b3b");
+    ring.setAttribute("opacity", f > .2 ? ".85" : (Math.sin(performance.now()/90) > 0 ? "1" : ".35"));
+  }
   function placeBobber(){
     var now = performance.now()/1000;
     var tilt = Math.sin(now*2.7) * 9 + Math.sin(now*4.3) * 4; /* phao lắc theo sóng */
@@ -4425,7 +4439,7 @@
         : Math.sin(t*2.6)*3.4 + Math.sin(t*4.1+1.3)*1.8; /* phao nổi trên hai lớp sóng */
       bobber.y = bobber.baseY + dip;
       if (state === "waiting" && Math.random() < .012) ripple(bobber.x, bobber.y+5, false);
-      placeBobber(); drawLine(state === "bite");
+      placeBobber(); drawLine(state === "bite"); drawBaitRing();
     }
     if (rodBend > .01 && state !== "casting"){ rodBend *= .9; drawRod(); }
     // chân đung đưa
@@ -4439,7 +4453,7 @@
     state = "casting"; clearTimers(); countPlay();
     enterFishingFocus(); /* quăng câu là cảnh tự mở rộng toàn khung */
     btn.disabled = true; btn.className = "wait"; btn.textContent = "Đang thả câu…";
-    setStatus("Vút… thả mồi " + selected.bait.name + " xuống " + MAPS[currentMap].name + "!");
+    setStatus(selected.bait.name + " · " + MAPS[currentMap].icon + " " + MAPS[currentMap].name);
     swingRod(); castSnd();
     var target = {x: 400 + Math.random()*196 + selected.sinker.cast, y: 356 + Math.random()*78};
     var start = tipPos(), startT = performance.now(), dur = 720;
@@ -4460,57 +4474,90 @@
     state = "waiting"; renderSkills();
     currentFish = pickFish();
     btn.disabled = false; btn.className = "wait"; btn.textContent = "Giật cần!";
-    setStatus(weatherDef().icon + " Chờ cá cắn câu… 🐟");
-    hint.textContent = "Phao nhúc nhích nhẹ là cá đang rỉa mồi — khoan giật! Phao chìm hẳn mới giật nhé.";
+    setStatus(weatherDef().icon + " Chờ cá… 🐟");
+    hint.textContent = "Phao chìm hẳn mới giật!";
     heroSwimmer = swimmers[Math.floor(Math.random()*swimmers.length)];
     heroSwimmer.target = bobber;
-    var waitMs = (1400 + Math.random()*2800) * selected.bait.wait * selected.sinker.wait
+    /* Chờ cá ăn câu ngẫu nhiên 1-10 giây mỗi lượt (mồi/trời/chì chỉnh nhẹ, vẫn trong 1-10s) */
+    var waitMs = (1000 + Math.random()*9000) * selected.bait.wait * selected.sinker.wait
       * (currentFish.nibbler ? .8 : 1) * weatherDef().waitMul;
-    // cá rỉa mồi vài lần cho hồi hộp — cá cấp cao rỉa mồi giả khôn khéo hơn
+    waitMs = Math.max(1000, Math.min(10000, waitMs));
+    /* Mồi sống: chờ vượt sức sống của mồi thì mồi hỏng, mất ít gold.
+       Boss không trừ oan: cá boss luôn đớp trước khi mồi hỏng. */
+    baitLifeMs = selected.bait.life || 9000;
+    baitStartAt = performance.now();
+    if (currentFish.boss) waitMs = Math.min(waitMs, Math.max(1000, baitLifeMs - 600));
+    // cá bơi quanh rỉa mồi rải đều trong lúc chờ cho hồi hộp
     var tier = fishTier(currentFish);
-    var nibbles = (currentFish.nibbler ? 3 + Math.floor(Math.random()*3)
-                                      : 1 + Math.floor(Math.random()*3)) + (tier - 1);
+    var nibbles = Math.max(1, Math.round(waitMs / 2300)) + (currentFish.nibbler ? 2 : 0) + (tier - 1);
     for (var i=0;i<nibbles;i++){
-      later(function(){
-        if (state !== "waiting") return;
-        ripple(bobber.x, bobber.y+4, !!(currentFish && currentFish.boss));
-        nibbleSnd(!!(currentFish && currentFish.boss));
-        setStatus(currentFish && currentFish.boss
-          ? "Mặt nước động mạnh… có gì TO LẮM dưới đó! ⚠️"
-          : tier >= 3 && Math.random() < .5
-          ? "Phao nhúc nhích… cá cấp " + tier + " đang rỉa mồi giả đó, khoan giật!"
-          : currentFish && currentFish.nibbler
-          ? "Cá hay rỉa mồi đang rỉa lia lịa! Khoan giật nhé!"
-          : "Phao nhúc nhích… cá đang rỉa mồi!");
-      }, waitMs * (0.3 + 0.55*Math.random()));
+      (function(k){
+        later(function(){
+          if (state !== "waiting") return;
+          ripple(bobber.x, bobber.y+4, !!(currentFish && currentFish.boss));
+          nibbleSnd(!!(currentFish && currentFish.boss));
+          setStatus(currentFish && currentFish.boss ? "⚠️ Mặt nước động mạnh…"
+            : currentFish && currentFish.nibbler ? "💦 Cá rỉa mồi lia lịa!"
+            : "💦 Phao nhúc nhích…");
+        }, waitMs * (0.18 + 0.72 * (k + Math.random()) / nibbles));
+      })(i);
     }
-    /* Cá cấp 3-4 khôn tinh vi: đôi khi ăn trộm mồi rồi chuồn mất */
+    if (baitLifeMs < waitMs) later(baitSpoiled, baitLifeMs);
+    /* Cá cấp 3-4 khôn: đôi khi ăn trộm mồi rồi chuồn mất */
     if (tier >= 3 && !currentFish.boss && Math.random() < .09 + (tier - 3) * .06){
       later(function(){
-        if (state === "waiting")
-          escape("Ôi! Cá cấp " + tier + " khôn quá, ăn trộm mất mồi rồi chuồn mất tiêu! Đổi mồi ngon hơn thử lại nhé.");
+        if (state === "waiting") escape("🐟 Cá ăn trộm mồi mất rồi!");
       }, waitMs * .8);
     } else {
       later(bite, waitMs);
     }
   }
 
+  /* Mồi chờ lâu quá bị hỏng/chết: mất mồi + ít gold, quăng lại mồi mới */
+  function baitSpoiled(){
+    if (state !== "waiting") return;
+    clearTimers(); state = "idle"; baitLifeMs = 0;
+    exitFishingFocus(false);
+    if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
+    var loss = Math.min(gold, selected.bait.cost || 2);
+    gold -= loss;
+    updateGoldUI(true); if (loss) goldFloatFx(-loss);
+    saveProgress();
+    ripple(bobber.x, bobber.y+5, true); splash(.15);
+    tone(392, .3, "sine", .13, 0, 196);
+    setStatus("🥀 Mồi hỏng rồi!" + (loss ? " −" + loss + "🪙" : ""));
+    hint.textContent = "";
+    hideTackle(); renderSkills();
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!";
+  }
+  /* Thu mồi kịp lúc vòng sắp hết: mồi còn sống, không mất gold */
+  function retrieveBait(){
+    clearTimers(); state = "idle"; baitLifeMs = 0;
+    exitFishingFocus(false);
+    if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
+    ripple(bobber.x, bobber.y+4, false);
+    tone(587, .15, "triangle", .14);
+    setStatus("🎣 Thu mồi kịp · mồi còn sống");
+    hint.textContent = "";
+    hideTackle(); renderSkills();
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!";
+  }
+
   function bite(){
     if (state !== "waiting") return;
-    state = "bite"; renderSkills();
+    state = "bite"; baitLifeMs = 0; renderSkills();
     btn.className = "bite"; btn.textContent = "GIẬT CẦN NGAY! ⚡";
     if (currentFish.boss){
       setStatus(currentFish.eventBoss
         ? "🌈 BOSS SỰ KIỆN " + currentFish.name.toUpperCase() + " CẮN CÂU!!!"
         : "⚠️ BOSS " + currentFish.name.toUpperCase() + " CẮN CÂU!!!", bossCls());
       hint.textContent = currentFish.eventBoss
-        ? "Boss sự kiện có tất cả chiêu của hai khu cộng chiêu riêng cầu vồng! Giật cần rồi ấn KÉO liên tục!"
-        : "Boss nguy hiểm đó! Giật cần rồi ấn KÉO liên tục, boss sẽ xài chiêu liên hồi!";
+        ? "🌈 Giật · KÉO liên tục!" : "⚠️ Giật · KÉO liên tục!";
       /* tiếng gầm phát ở biteSnd bên dưới */
       document.querySelector(".sceneWrap").classList.add("shake");
     } else {
       setStatus("CÁ CẮN CÂU RỒI!!!", "bite");
-      hint.textContent = "Giật nhanh lên Minh Quân ơi!";
+      hint.textContent = "⚡ Giật ngay!";
     }
     splash(.3); ripple(bobber.x, bobber.y+6, true); splashDrops(bobber.x, bobber.y, 16);
     biteEl.style.display = "";
@@ -4530,7 +4577,7 @@
   }
 
   function escape(msg){
-    clearTimers(); state = "idle";
+    clearTimers(); state = "idle"; baitLifeMs = 0;
     exitFishingFocus(false); /* cá thoát: về bố cục thường */
     hideBoss(); renderSkills();
     if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
@@ -4540,7 +4587,7 @@
     splash(.18); ripple(bobber.x, bobber.y+4, true);
     tone(520, .35, "sine", .14, 0, 220);
     setStatus(msg);
-    hint.textContent = "Không sao, " + MAPS[currentMap].name + " cá nhiều lắm. Thả câu lại nào!";
+    hint.textContent = "";
     hideTackle();
     btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!";
   }
@@ -4561,10 +4608,7 @@
       setStatus(currentFish.eventBoss
         ? "🌈 ĐẤU BOSS SỰ KIỆN! Ấn KÉO liên tục!!!"
         : "👑 ĐẤU BOSS! Ấn KÉO liên tục!!!", bossCls());
-      hint.textContent = (currentFish.eventBoss
-        ? currentFish.name + " có tất cả chiêu của ao nhà và hồ sen, cộng 6 chiêu riêng và chiêu cuối cầu vồng. Đừng dừng tay!"
-        : "Boss gộp cả 3 chiêu: bơi nhanh trên mặt nước, nằm yên dưới hồ, nấp bên tảng đá. Đừng dừng tay!")
-        + (bossScale > 1 ? " Boss đã mạnh thêm theo cấp " + level + " của Minh Quân, thưởng cũng tăng đó!" : "");
+      hint.textContent = "💪 KÉO liên tục!";
       bossSkill = null; lastBossSkill = ""; bossEnraged = false; bossStunUntil = 0;
       nextBossSkillAt = performance.now() + 1300;
       $("bossLayer").style.display = "";
@@ -4573,9 +4617,7 @@
       tone(98, .5, "sawtooth", .15); tone(147, .5, "sawtooth", .13, .25);
     } else {
       setStatus("Dính cá rồi! Bấm KÉO liên tục!");
-      hint.textContent = currentFish.strength >= 3.4
-        ? "Cá gì to mà khỏe vậy trời! Kéo nhanh kẻo tuột, dây " + selected.line.name.toLowerCase() + " giữ chắc vào!"
-        : "Bấm nút thật nhanh để kéo cá lên bờ nhé!";
+      hint.textContent = currentFish.strength >= 3.4 ? "💪 Cá khỏe · kéo nhanh!" : "";
     }
     reel = currentFish.eventBoss ? 36 : currentFish.boss ? 30 : 34; lastTick = performance.now();
     renderSkills();
@@ -4631,12 +4673,12 @@
         document.querySelector(".sceneWrap").classList.add("shake");
         if (currentFish.ultimate){
           setStatus("🔥 BOSS NỔI GIẬN! Sắp tung chiêu cuối!", bossCls());
-          hint.textContent = "Sắp thắng rồi Minh Quân ơi! Chuẩn bị đỡ chiêu cuối cầu vồng!";
+          hint.textContent = "🔥 Chiêu cuối!";
           tone(147, .4, "sawtooth", .15, 0, 294);
           startBossSkill(now, currentFish.ultimate);
         } else {
           setStatus("🔥 BOSS NỔI GIẬN! Chiêu ra nhanh hơn!", "boss");
-          hint.textContent = "Sắp thắng rồi Minh Quân ơi! Ấn KÉO liên tục, dùng kỹ năng nếu có!";
+          hint.textContent = "🔥 KÉO · dùng kỹ năng!";
           tone(147, .4, "sawtooth", .15, 0, 294);
         }
       }
@@ -4833,7 +4875,7 @@
     exitFishingFocus(false); /* câu xong: về bố cục thường */
     $("revealArt").innerHTML = fishSVG(f, 250);
     $("revealName").textContent = bunch > 1 ? f.name + " × " + bunch + " con!" : f.name;
-    $("revealMeta").textContent = (f.country ? f.country + " · " : "") + (size ? "Dài " + size + "cm. " : "") + f.note;
+    $("revealMeta").textContent = (f.country ? f.country + " · " : "") + (size ? size + "cm" : "");
     $("revealLucky").textContent = f.eventBoss
       ? "🌈 THẮNG BOSS SỰ KIỆN " + f.name.toUpperCase() + " RỒI!!! 🌈 Minh Quân giỏi quá!"
       : f.boss
@@ -4857,16 +4899,14 @@
         + MAPS[opened].icon + " " + MAPS[opened].name + " 🎉";
       lvBanner.classList.add("show");
       if (opened !== currentMap){
-        flyBtn.textContent = "🚁 Đội chong chóng tre bay tới " + MAPS[opened].name + "!";
+        flyBtn.textContent = "🚁 Bay tới " + MAPS[opened].name + "!";
         flyBtn.classList.add("show");
       } else flyBtn.classList.remove("show");
       confetti();
       tone(659, .15, "triangle", .2); tone(880, .15, "triangle", .2, .13);
       tone(1175, .32, "triangle", .22, .26);
       setStatus("🏅 Lên cấp " + pendingLevelUp.level + " — " + LEVELS[pendingLevelUp.level-1].name + "!");
-      hint.textContent = "Mở map mới " + MAPS[opened].icon + " " + MAPS[opened].name
-        + " rồi! Muốn chuyển level thì đội chong chóng tre bay tới đó câu cá cấp "
-        + pendingLevelUp.level + " nào. Cá cấp cao trong bộ sưu tập cũng mở thấy rồi đó!";
+      hint.textContent = MAPS[opened].icon + " " + MAPS[opened].name + " đã mở!";
     } else {
       lvBanner.classList.remove("show");
       flyBtn.classList.remove("show");
@@ -4890,14 +4930,13 @@
     state = "idle"; renderSkills();
     if (pendingLevelUp && pendingLevelUp.map !== currentMap){
       /* Ở lại câu tiếp: vẫn giữ gợi ý bay sang map mới khi muốn chuyển level */
-      setStatus("🏅 Cấp " + pendingLevelUp.level + " rồi! Câu tiếp ở " + MAPS[currentMap].name + " nào 🎣");
-      hint.textContent = "Khi nào muốn chuyển level, bấm bong bóng 🗺️ Bay map để đội chong chóng tre bay tới "
-        + MAPS[pendingLevelUp.map].icon + " " + MAPS[pendingLevelUp.map].name + " nhé!";
+      setStatus(MAPS[currentMap].icon + " " + MAPS[currentMap].name);
+      hint.textContent = "🗺️ " + MAPS[pendingLevelUp.map].icon + " " + MAPS[pendingLevelUp.map].name;
       pendingLevelUp = null;
     } else {
       pendingLevelUp = null;
-      setStatus("Câu tiếp ở " + MAPS[currentMap].name + " nào Minh Quân! 🎣");
-      hint.textContent = "Bấm “Thả câu”, chờ phao chìm hẳn rồi giật cần thật nhanh.";
+      setStatus(MAPS[currentMap].icon + " " + MAPS[currentMap].name);
+      hint.textContent = "";
     }
     btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!";
   });
@@ -4937,7 +4976,8 @@
     ac();
     if (state === "idle") cast();
     else if (state === "waiting"){
-      escape("Giật sớm quá, cá sợ chạy mất tiêu!");
+      if (baitLeftFrac() < .35) retrieveBait();
+      else escape("💦 Cá sợ chạy mất!");
     }
     else if (state === "bite") startReel();
     else if (state === "reeling"){

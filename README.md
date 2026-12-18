@@ -17,7 +17,7 @@ Mỗi level một map, chuyển level/map bằng **chong chóng tre** bay tới 
 - 🌍 **Cấp 3 — Cá thế giới**: mỗi nước một loài cá.
 - ☁️ **Cấp 4 — Đảo mây**: map cấp cao nhất.
 
-Lên level mới thấy cá cấp độ cao hơn; thanh tiến độ luôn gợi ý còn bao lâu nữa lên level kế. Càng lên cao cá càng khôn, kỹ năng người chơi và boss cũng nâng cấp theo.
+Lên level mới thấy cá cấp độ cao hơn; tiến độ hiện kiểu timeline 4 mốc cấp/map, ít chữ để người chơi tự khám phá. Chờ cá đớp ngẫu nhiên 1–10 giây; mồi sống để quá lâu không cá dính sẽ hỏng và mất ít gold. Càng lên cao cá càng khôn, kỹ năng người chơi và boss cũng nâng cấp theo.
 
 ## Sự kiện 4 mùa
 
