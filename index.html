@@ -606,7 +606,7 @@
   }
   .popup[hidden]{display:none}
   .popupCard{
-    position:relative;width:min(760px,100%);max-height:92dvh;overflow-y:auto;
+    position:relative;width:min(760px,100%);max-height:92svh;overflow-y:auto;
     border-radius:30px;animation:pop .32s cubic-bezier(.2,1.5,.4,1);
     -webkit-overflow-scrolling:touch;
   }
@@ -659,8 +659,9 @@
   .island.locked{filter:grayscale(.75) brightness(.94)}
   .island:active{transform:translate(-50%,-46%)}
   @media (hover:hover){ .island:hover{filter:brightness(1.06)} .island.locked:hover{filter:grayscale(.75) brightness(1)} }
-  .island.shake{animation:islandShake .4s}
-  @keyframes islandShake{0%,100%{margin-left:0}25%{margin-left:-6px}75%{margin-left:6px}}
+  .island.shake{animation:islandShakePos .4s}
+  @keyframes islandShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes islandShakePos{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 6px),-50%)}75%{transform:translate(calc(-50% + 6px),-50%)}}
   .seasonTitle{font-family:"Baloo 2",cursive;margin:14px 2px 8px;font-size:1.18rem;color:var(--dora-deep)}
   @media (prefers-color-scheme: dark){ .seasonTitle{color:#7fd4ff} }
   .seasonRow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -813,7 +814,7 @@
   body.fishingFocus #levelHint{display:none}
   body.fishingFocus .levelTrack{height:11px;margin:3px 0 1px}
   body.fishingFocus .sceneWrap{
-    width:min(100%,calc((100dvh - 212px)*1.538));margin:0 auto;
+    width:min(100%,calc((100svh - 212px)*1.538));margin:0 auto;
     animation:focusIn .45s cubic-bezier(.2,1.2,.4,1);
   }
   @keyframes focusIn{from{transform:scale(.975);opacity:.75}to{transform:scale(1);opacity:1}}
@@ -831,7 +832,7 @@
   }
   @media (orientation:landscape) and (max-height:560px){
     body.fishingFocus main{padding:6px 56px 8px 8px}
-    body.fishingFocus .sceneWrap{width:min(100%,calc((100dvh - 158px)*1.538))}
+    body.fishingFocus .sceneWrap{width:min(100%,calc((100svh - 158px)*1.538))}
     body.fishingFocus #hint{display:none}
     body.fishingFocus .bubble{width:40px;height:40px}
     body.fishingFocus .skillBtn{min-height:42px}
@@ -863,7 +864,7 @@
     .levelTop{font-size:.92rem}
     .levelTrack{height:12px}
     #levelHint{font-size:.84rem}
-    .sceneWrap{width:min(100%,calc((100dvh - 215px)*1.538));margin:0 auto}
+    .sceneWrap{width:min(100%,calc((100svh - 215px)*1.538));margin:0 auto}
     .controls{margin-top:9px}
     #actionBtn{min-height:48px;padding:9px 30px}
     #hint{margin-top:6px;font-size:.9rem}
@@ -873,7 +874,7 @@
     .bubble .bIcon{font-size:.95rem}
     .bubble .bLabel{display:none}
     .popup{align-items:flex-start;padding:8px}
-    .popupCard{max-height:96dvh}
+    .popupCard{max-height:96svh}
     .skyMap{height:250px}
   }
   /* Tablet dọc: cảnh lớn, bong bóng vừa tay */
@@ -919,7 +920,7 @@
   .credit{line-height:1.5;overflow-wrap:break-word}
   .credit .cls,.credit .pub{line-height:1.45}
   .popup{padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  .popupCard{max-height:calc(100dvh - 24px);min-width:0}
+  .popupCard{max-height:calc(100svh - 24px);min-width:0}
   .popupCard h2{padding-right:54px;line-height:1.25;text-wrap:balance;overflow-wrap:break-word}
   .gear .sub,.mapSub{line-height:1.5;overflow-wrap:break-word}
   .popupCard .sub{padding-right:52px}
@@ -939,7 +940,7 @@
   #playerName{min-width:0;flex:1 1 150px}
   .playerBtn{white-space:normal;line-height:1.2}
   #reveal{padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  .revealCard{max-height:calc(100dvh - 28px);overflow-y:auto}
+  .revealCard{max-height:calc(100svh - 28px);overflow-y:auto}
   .outfitGrid{grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr))}
   .styleCard{min-width:0;overflow-wrap:break-word;line-height:1.25}
   .styleCard svg{width:min(86px,100%);height:auto}
@@ -1060,7 +1061,7 @@
     .lvDot,body.fishingFocus .lvDot{width:29px;height:29px;font-size:.95rem;border-width:2.5px}
     .lvNode.current .lvDot,body.fishingFocus .lvNode.current .lvDot{width:34px;height:34px;font-size:1.1rem}
     .lvName,.lvSub{display:none}
-    .sceneWrap{height:min(56dvh,calc((100vw - 12px)*1.3));border-radius:20px;
+    .sceneWrap{height:min(56svh,calc((100vw - 12px)*1.3));border-radius:20px;
       background:linear-gradient(180deg,#8fd8f7 0%,#dff6ff 42%,#57b368 78%,#3d9b4f 100%)}
     svg.scene{width:100%;height:100%}
     #status{top:8px;font-size:.95rem;padding:5px 13px;max-width:calc(100% - 20px)}
@@ -1078,7 +1079,7 @@
     .bubble:active,.bubble:focus-visible{opacity:1}
     body.fishingFocus main{padding:6px 6px 12px}
     body.fishingFocus .levelBar{padding:6px 11px;margin-bottom:6px}
-    body.fishingFocus .sceneWrap{width:100%;height:min(70dvh,calc((100vw - 12px)*1.5))}
+    body.fishingFocus .sceneWrap{width:100%;height:min(70svh,calc((100vw - 12px)*1.5))}
     body.fishingFocus .bubble{width:42px;height:42px}
     body.fishingFocus #reelBar{left:50%;width:min(400px,72%)}
   }
@@ -1086,9 +1087,9 @@
   @media (orientation:landscape) and (max-height:560px){
     main{display:grid;grid-template-columns:auto minmax(0,1fr);
       grid-template-rows:auto auto auto minmax(0,1fr) auto;
-      column-gap:10px;max-width:none;height:100dvh;padding:6px 50px 6px 6px}
+      column-gap:10px;max-width:none;height:100svh;padding:6px 50px 6px 6px}
     .sceneWrap,body.fishingFocus .sceneWrap{grid-column:1;grid-row:1/-1;margin:0;
-      height:calc(100dvh - 12px);width:min(66vw,calc((100dvh - 12px)*1.327));border-radius:20px;
+      height:calc(100svh - 12px);width:min(66vw,calc((100svh - 12px)*1.327));border-radius:20px;
       background:linear-gradient(180deg,#8fd8f7 0%,#dff6ff 55%,#57b368 100%)}
     svg.scene{width:100%;height:100%}
     .hero{grid-column:2;grid-row:1;padding:6px 10px 26px;margin:0 0 6px;border-radius:20px;border-width:3px}
@@ -1161,23 +1162,137 @@
   }
   @media (min-width:601px) and (min-height:561px) and (orientation:portrait){
     main{max-width:900px;padding:10px 84px 14px 12px}
-    .sceneWrap{height:min(calc(100dvh - 392px),860px);border-radius:24px;
+    .sceneWrap{height:min(calc(100svh - 392px),860px);border-radius:24px;
       background:linear-gradient(180deg,#8fd8f7 0%,#dff6ff 45%,#57b368 82%,#3d9b4f 100%)}
     svg.scene{width:100%;height:100%}
     body.fishingFocus main{max-width:none;padding:8px 84px 12px 10px}
     body.fishingFocus .sceneWrap{width:100%;
-      height:min(calc(100dvh - 196px),calc(100vw*.95),880px)}
+      height:min(calc(100svh - 196px),calc(100vw*.95),880px)}
   }
   @media (min-width:601px) and (min-height:561px) and (orientation:landscape){
     main{padding-top:8px;padding-bottom:12px}
-    .sceneWrap{width:min(100%,calc((100dvh - 300px)*1.538));aspect-ratio:800/520;
+    .sceneWrap{width:min(100%,calc((100svh - 300px)*1.538));aspect-ratio:800/520;
       margin:0 auto;border-radius:24px}
     svg.scene{width:100%;height:100%}
     body.fishingFocus main{padding:8px 84px 12px 10px}
-    body.fishingFocus .sceneWrap{width:min(100%,calc((100dvh - 158px)*1.538))}
+    body.fishingFocus .sceneWrap{width:min(100%,calc((100svh - 158px)*1.538))}
   }
   @media (min-width:1151px) and (orientation:landscape){
     body.fishingFocus main{padding-right:14px}
+  }
+
+  /* ===== Mượt trên điện thoại + iPad: bớt lắc/giật =====
+     - Bỏ blur nền + drop-shadow trên phần tử chuyển động (vẽ lại mỗi khung hình)
+     - Cố định chiều cao vùng dưới cảnh: gợi ý, nút kỹ năng nhanh, nút chính
+       không còn đẩy thẻ tác giả lên/xuống khi chữ thay đổi
+     - Pop-up: danh sách đồ/sưu tập cuộn nhẹ, cá trong pop-up không đổ bóng hàng loạt */
+  html{scrollbar-gutter:stable}
+  body.popOpen{overflow:hidden}
+  main,.sceneWrap{transition:none}
+  .sceneWrap{will-change:auto;
+    box-shadow:inset 0 0 0 3px rgba(0,150,214,.25),0 8px 0 rgba(11,60,93,.22),0 18px 34px rgba(0,80,130,.28)}
+  svg.scene #kid,svg.scene #rod,svg.scene #bobber{filter:none}
+  #status{background:rgba(255,255,255,.96);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .focusBtn{background:rgba(255,255,255,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
+  #focusExitBtn{background:rgba(255,233,138,.94)}
+  #reelFill{width:100%;transform:scaleX(.35);transform-origin:left center;transition:none}
+  #actionBtn{min-width:min(330px,88vw)}
+  #hint{min-height:1.5em}
+  #hint:empty{display:block}
+  #quickSkills{display:flex;visibility:hidden;min-height:44px}
+  #quickSkills.show{visibility:visible}
+  .chip b{font-variant-numeric:tabular-nums}
+  .credit .pubNum{display:inline-block;min-width:2ch;text-align:center}
+  .popupCard{overscroll-behavior:contain;
+    box-shadow:inset 0 -10px 0 rgba(0,150,214,.10),0 8px 0 rgba(11,60,93,.28),0 22px 44px rgba(0,40,70,.4)}
+  .slot,.styleCard,.skillPick,.boardRow{content-visibility:auto;contain-intrinsic-size:auto 140px}
+  .slot svg,.styleCard svg,.styleCard .sIcon,.skillPick .skIcon{filter:none}
+  /* Pop-up mở: đóng băng animation trang trí phía sau + trong pop-up */
+  body.popOpen .bubble .bIcon,body.popOpen .cloud,body.popOpen .firefly,
+  body.popOpen .lvNode.current .lvDot,body.popOpen .hero h1 .hook,
+  body.popOpen .bell,body.popOpen .proSpark{animation-play-state:paused}
+  /* Máy yếu / khung hình chậm: tự tắt trang trí chạy liên tục */
+  body.perf-lite .bubble .bIcon{animation:none;filter:none}
+  body.perf-lite .cloud,body.perf-lite .firefly,body.perf-lite .proSpark,
+  body.perf-lite .lvNode.current .lvDot,body.perf-lite .hero h1 .hook,
+  body.perf-lite .bell{animation:none}
+  body.perf-lite .firefly{opacity:.7}
+  body.perf-lite .sceneWrap{box-shadow:0 6px 0 rgba(11,60,93,.2),0 12px 24px rgba(0,80,130,.24)}
+  body.perf-lite .popupCard{animation:none}
+  body.perf-balanced .bubble .bIcon{filter:none}
+  @media (max-width:600px){ #hint{height:2.9em;min-height:2.9em;overflow:hidden} }
+  @media (orientation:landscape) and (max-height:560px){
+    #hint{min-height:1.45em}
+    #quickSkills{min-height:42px}
+  }
+
+  /* ===== Chức năng chính thành hàng ngang gọn dưới ao câu =====
+     Bay map · Đồ câu (mồi, cần, trang bị) · Kỹ năng · Trời · Đồ ·
+     Sưu tập hiện ngay bên ngoài; Người chơi / Thành tích / Âm thanh
+     ít dùng gom vào nút Cài đặt. Bong bóng đứng yên, cách đều,
+     nhỏ gọn; bỏ cột bong bóng bên phải nên ao câu rộng thêm. */
+  .bubbleDock{
+    position:static;transform:none;flex-direction:row;flex-wrap:nowrap;
+    justify-content:center;align-items:center;
+    gap:clamp(7px,1.8vw,12px);
+    width:100%;max-width:384px;margin:7px auto 0;
+  }
+  .bubbleDock .bubble,body.fishingFocus .bubbleDock .bubble{
+    flex:1 1 0;width:auto;height:auto;max-width:52px;aspect-ratio:1/1;opacity:1;
+  }
+  .bubbleDock .bubble .bIcon{animation:none;font-size:1.22rem}
+  .bubbleDock .bubble .bLabel{display:block;font-size:.6rem}
+  .b-settings{background:radial-gradient(circle at 32% 26%,#dbe7f3,#5b7a99 58%,#3d5a76)}
+  .controls{margin-top:8px}
+  /* Bảng Cài đặt: ô lớn dễ chọn, chọn xong tự đóng, nút thoát rõ */
+  .settingsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  .settingsGrid .bubble,body.fishingFocus .settingsGrid .bubble{
+    display:flex;width:auto;height:auto;min-height:98px;border-radius:22px;opacity:1;padding:10px 6px;
+  }
+  .settingsGrid .bubble .bIcon{animation:none;font-size:2rem}
+  .settingsGrid .bubble .bLabel{display:block;font-size:.98rem;margin-top:3px}
+  .settingsGrid #soundBtn{width:auto;height:auto;border-radius:22px;color:#fff;
+    background:radial-gradient(circle at 32% 26%,#ffb3c2,#e60012 58%,#b3000e)}
+  .popExit{
+    display:block;width:100%;margin-top:14px;min-height:52px;cursor:pointer;
+    font-family:"Baloo 2",cursive;font-weight:800;font-size:1.12rem;color:#fff;
+    border:3px solid rgba(255,255,255,.9);border-radius:999px;touch-action:manipulation;
+    background:linear-gradient(180deg,#3ed97a,#16a34a);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.16),
+      0 6px 0 rgba(11,60,93,.32),0 14px 24px rgba(22,163,74,.32);
+    transition:transform .07s,box-shadow .07s;
+  }
+  .popExit:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 2px 0 rgba(11,60,93,.32)}
+  /* Không còn cột bong bóng mép phải: trả lại bề ngang cho ao câu */
+  @media (max-width:1150px){ main{padding-right:14px} }
+  @media (max-width:600px){ main{padding-right:10px;padding-left:10px} }
+  body.fishingFocus main{padding-right:10px}
+  @media (max-width:600px) and (orientation:portrait){
+    main{padding:6px 6px 10px}
+    body.fishingFocus main{padding:6px 6px 12px}
+    .sceneWrap{height:min(51svh,calc((100vw - 12px)*1.3))}
+    body.fishingFocus .sceneWrap{height:min(63svh,calc((100vw - 12px)*1.5))}
+  }
+  @media (min-width:601px) and (min-height:561px) and (orientation:portrait){
+    main{padding:10px 12px 14px}
+    body.fishingFocus main{padding:8px 10px 12px}
+    .sceneWrap{height:min(calc(100svh - 450px),860px)}
+    body.fishingFocus .sceneWrap{height:min(calc(100svh - 254px),calc(100vw*.95),880px)}
+  }
+  @media (min-width:601px) and (min-height:561px) and (orientation:landscape){
+    .sceneWrap{width:min(100%,calc((100svh - 356px)*1.538))}
+    body.fishingFocus main{padding:8px 10px 12px}
+    body.fishingFocus .sceneWrap{width:min(100%,calc((100svh - 214px)*1.538))}
+  }
+  /* Điện thoại ngang: hàng chức năng nằm ở cột điều khiển, ao rộng thêm */
+  @media (orientation:landscape) and (max-height:560px){
+    main,body.fishingFocus main{padding:6px}
+    main{grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+    .sceneWrap,body.fishingFocus .sceneWrap{width:min(68vw,calc((100svh - 12px)*1.42))}
+    .bubbleDock{grid-column:2;grid-row:5;margin:0;max-width:none}
+    .bubbleDock .bubble{max-width:46px}
+    .bubbleDock .bubble .bLabel{display:none}
+    .credit{grid-column:2;grid-row:6}
   }
 </style>
 </head>
@@ -1502,6 +1617,15 @@
     <div id="reelBar"><div id="reelFill"></div></div>
   </div>
 
+  <nav class="bubbleDock" aria-label="Chức năng chính của game">
+    <button class="bubble b-map" data-pop="popMap" aria-label="Bay map"><span class="bIcon">🗺️</span><span class="bLabel">Bay map</span></button>
+    <button class="bubble b-gear" data-pop="popGear" aria-label="Đồ câu: mồi, cần câu, trang bị"><span class="bIcon">🎒</span><span class="bLabel">Đồ câu</span></button>
+    <button class="bubble b-skill" data-pop="popSkills" aria-label="Kỹ năng"><span class="bIcon">⚡</span><span class="bLabel">Kỹ năng</span></button>
+    <button class="bubble b-weather" data-pop="popStyle" aria-label="Trời và trang phục"><span class="bIcon" id="weatherBubbleIcon">🌦️</span><span class="bLabel">Trời · Đồ</span></button>
+    <button class="bubble b-col" data-pop="popCollection" aria-label="Sưu tập cá"><span class="bIcon">🐠</span><span class="bLabel">Sưu tập</span></button>
+    <button class="bubble b-settings" data-pop="popSettings" aria-label="Cài đặt: người chơi, thành tích, âm thanh"><span class="bIcon">⚙️</span><span class="bLabel">Cài đặt</span></button>
+  </nav>
+
   <div class="controls">
     <button id="actionBtn">🎣 Thả câu!</button>
     <p id="hint"></p>
@@ -1555,16 +1679,20 @@
    </div>
   </div>
 
-  <nav class="bubbleDock" aria-label="Chức năng của game">
-    <button class="bubble b-map" data-pop="popMap" aria-label="Bay map"><span class="bIcon">🗺️</span><span class="bLabel">Bay map</span></button>
-    <button class="bubble b-weather" data-pop="popStyle" aria-label="Trời và trang phục"><span class="bIcon" id="weatherBubbleIcon">🌦️</span><span class="bLabel">Trời · Đồ</span></button>
-    <button class="bubble b-gear" data-pop="popGear" aria-label="Đồ câu"><span class="bIcon">🎒</span><span class="bLabel">Đồ câu</span></button>
-    <button class="bubble b-col" data-pop="popCollection" aria-label="Sưu tập cá"><span class="bIcon">🐠</span><span class="bLabel">Sưu tập</span></button>
-    <button class="bubble b-player" data-pop="popPlayer" aria-label="Người chơi"><span class="bIcon">👤</span><span class="bLabel">Người chơi</span></button>
-    <button class="bubble b-dash" data-pop="popPlayer" data-dash="1" aria-label="Thành tích"><span class="bIcon">📊</span><span class="bLabel">Thành tích</span></button>
-    <button class="bubble b-skill" data-pop="popSkills" aria-label="Kỹ năng"><span class="bIcon">⚡</span><span class="bLabel">Kỹ năng</span></button>
-    <button class="bubble b-sound" id="soundBtn" aria-label="Bật/tắt tiếng"><span class="bIcon" id="soundIcon">🔊</span><span class="bLabel">Âm thanh</span></button>
-  </nav>
+  <div class="popup" id="popSettings" hidden role="dialog" aria-modal="true" aria-label="Cài đặt">
+   <div class="popupCard">
+    <button class="popClose" data-close aria-label="Đóng cài đặt">✕</button>
+    <section class="gear" aria-label="Cài đặt">
+      <h2>⚙️ Cài đặt</h2>
+      <div class="settingsGrid">
+        <button class="bubble b-player" data-pop="popPlayer" aria-label="Người chơi"><span class="bIcon">👤</span><span class="bLabel">Người chơi</span></button>
+        <button class="bubble b-dash" data-pop="popPlayer" data-dash="1" aria-label="Thành tích"><span class="bIcon">📊</span><span class="bLabel">Thành tích</span></button>
+        <button class="bubble b-sound" id="soundBtn" aria-label="Bật/tắt tiếng"><span class="bIcon" id="soundIcon">🔊</span><span class="bLabel">Âm thanh</span></button>
+      </div>
+      <button class="popExit" data-close>✕ Thoát · Quay lại câu 🎣</button>
+    </section>
+   </div>
+  </div>
 </main>
 
 <div id="reveal" role="dialog" aria-modal="true" aria-labelledby="revealName">
@@ -1591,6 +1719,89 @@
     if (parent) parent.appendChild(n);
     return n;
   }
+
+  /* ---------- Hiệu năng mượt (điện thoại + iPad) ----------
+     Một vòng requestAnimationFrame duy nhất lái mọi chuyển động: cảnh nền,
+     cá bơi, mưa, gợn sóng, giọt nước, kéo cá, pháo giấy, nghiêng 3D.
+     Chuyển động tính theo thời gian thật (dt) nên máy 60Hz/120Hz hay lúc
+     khung hình chậm đều không nhảy giật. Máy cảm ứng vào chế độ cân bằng
+     ngay từ đầu; khung hình chậm kéo dài thì tự hạ thêm một bậc hiệu ứng:
+     ít cá/hạt mưa/bong bóng hơn, cảnh nền cập nhật 30 khung/giây, trong khi
+     phao + dây + kéo cá vẫn mượt từng khung. Pop-up mở thì cảnh phía sau
+     tạm dừng hẳn. */
+  var PERF = (function(){
+    var coarse = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
+    var cores = navigator.hardwareConcurrency || 8;
+    var mem = navigator.deviceMemory || 8;
+    var tier = (cores <= 4 || mem <= 3) ? 2 : (coarse || cores <= 6) ? 1 : 0;
+    return { tier:tier, coarse:coarse, paused:false, frame:0, dtF:1,
+      ema:16.7, lastDowngrade:0,
+      counts:[{fish:7, rain:85, stars:85, firefly:15, bubbles:14, drops:1,   confetti:42, ripple:3, maxDrops:64},
+              {fish:5, rain:46, stars:48, firefly:9,  bubbles:8,  drops:.6,  confetti:24, ripple:2, maxDrops:40},
+              {fish:4, rain:26, stars:30, firefly:6,  bubbles:5,  drops:.4,  confetti:14, ripple:1, maxDrops:24}],
+      cfg:function(){ return this.counts[this.tier]; } };
+  })();
+  window.__fishPerf = PERF;
+  function perfApplyTier(){
+    document.body.classList.toggle("perf-balanced", PERF.tier === 1);
+    document.body.classList.toggle("perf-lite", PERF.tier >= 2);
+    document.body.setAttribute("data-perf-tier", PERF.tier);
+    applyPerfCounts();
+  }
+  function applyPerfCounts(){
+    var c = PERF.cfg(), i, layer;
+    if (typeof swimmers !== "undefined" && swimmers)
+      swimmers.forEach(function(sw, idx){
+        sw.active = idx < c.fish;
+        sw.g.style.display = sw.active ? "" : "none";
+        if (!sw.active){ sw.target = null; sw.leap = null; }
+      });
+    if (typeof rainDrops !== "undefined" && rainDrops)
+      rainDrops.forEach(function(d, idx){
+        d.active = idx < c.rain;
+        d.line.style.display = d.active ? "" : "none";
+      });
+    layer = $("starLayer");
+    if (layer) for (i=0;i<layer.children.length;i++)
+      layer.children[i].style.display = i < c.stars ? "" : "none";
+    layer = $("fireflyLayer");
+    if (layer) for (i=0;i<layer.children.length;i++)
+      layer.children[i].style.display = i < c.firefly ? "" : "none";
+  }
+  /* Bộ hẹn giờ khung hình dùng chung: việc trả về true thì chạy tiếp khung sau */
+  var animTasks = [], animRunning = false, lastFrameAt = 0;
+  function addAnim(fn){ animTasks.push(fn); ensureAnimLoop(); }
+  function rafOnce(fn){ addAnim(function(now){ fn(now); return false; }); }
+  window.__fishRafOnce = rafOnce;
+  function ensureAnimLoop(){
+    if (!animRunning){ animRunning = true; requestAnimationFrame(animLoop); }
+  }
+  function animLoop(now){
+    var dt = lastFrameAt ? now - lastFrameAt : 16.7;
+    lastFrameAt = now;
+    PERF.frame++;
+    PERF.dtF = Math.max(.4, Math.min(2.5, dt / 16.667));
+    if (dt > 0 && dt < 250){
+      PERF.ema = PERF.ema * .92 + dt * .08;
+      if (PERF.tier < 2 && PERF.frame > 180 && PERF.ema > 27
+          && now - PERF.lastDowngrade > 4000){
+        PERF.tier++; PERF.lastDowngrade = now; PERF.ema = 16.7;
+        perfApplyTier(); /* máy chậm: tự giảm hiệu ứng, giữ nguyên cách chơi */
+      }
+    }
+    var tasks = animTasks; animTasks = [];
+    for (var i=0;i<tasks.length;i++){
+      var keep = false;
+      try { keep = tasks[i](now) === true; } catch(e){ keep = false; }
+      if (keep) animTasks.push(tasks[i]);
+    }
+    if (animTasks.length) requestAnimationFrame(animLoop);
+    else animRunning = false;
+  }
+  document.addEventListener("visibilitychange", function(){
+    lastFrameAt = 0; PERF.ema = 16.7; /* quay lại tab: không tính khung chờ là lag */
+  });
+  perfApplyTier();
 
   /* ---------- Cá: ao vườn nhà + hồ sen (thật nhiều loại!) ---------- */
   var FISH = [
@@ -3131,6 +3342,7 @@
     if (soundOn){ tone(660, .12, "sine", .15); startMusic(); }
     else stopMusic();
     saveProgress();
+    closePopups(); /* chọn xong tự đóng bảng Cài đặt, quay lại câu */
   });
 
   /* ---------- Trạng thái game ---------- */
@@ -3144,7 +3356,7 @@
     saveProgress();
   }
   var bobber = {x:0, y:0, baseY:0};
-  var currentFish = null, timers = [], reel = 0, reelRAF = null, lastTick = 0;
+  var currentFish = null, timers = [], reel = 0, lastTick = 0;
   /* Boss: gộp chiêu của hai khu (bơi nhanh / nằm yên dưới hồ / nấp bên tảng đá).
      Boss sự kiện có tất cả chiêu đó + 6 chiêu riêng + 1 chiêu cuối khi nổi giận. */
   var BOSS_SKILLS = {
@@ -3318,6 +3530,7 @@
   }
   /* Hồi chiêu đếm giây ngay trong pop-up và trên nút nhanh */
   setInterval(function(){
+    if (document.hidden) return;
     var pop = $("popSkills");
     if ((pop && !pop.hidden) || state === "reeling") renderSkills();
   }, 500);
@@ -3523,6 +3736,7 @@
       d.line = el("line", {x1:d.x, y1:d.y, x2:d.x-4.5, y2:d.y+d.len}, rain);
       rainDrops.push(d);
     }
+    applyPerfCounts();
   })();
   var WEATHER_LOOK = {
     hoanghon:{sky:["#7b5ea7","#ffb36b"], water:["#3a8fb0","#1f6f8c","#144a66"], shade:.12,
@@ -4120,7 +4334,6 @@
     clearTimers(); state = "idle";
     exitFishingFocus(false);
     if (typeof heroSwimmer !== "undefined" && heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
-    if (reelRAF) cancelAnimationFrame(reelRAF);
     $("reelBar").style.display = "none";
     $("biteMark").style.display = "none";
     $("reveal").classList.remove("show");
@@ -4217,7 +4430,7 @@
       kid.style.left = x + "px";
       kid.style.top = y + "px";
       kid.style.transform = "rotate(" + (dir * Math.sin(p*Math.PI) * 16) + "deg) scaleX(" + dir + ")";
-      if (p < 1) requestAnimationFrame(anim);
+      if (p < 1) rafOnce(anim);
       else {
         flying = false;
         kid.classList.remove("flying");
@@ -4254,9 +4467,10 @@
   });
   window.addEventListener("resize", function(){ placeFlyKid(currentMap); });
 
-  /* Đưa pop-up + cột bong bóng ra ngoài <main> (main có perspective 3D
-     sẽ làm position:fixed lệch theo trang thay vì theo màn hình) */
-  document.querySelectorAll(".popup,.bubbleDock").forEach(function(elm){
+  /* Đưa pop-up ra ngoài <main> (main có perspective 3D sẽ làm
+     position:fixed lệch theo trang thay vì theo màn hình).
+     Hàng chức năng chính ở lại dưới ao câu trong <main>. */
+  document.querySelectorAll(".popup").forEach(function(elm){
     document.body.appendChild(elm);
   });
   /* --- Pop-up bong bóng: mở/đóng dễ, chọn xong tự đóng --- */
@@ -4265,7 +4479,7 @@
     var pop = $(id);
     if (!pop) return;
     pop.hidden = false;
-    if (id === "popMap"){ requestAnimationFrame(function(){ renderMapTabs(); });
+    if (id === "popMap"){ rafOnce(function(){ renderMapTabs(); });
       setTimeout(function(){ placeFlyKid(currentMap); }, 400); }
     if (id === "popCollection") renderCollectionLocks();
     if (id === "popSkills") renderSkillPopup();
@@ -4297,8 +4511,9 @@
     pop.addEventListener("click", function(e){
       if (e.target === pop) closePopups(); /* bấm ra ngoài là đóng */
     });
-    var x = pop.querySelector("[data-close]");
-    if (x) x.addEventListener("click", function(){ tone(587, .09, "triangle", .1); closePopups(); });
+    pop.querySelectorAll("[data-close]").forEach(function(x){
+      x.addEventListener("click", function(){ tone(587, .09, "triangle", .1); closePopups(); });
+    });
   });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape") closePopups();
@@ -4367,6 +4582,7 @@
       z:Math.random(), zSpeed:.12+Math.random()*.2, turn:1, target:null, leap:null
     });
   }
+  applyPerfCounts();
   var bubbles = [];
   function spawnBubble(){
     var c = el("circle", {r:2.5+Math.random()*3.5, fill:"#ffffff", opacity:".55"}, bubbleLayer);
@@ -4376,33 +4592,39 @@
 
   function ripple(x, y, big){
     var layer = $("ripples");
-    for (var i=0;i<(big?3:2);i++){
+    var rings = big ? PERF.cfg().ripple : Math.max(1, PERF.cfg().ripple - 1);
+    for (var i=0;i<rings;i++){
       (function(i){
         var e = el("ellipse", {cx:x, cy:y, rx:6, ry:2.4, fill:"none", stroke:"#ffffff", "stroke-width":2.4, opacity:.85}, layer);
         var start = performance.now() + i*140;
         (function anim(now){
           var p = (now - start) / 900;
-          if (p < 0){ requestAnimationFrame(anim); return; }
+          if (p < 0){ rafOnce(anim); return; }
           if (p >= 1){ e.remove(); return; }
           e.setAttribute("rx", 6 + p*(big?58:34));
           e.setAttribute("ry", 2.4 + p*(big?19:11));
           e.setAttribute("opacity", .85*(1-p));
-          requestAnimationFrame(anim);
+          rafOnce(anim);
         })(performance.now());
       })(i);
     }
   }
+  var dropsAlive = 0;
   function splashDrops(x, y, n){
     var layer = $("ripples");
+    n = Math.max(1, Math.round(n * PERF.cfg().drops));
     for (var i=0;i<n;i++){
+      if (dropsAlive >= PERF.cfg().maxDrops) return;
+      dropsAlive++;
       (function(){
         var c = el("circle", {cx:x, cy:y, r:2+Math.random()*2.6, fill:"#dff6ff"}, layer);
         var vx = (Math.random()-.5)*4.4, vy = -(2.4+Math.random()*3), px=x, py=y, life=0;
         (function anim(){
-          life++; px+=vx; py+=vy; vy+=.32;
-          c.setAttribute("cx",px); c.setAttribute("cy",py);
-          if (py > y+4 || life>40){ c.remove(); return; }
-          requestAnimationFrame(anim);
+          var f = PERF.dtF; /* theo thời gian thật: khung chậm không nhảy giọt */
+          life+=f; px+=vx*f; py+=vy*f; vy+=.32*f;
+          c.setAttribute("cx",px.toFixed(1)); c.setAttribute("cy",py.toFixed(1));
+          if (py > y+4 || life>40){ c.remove(); dropsAlive--; return; }
+          rafOnce(anim);
         })();
       })();
     }
@@ -4429,7 +4651,7 @@
       kidDropY = -185 * (1 - e) + (p > .82 ? Math.sin((p-.82)/.18*Math.PI) * -7 : 0);
       $("kid").setAttribute("transform", "translate(0," + kidDropY.toFixed(1) + ")");
       drawRod();
-      if (p < 1) requestAnimationFrame(anim);
+      if (p < 1) rafOnce(anim);
       else {
         kidDropY = 0;
         $("kid").removeAttribute("transform");
@@ -4444,9 +4666,11 @@
       }
     })(performance.now());
   }
+  var rodEl = null, rodPathEl = null;
   function drawRod(){
-    $("rod").setAttribute("transform", "translate(0,"+kidDropY+") rotate("+rodAngle+" 206 284)");
-    $("rodPath").setAttribute("d",
+    if (!rodEl){ rodEl = $("rod"); rodPathEl = $("rodPath"); }
+    rodEl.setAttribute("transform", "translate(0,"+kidDropY+") rotate("+rodAngle.toFixed(2)+" 206 284)");
+    rodPathEl.setAttribute("d",
       "M206 284 Q"+(272 + rodBend*10)+" "+(214 + rodBend*34)+" "+ROD_TIP.x+" "+(ROD_TIP.y + rodBend*26));
   }
   function swingRod(){ /* vung cần thật: kéo ra sau rồi quăng mạnh về trước */
@@ -4457,7 +4681,7 @@
                          : -20 + 34 * Math.sin((p-.38)/.62 * Math.PI/2) - 14 * Math.pow((p-.38)/.62, 2);
       rodBend = Math.sin(p * Math.PI) * .55;
       drawRod();
-      if (p < 1) requestAnimationFrame(anim);
+      if (p < 1) rafOnce(anim);
       else { rodAngle = 0; rodBend = 0; drawRod(); }
     })(performance.now());
   }
@@ -4473,8 +4697,10 @@
     if (!baitLifeMs) return 1;
     return Math.max(0, 1 - (performance.now() - baitStartAt) / baitLifeMs);
   }
+  var baitRingEl = null, baitRingBgEl = null;
   function drawBaitRing(){
-    var ring = $("baitRing"), bg = $("baitRingBg");
+    if (!baitRingEl){ baitRingEl = $("baitRing"); baitRingBgEl = $("baitRingBg"); }
+    var ring = baitRingEl, bg = baitRingBgEl;
     if (!ring) return;
     var show = state === "waiting" && baitLifeMs > 0;
     ring.style.display = show ? "" : "none";
@@ -4490,92 +4716,120 @@
     var tilt = Math.sin(now*2.7) * 9 + Math.sin(now*4.3) * 4; /* phao lắc theo sóng */
     var sc = 1 + Math.sin(now*3.1) * .07; /* phao nhô lên chìm xuống tạo cảm giác 3D */
     bobberEl.setAttribute("transform",
-      "translate("+bobber.x+","+bobber.y+") rotate("+tilt.toFixed(1)+") scale("+sc.toFixed(3)+")");
+      "translate("+bobber.x.toFixed(1)+","+bobber.y.toFixed(1)+") rotate("+tilt.toFixed(1)+") scale("+sc.toFixed(3)+")");
   }
 
-  /* ---------- Vòng lặp cảnh ---------- */
+  /* ---------- Vòng lặp cảnh (trong vòng khung hình chung) ---------- */
   var t0 = performance.now();
   var nextLeapAt = performance.now() + 3500;
+  var legsEl = null, lastAmbientAt = 0, revealEl = null;
+  function perfSyncPaused(){
+    /* Pop-up/thẻ cá mở: cảnh phía sau đứng yên, khỏi vẽ lại sau lưng pop-up */
+    if (!revealEl) revealEl = $("reveal");
+    var open = !!document.querySelector(".popup:not([hidden])")
+      || (revealEl && revealEl.classList.contains("show"));
+    PERF.paused = open;
+    document.body.classList.toggle("popOpen", open);
+  }
   function sceneLoop(now){
+    if (PERF.frame % 12 === 0) perfSyncPaused();
+    if (PERF.paused || document.hidden) return;
     var t = (now - t0)/1000;
-    /* Cá dưới nước thỉnh thoảng tự nhảy vọt lên mặt nước rồi lặn xuống */
-    if (now > nextLeapAt && state !== "reeling"){
-      nextLeapAt = now + (4200 + Math.random()*5200)
-        * (currentWeather === "mua" ? .5 : currentWeather === "dem" ? 1.35 : 1);
-      var cands = swimmers.filter(function(sw){ return !sw.target && !sw.leap && sw.y < 438; });
-      if (cands.length){
-        var jumper = cands[Math.floor(Math.random()*cands.length)];
-        jumper.leap = { start: now, dur: 980, x0: jumper.x, y0: Math.min(jumper.y, 404),
-                        dir: jumper.dir, dist: 96 + Math.random()*70 };
-        ripple(jumper.x, jumper.leap.y0 + 8, true);
-        splashDrops(jumper.x, jumper.leap.y0 + 4, 12);
-        if (audio && soundOn) splash(.13);
-      }
-    }
-    swimmers.forEach(function(s){
-      var leapY = 0, leapRot = 0, leaping = false;
-      if (s.leap){
-        var lp = Math.min(1, (now - s.leap.start) / s.leap.dur);
-        leaping = true;
-        s.x = s.leap.x0 + s.leap.dir * s.leap.dist * lp;
-        s.y = s.leap.y0;
-        leapY = -Math.sin(lp * Math.PI) * 108; /* vọt hẳn lên khỏi mặt nước */
-        leapRot = s.leap.dir * (-42 + 84 * lp); /* cong thân: chúc đầu lên rồi lao xuống */
-        if (lp > .42 && lp < .58 && Math.random() < .5)
-          splashDrops(s.x, s.y + leapY + 18, 2); /* giọt nước văng theo thân cá */
-        if (lp >= 1){
-          s.y = s.leap.y0 + 14;
-          ripple(s.x, s.leap.y0 + 10, true);
-          splashDrops(s.x, s.leap.y0 + 6, 16);
-          if (audio && soundOn) splash(.16);
-          s.leap = null; leaping = false; leapY = 0; leapRot = 0;
+    /* Máy yếu: cảnh nền (cá bơi, mưa, bong bóng) cập nhật cách khung ~30/giây,
+       còn phao + dây câu bên dưới vẫn cập nhật mọi khung cho nhạy tay */
+    var ambient = PERF.tier < 2 || (PERF.frame % 2 === 0);
+    if (ambient){
+      var dtF = Math.max(.4, Math.min(3, (now - (lastAmbientAt || now - 16.7)) / 16.667));
+      lastAmbientAt = now;
+      /* Cá dưới nước thỉnh thoảng tự nhảy vọt lên mặt nước rồi lặn xuống */
+      if (now > nextLeapAt && state !== "reeling"){
+        nextLeapAt = now + (4200 + Math.random()*5200)
+          * (currentWeather === "mua" ? .5 : currentWeather === "dem" ? 1.35 : 1)
+          * (PERF.tier === 2 ? 1.8 : PERF.tier === 1 ? 1.3 : 1);
+        var cands = swimmers.filter(function(sw){ return sw.active && !sw.target && !sw.leap && sw.y < 438; });
+        if (cands.length){
+          var jumper = cands[Math.floor(Math.random()*cands.length)];
+          jumper.leap = { start: now, dur: 980, x0: jumper.x, y0: Math.min(jumper.y, 404),
+                          dir: jumper.dir, dist: 96 + Math.random()*70 };
+          ripple(jumper.x, jumper.leap.y0 + 8, true);
+          splashDrops(jumper.x, jumper.leap.y0 + 4, 12);
+          if (audio && soundOn) splash(.13);
         }
-      } else if (s.target){
-        var dx = s.target.x - s.x, dy = (s.target.y + 16) - s.y;
-        s.x += dx*.014; s.y += dy*.014;
-        s.dir = dx >= 0 ? 1 : -1;
-        s.z += (1 - s.z) * .02; /* bơi gần mặt nước khi rình phao */
-      } else {
-        s.x += s.dir * s.speed * (.55 + s.z * .8)
-          * (currentWeather === "mua" ? 1.35 : currentWeather === "dem" ? .82 : 1);
-        if (currentWeather === "mua") s.y += (384 - s.y) * .0022;  /* mưa cá nổi mặt nước */
-        if (currentWeather === "dem") s.y += (462 - s.y) * .0016;  /* đêm cá lặn sâu rình mồi */
-        s.y += Math.sin(t*1.4 + s.phase) * .35;
-        if (s.x > 716) s.dir = -1;
-        if (s.x < 118) s.dir = 1;
-        if (s.y < 362) s.y = 362;
-        if (s.y > 492) s.y = 492;
-        /* chiều sâu 3D: lúc xa lúc gần, cá to-nhỏ và rõ-mờ theo khoảng cách */
-        s.z = .5 + .5 * Math.sin(t * s.zSpeed + s.phase * 2.1);
       }
-      /* quay đầu 3D: thân cá thu hẹp dần rồi mở ra phía bên kia */
-      s.turn += ((s.dir) - s.turn) * .055;
-      var depthScale = s.scale * (.55 + s.z * .75) * (leaping ? 1.18 : 1);
-      var wag = Math.sin(t*8 + s.phase) * 6;
-      /* vẫy đuôi + vây ngực quạt nước + thân uốn sóng như cá thật */
-      s.tail.setAttribute("transform", "rotate("+(Math.sin(t*11 + s.phase) * (leaping ? 38 : 27))+" 3 0)");
-      s.pec.setAttribute("transform", "rotate("+(Math.sin(t*9 + s.phase + 1.2) * 13)+" 39 4)");
-      s.g.setAttribute("opacity", leaping ? "1" : (.45 + s.z * .55).toFixed(2));
-      s.g.setAttribute("transform",
-        "translate("+s.x+","+(s.y + leapY + Math.sin(t*2.1 + s.phase) * 2.4)+") rotate("+(wag*.55 + leapRot)+") skewY("+(Math.sin(t*8 + s.phase)*3.2).toFixed(2)+") scale("+(s.turn*depthScale)+","+depthScale+")");
-    });
-    if (currentWeather === "mua"){
-      rainDrops.forEach(function(d){
-        d.y += d.speed; d.x -= 2.1;
-        if (d.y > 522){ d.y = -30 - Math.random()*40; d.x = Math.random()*840; }
-        d.line.setAttribute("x1", d.x); d.line.setAttribute("y1", d.y);
-        d.line.setAttribute("x2", d.x - 4.5); d.line.setAttribute("y2", d.y + d.len);
+      var detailFrame = PERF.tier === 0 || (PERF.frame % 2 === 0);
+      swimmers.forEach(function(s){
+        if (!s.active) return;
+        var leapY = 0, leapRot = 0, leaping = false;
+        if (s.leap){
+          var lp = Math.min(1, (now - s.leap.start) / s.leap.dur);
+          leaping = true;
+          s.x = s.leap.x0 + s.leap.dir * s.leap.dist * lp;
+          s.y = s.leap.y0;
+          leapY = -Math.sin(lp * Math.PI) * 108; /* vọt hẳn lên khỏi mặt nước */
+          leapRot = s.leap.dir * (-42 + 84 * lp); /* cong thân: chúc đầu lên rồi lao xuống */
+          if (lp > .42 && lp < .58 && Math.random() < .5 * dtF)
+            splashDrops(s.x, s.y + leapY + 18, 2); /* giọt nước văng theo thân cá */
+          if (lp >= 1){
+            s.y = s.leap.y0 + 14;
+            ripple(s.x, s.leap.y0 + 10, true);
+            splashDrops(s.x, s.leap.y0 + 6, 16);
+            if (audio && soundOn) splash(.16);
+            s.leap = null; leaping = false; leapY = 0; leapRot = 0;
+          }
+        } else if (s.target){
+          var dx = s.target.x - s.x, dy = (s.target.y + 16) - s.y;
+          var k = Math.min(1, .014 * dtF);
+          s.x += dx*k; s.y += dy*k;
+          s.dir = dx >= 0 ? 1 : -1;
+          s.z += (1 - s.z) * Math.min(1, .02 * dtF); /* bơi gần mặt nước khi rình phao */
+        } else {
+          s.x += s.dir * s.speed * (.55 + s.z * .8) * dtF
+            * (currentWeather === "mua" ? 1.35 : currentWeather === "dem" ? .82 : 1);
+          if (currentWeather === "mua") s.y += (384 - s.y) * .0022 * dtF;  /* mưa cá nổi mặt nước */
+          if (currentWeather === "dem") s.y += (462 - s.y) * .0016 * dtF;  /* đêm cá lặn sâu rình mồi */
+          s.y += Math.sin(t*1.4 + s.phase) * .35 * dtF;
+          if (s.x > 716) s.dir = -1;
+          if (s.x < 118) s.dir = 1;
+          if (s.y < 362) s.y = 362;
+          if (s.y > 492) s.y = 492;
+          /* chiều sâu 3D: lúc xa lúc gần, cá to-nhỏ và rõ-mờ theo khoảng cách */
+          s.z = .5 + .5 * Math.sin(t * s.zSpeed + s.phase * 2.1);
+        }
+        /* quay đầu 3D: thân cá thu hẹp dần rồi mở ra phía bên kia */
+        s.turn += ((s.dir) - s.turn) * Math.min(1, .055 * dtF);
+        var depthScale = s.scale * (.55 + s.z * .75) * (leaping ? 1.18 : 1);
+        var wag = Math.sin(t*8 + s.phase) * 6;
+        /* vẫy đuôi + vây ngực: chi tiết nhỏ, máy yếu thì cập nhật cách khung */
+        if (detailFrame || leaping){
+          s.tail.setAttribute("transform", "rotate("+(Math.sin(t*11 + s.phase) * (leaping ? 38 : 27)).toFixed(1)+" 3 0)");
+          s.pec.setAttribute("transform", "rotate("+(Math.sin(t*9 + s.phase + 1.2) * 13).toFixed(1)+" 39 4)");
+          var op = leaping ? 1 : .45 + s.z * .55;
+          if (Math.abs(op - (s.lastOp || 0)) > .02){ s.lastOp = op; s.g.setAttribute("opacity", op.toFixed(2)); }
+        }
+        s.g.setAttribute("transform",
+          "translate("+s.x.toFixed(1)+","+(s.y + leapY + Math.sin(t*2.1 + s.phase) * 2.4).toFixed(1)+") rotate("+(wag*.55 + leapRot).toFixed(1)+") skewY("+(Math.sin(t*8 + s.phase)*3.2).toFixed(2)+") scale("+(s.turn*depthScale).toFixed(3)+","+depthScale.toFixed(3)+")");
       });
-      if (Math.random() < .16) /* gợn mưa li ti khắp mặt nước */
-        ripple(150 + Math.random()*560, 352 + Math.random()*128, false);
+      if (currentWeather === "mua"){
+        rainDrops.forEach(function(d){
+          if (!d.active) return;
+          d.y += d.speed * dtF; d.x -= 2.1 * dtF;
+          if (d.y > 522){ d.y = -30 - Math.random()*40; d.x = Math.random()*840; }
+          d.line.setAttribute("x1", d.x.toFixed(1)); d.line.setAttribute("y1", d.y.toFixed(1));
+          d.line.setAttribute("x2", (d.x - 4.5).toFixed(1)); d.line.setAttribute("y2", (d.y + d.len).toFixed(1));
+        });
+        if (Math.random() < .16 * dtF) /* gợn mưa li ti khắp mặt nước */
+          ripple(150 + Math.random()*560, 352 + Math.random()*128, false);
+      }
+      if (Math.random() < .05 * dtF && bubbles.length < PERF.cfg().bubbles) spawnBubble();
+      bubbles = bubbles.filter(function(b){
+        b.y -= b.speed * dtF; b.x += Math.sin(t*3 + b.wob)*.4*dtF;
+        b.c.setAttribute("cx", b.x.toFixed(1)); b.c.setAttribute("cy", b.y.toFixed(1));
+        if (b.y < 330){ b.c.remove(); return false; }
+        return true;
+      });
+      if (!legsEl) legsEl = $("legs");
+      legsEl.setAttribute("transform", "rotate("+(Math.sin(t*2.2)*3.4).toFixed(2)+" 160 344)");
     }
-    if (Math.random() < .05 && bubbles.length < 14) spawnBubble();
-    bubbles = bubbles.filter(function(b){
-      b.y -= b.speed; b.x += Math.sin(t*3 + b.wob)*.4;
-      b.c.setAttribute("cx", b.x); b.c.setAttribute("cy", b.y);
-      if (b.y < 330){ b.c.remove(); return false; }
-      return true;
-    });
     if (state === "waiting" || state === "bite"){
       var dip = state === "bite"
         ? 15 + Math.sin(t*26)*3.4 /* cá đớp: phao chìm hẳn và rung bần bật */
@@ -4584,12 +4838,9 @@
       if (state === "waiting" && Math.random() < .012) ripple(bobber.x, bobber.y+5, false);
       placeBobber(); drawLine(state === "bite"); drawBaitRing();
     }
-    if (rodBend > .01 && state !== "casting"){ rodBend *= .9; drawRod(); }
-    // chân đung đưa
-    $("legs").setAttribute("transform", "rotate("+(Math.sin(t*2.2)*3.4)+" 160 344)");
-    requestAnimationFrame(sceneLoop);
+    if (rodBend > .01 && state !== "casting"){ rodBend *= Math.pow(.9, PERF.dtF); drawRod(); }
   }
-  requestAnimationFrame(sceneLoop);
+  addAnim(function(now){ sceneLoop(now); return true; });
 
   /* ---------- Luồng chơi ---------- */
   function cast(){
@@ -4606,7 +4857,7 @@
       bobber.x = start.x + (target.x - start.x)*p;
       bobber.y = start.y + (target.y - start.y)*p - Math.sin(p*Math.PI)*105;
       placeBobber(); drawLine(false);
-      if (p < 1){ requestAnimationFrame(anim); return; }
+      if (p < 1){ rafOnce(anim); return; }
       bobber.baseY = target.y; bobber.y = target.y;
       splash(.2); ripple(bobber.x, bobber.y+4, false); splashDrops(bobber.x, bobber.y, 8);
       waitForFish();
@@ -4619,7 +4870,8 @@
     btn.disabled = false; btn.className = "wait"; btn.textContent = "Giật cần!";
     setStatus(weatherDef().icon + " Chờ cá… 🐟");
     hint.textContent = "Phao chìm hẳn mới giật!";
-    heroSwimmer = swimmers[Math.floor(Math.random()*swimmers.length)];
+    var activeSwimmers = swimmers.filter(function(sw){ return sw.active; });
+    heroSwimmer = activeSwimmers[Math.floor(Math.random()*activeSwimmers.length)];
     heroSwimmer.target = bobber;
     /* Chờ cá ăn câu ngẫu nhiên 1-10 giây mỗi lượt (mồi/trời/chì chỉnh nhẹ, vẫn trong 1-10s) */
     var waitMs = (1000 + Math.random()*9000) * selected.bait.wait * selected.sinker.wait
@@ -4726,7 +4978,6 @@
     if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
     biteEl.style.display = "none";
     $("reelBar").style.display = "none";
-    if (reelRAF) cancelAnimationFrame(reelRAF);
     splash(.18); ripple(bobber.x, bobber.y+4, true);
     tone(520, .35, "sine", .14, 0, 220);
     setStatus(msg);
@@ -4767,12 +5018,15 @@
     $("reelBar").style.display = "block";
     updateReelBar();
     fishThrash();
-    reelRAF = requestAnimationFrame(reelLoop);
+    addAnim(reelLoop);
   }
+  var reelFillEl = null, reelBarEl = null, reelBarLow = null;
   function updateReelBar(){
-    $("reelFill").style.width = Math.max(0, Math.min(100, reel)) + "%";
-    $("reelBar").className = reel < 26 ? "low" : "";
-    $("reelBar").id = "reelBar";
+    if (!reelFillEl){ reelFillEl = $("reelFill"); reelBarEl = $("reelBar"); }
+    /* transform thay cho width: không tính lại bố cục mỗi khung hình */
+    reelFillEl.style.transform = "scaleX(" + (Math.max(0, Math.min(100, reel)) / 100).toFixed(3) + ")";
+    var low = reel < 26;
+    if (low !== reelBarLow){ reelBarLow = low; reelBarEl.className = low ? "low" : ""; }
   }
   function bossGainMul(){
     if (performance.now() < bossStunUntil) return 1.25;
@@ -4799,8 +5053,9 @@
     splash(.28); ripple(bobber.x, bobber.y+6, true); splashDrops(bobber.x, bobber.y, 16);
     if (navigator.vibrate) navigator.vibrate(70);
   }
+  var lastSkillRenderAt = 0, bossLayerEl = null, bossFinEl = null, bossShadowEl = null, bossEyeEl = null;
   function reelLoop(now){
-    if (state !== "reeling") return;
+    if (state !== "reeling") return false;
     var dt = Math.min(.05, (now - lastTick)/1000); lastTick = now;
     var stunned = now < bossStunUntil;
     if (currentFish.boss && !stunned){
@@ -4851,55 +5106,57 @@
     var move = (!stunned && bossSkill && BOSS_SKILLS[bossSkill]) ? BOSS_SKILLS[bossSkill].move : "";
     if (move === "dash" || move === "dashFast"){
       var spd = move === "dashFast" ? 11 : 7.5;
-      bobber.x += Math.sin(now/(move === "dashFast" ? 38 : 55)) * spd;
+      bobber.x += Math.sin(now/(move === "dashFast" ? 38 : 55)) * spd * PERF.dtF;
       bobber.y = bobber.baseY + Math.sin(now/70)*4;
       if (Math.random() < .3) splashDrops(bobber.x, bobber.y, 3);
     } else if (move === "sink" || move === "still"){
-      bobber.x += Math.sin(now/300) * .5;
+      bobber.x += Math.sin(now/300) * .5 * PERF.dtF;
       bobber.y = bobber.baseY + (move === "sink" ? 16 : 8);
       if (move === "still" && Math.random() < .25) ripple(bobber.x, bobber.y+4, false);
     } else if (move === "rock"){
-      bobber.x += (682 - bobber.x) * .045;
-      bobber.y += (456 - bobber.y) * .045;
+      bobber.x += (682 - bobber.x) * Math.min(1, .045 * PERF.dtF);
+      bobber.y += (456 - bobber.y) * Math.min(1, .045 * PERF.dtF);
     } else if (move === "wave"){
-      bobber.x += Math.sin(now/90) * 5;
+      bobber.x += Math.sin(now/90) * 5 * PERF.dtF;
       bobber.y = bobber.baseY + Math.sin(now/65)*11;
       if (Math.random() < .3) splashDrops(bobber.x, bobber.y, 4);
     } else if (move === "circle" || move === "circleRev"){
       var dirn = move === "circle" ? 1 : -1;
-      bobber.x += Math.cos(now/160) * 4.6 * dirn;
+      bobber.x += Math.cos(now/160) * 4.6 * dirn * PERF.dtF;
       bobber.y = bobber.baseY + Math.sin(now/160) * 13;
       if (Math.random() < .2) ripple(bobber.x, bobber.y+4, false);
     } else if (move === "jitter" || move === "jerk"){
-      bobber.x += (Math.random()-.5) * (move === "jerk" ? 15 : 10);
+      bobber.x += (Math.random()-.5) * (move === "jerk" ? 15 : 10) * PERF.dtF;
       bobber.y = bobber.baseY + (Math.random()-.5)*10;
       if (Math.random() < .4) splashDrops(bobber.x, bobber.y, 3);
     } else if (move === "spray"){
-      bobber.x += Math.sin(now/120) * 3;
+      bobber.x += Math.sin(now/120) * 3 * PERF.dtF;
       bobber.y = bobber.baseY + Math.sin(now/80)*6;
       if (Math.random() < .55) splashDrops(bobber.x + (Math.random()-.5)*46, bobber.y-8, 5);
     } else if (move === "arrow"){
-      bobber.x += Math.sin(now/48) * 10;
+      bobber.x += Math.sin(now/48) * 10 * PERF.dtF;
       bobber.y = bobber.baseY - Math.abs(Math.sin(now/95))*16;
       if (Math.random() < .3) splashDrops(bobber.x, bobber.y+6, 3);
     } else if (move === "leap"){
-      bobber.x += Math.sin(now/140) * 4;
+      bobber.x += Math.sin(now/140) * 4 * PERF.dtF;
       bobber.y = bobber.baseY - Math.abs(Math.sin(now/210))*34;
       if (Math.random() < .35) splashDrops(bobber.x, bobber.baseY, 5);
     } else {
-      bobber.x += Math.sin(now/130) * currentFish.strength * .9;
+      bobber.x += Math.sin(now/130) * currentFish.strength * .9 * PERF.dtF;
       bobber.y = bobber.baseY + Math.sin(now/90)*5;
     }
     bobber.x = Math.max(300, Math.min(716, bobber.x));
     placeBobber(); drawLine(true);
     if (currentFish.boss){
-      var bl = $("bossLayer");
-      bl.setAttribute("transform", "translate("+(bobber.x-14)+","+(bobber.y-4)+")");
-      $("bossFin").setAttribute("opacity", stunned ? .25 : bossSkill === "dash" ? 1 : bossSkill === "sink" ? .12 : bossSkill === "rock" ? .4 : .75);
-      $("bossShadow").setAttribute("rx", bossSkill === "sink" ? 92 : 72);
-      $("bossEye").setAttribute("opacity", bossSkill === "sink" ? .3 : 1);
+      if (!bossLayerEl){ bossLayerEl = $("bossLayer"); bossFinEl = $("bossFin");
+        bossShadowEl = $("bossShadow"); bossEyeEl = $("bossEye"); }
+      bossLayerEl.setAttribute("transform", "translate("+(bobber.x-14).toFixed(1)+","+(bobber.y-4).toFixed(1)+")");
+      bossFinEl.setAttribute("opacity", stunned ? .25 : bossSkill === "dash" ? 1 : bossSkill === "sink" ? .12 : bossSkill === "rock" ? .4 : .75);
+      bossShadowEl.setAttribute("rx", bossSkill === "sink" ? 92 : 72);
+      bossEyeEl.setAttribute("opacity", bossSkill === "sink" ? .3 : 1);
     }
-    updateReelBar(); renderSkills();
+    updateReelBar();
+    if (now - lastSkillRenderAt > 200){ lastSkillRenderAt = now; renderSkills(); }
     if (reel <= 0){
       escape(currentFish.boss
         ? "Boss giật đứt dây chạy mất rồi! Lần sau ấn nhanh hơn nhé!"
@@ -4907,7 +5164,7 @@
       return;
     }
     if (reel >= 100){ landFish(); return; }
-    reelRAF = requestAnimationFrame(reelLoop);
+    return true;
   }
   function fishThrash(){
     if (state !== "reeling") return;
@@ -4924,7 +5181,7 @@
       var flip = .3 + .7 * Math.abs(Math.cos(p * Math.PI * 1.6));
       g.setAttribute("transform", "translate("+(thX-34)+","+(thY-30-jump*44)+") rotate("+(-38+76*p)+") scale("+(thScale*flip)+","+thScale+")");
       if (Math.random() < .5) splashDrops(thX + (Math.random()-.5)*40, thY, 2);
-      if (p < 1 && state === "reeling") requestAnimationFrame(thAnim);
+      if (p < 1 && state === "reeling") rafOnce(thAnim);
       else layer.innerHTML = "";
     })(performance.now());
     later(fishThrash, 480 + Math.random()*420);
@@ -4933,7 +5190,6 @@
   function landFish(){
     clearTimers(); state = "reveal";
     hideBoss(); renderSkills();
-    if (reelRAF) cancelAnimationFrame(reelRAF);
     if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
     $("reelBar").style.display = "none";
     landSnd(); splashDrops(bobber.x, bobber.y, 20);
@@ -5003,7 +5259,7 @@
       var flip = .32 + .68 * Math.abs(Math.cos(p * Math.PI * 2.2)); /* cá lật mình 3D trên không */
       if (Math.random() < .45) splashDrops(x, y + 26, 1); /* giọt nước văng theo cá */
       fg.setAttribute("transform", "translate("+(x-60)+","+y+") rotate("+(-30*p + Math.sin(now/55)*13)+") scale("+((1-p*.35)*flip)+","+(1-p*.35)+")");
-      if (p < 1) requestAnimationFrame(anim);
+      if (p < 1) rafOnce(anim);
       else { fly.innerHTML = ""; showReveal(f, size, pts, bunch); }
     })(performance.now());
 
@@ -5086,7 +5342,7 @@
 
   function confetti(){
     var colors = ["#F26522","#0066B3","#16A34A","#ffd23f","#ff9ec4"];
-    for (var i=0;i<42;i++){
+    for (var i=0;i<PERF.cfg().confetti;i++){
       var d = document.createElement("div");
       d.className = "confetti";
       var s = 7 + Math.random()*8;
@@ -5094,13 +5350,12 @@
         + colors[i % colors.length] + ";transform:rotate("+(Math.random()*360)+"deg)";
       document.body.appendChild(d);
       (function(d){
-        var y = -20, vy = 2.4 + Math.random()*3, rot = Math.random()*360, vr = (Math.random()-.5)*14, sway = Math.random()*6.28;
+        var y = -6, vy = 2.4 + Math.random()*3, rot = Math.random()*360, vr = (Math.random()-.5)*14, sway = Math.random()*6.28;
         (function anim(){
-          y += vy; rot += vr; sway += .06;
-          d.style.top = y + "px";
-          d.style.marginLeft = Math.sin(sway)*26 + "px";
-          d.style.transform = "rotate("+rot+"deg)";
-          if (y < window.innerHeight + 30) requestAnimationFrame(anim);
+          var f = PERF.dtF;
+          y += vy*f; rot += vr*f; sway += .06*f;
+          d.style.transform = "translate3d("+(Math.sin(sway)*26).toFixed(1)+"px,"+y.toFixed(1)+"px,0) rotate("+rot.toFixed(1)+"deg)";
+          if (y < window.innerHeight + 30) rafOnce(anim);
           else d.remove();
         })();
       })(d);
@@ -5132,28 +5387,34 @@
   });
 })();
 
-  /* Camera 3D: khung cảnh nghiêng theo con trỏ/cảm ứng, cảnh bên trong trượt ngược tạo chiều sâu */
+  /* Camera 3D: khung cảnh nghiêng theo con trỏ chuột, cảnh bên trong trượt
+     ngược tạo chiều sâu. Chỉ chuột máy tính — chạm tay trên điện thoại/iPad
+     không nghiêng để khỏi vẽ lại cả cảnh liên tục gây lắc. */
   (function(){
     var wrap = document.querySelector(".sceneWrap");
     if (!wrap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var scene = wrap.querySelector("svg.scene");
-    wrap.style.transition = "transform .22s ease-out";
-    if (scene) scene.style.transition = "transform .22s ease-out";
-    var raf = null;
-    function apply(dx, dy){
-      if (raf) cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(function(){
-        wrap.style.transform = "rotateX(" + (-dy*5.5).toFixed(2) + "deg) rotateY(" + (dx*7).toFixed(2) + "deg)";
-        if (scene) scene.style.transform =
-          "scale(1.055) translate(" + (-dx*13).toFixed(1) + "px," + (-dy*9).toFixed(1) + "px)";
-      });
+    var pending = null, queued = false;
+    function apply(dx, dy, settle){
+      var tier = window.__fishPerf ? window.__fishPerf.tier : 0;
+      if (tier >= 2){ dx = 0; dy = 0; }
+      var amp = tier === 1 ? .55 : 1;
+      wrap.style.transition = settle ? "transform .28s ease-out" : "none";
+      if (scene) scene.style.transition = settle ? "transform .28s ease-out" : "none";
+      wrap.style.transform = "rotateX(" + (-dy*5.5*amp).toFixed(2) + "deg) rotateY(" + (dx*7*amp).toFixed(2) + "deg)";
+      if (scene) scene.style.transform =
+        "scale(" + (1 + .055*amp).toFixed(3) + ") translate3d(" + (-dx*13*amp).toFixed(1) + "px," + (-dy*9*amp).toFixed(1) + "px,0)";
     }
     wrap.addEventListener("pointermove", function(e){
+      if (e.pointerType !== "mouse") return;
       var r = wrap.getBoundingClientRect();
-      apply((e.clientX - r.left)/r.width - .5, (e.clientY - r.top)/r.height - .5);
+      pending = [(e.clientX - r.left)/r.width - .5, (e.clientY - r.top)/r.height - .5];
+      if (queued) return;
+      queued = true;
+      var run = function(){ queued = false; if (pending) apply(pending[0], pending[1], false); };
+      if (window.__fishRafOnce) window.__fishRafOnce(run); else run();
     });
-    wrap.addEventListener("pointerleave", function(){ apply(0, 0); });
-    wrap.addEventListener("pointerup", function(){ apply(0, 0); });
+    wrap.addEventListener("pointerleave", function(){ pending = null; apply(0, 0, true); });
   })();
   /* Khung cảnh theo thiết bị: điện thoại dọc dùng khung cao (thêm trời/cỏ,
      cắt nhẹ hai bên, vẫn giữ nhân vật + phao), ngang cắt nhẹ, còn lại trọn cảnh */
@@ -5172,8 +5433,20 @@
       if (scene.getAttribute("viewBox") !== vb) scene.setAttribute("viewBox", vb);
     }
     fit();
-    window.addEventListener("resize", fit);
-    window.addEventListener("orientationchange", fit);
+    var lastW = window.innerWidth, lastPortrait = window.innerHeight >= window.innerWidth, fitQueued = false;
+    function fitSoon(){
+      var w = window.innerWidth, portrait = window.innerHeight >= w;
+      if (Math.abs(w - lastW) < 2 && portrait === lastPortrait) return;
+      lastW = w; lastPortrait = portrait;
+      if (fitQueued) return;
+      fitQueued = true;
+      var run = function(){ fitQueued = false; fit(); };
+      if (window.__fishRafOnce) window.__fishRafOnce(run); else run();
+    }
+    window.addEventListener("resize", fitSoon);
+    window.addEventListener("orientationchange", function(){
+      lastW = -1; setTimeout(fitSoon, 60);
+    });
     if (window.MutationObserver)
       new MutationObserver(fit).observe(document.body, {attributes:true, attributeFilter:["class"]});
   })();

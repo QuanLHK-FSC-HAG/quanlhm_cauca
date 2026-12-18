@@ -6,7 +6,8 @@ Game câu cá do **Lê Hữu Minh Quân** — Lớp 5A5, Trường Tiểu học 
 
 - Bấm **Thả câu**, chờ phao chìm rồi **giật cần**, sau đó bấm **KÉO** liên tục để kéo cá lên.
 - Câu cá kiếm điểm ⭐, lên cấp 🏅, mua cần câu và đồ câu (mồi, dây, chì, phao, lưỡi) — mỗi món đều có tác dụng thật.
-- Mọi chức năng phụ nằm trong bong bóng nổi, bấm mở pop-up chọn nhanh để tập trung vào trải nghiệm câu cá.
+- Chức năng chính (Bay map, Đồ câu, Kỹ năng, Trời · Đồ, Sưu tập) xếp thành hàng ngang gọn ngay dưới ao câu, cách đều, đứng yên, dễ bấm; Người chơi, Thành tích và Âm thanh gom vào nút **Cài đặt** cuối hàng, bấm vào lựa xong thoát ra câu tiếp.
+- Đã tối ưu mượt cho điện thoại và iPad: bớt lắc/giật khi câu, khi coi đồ và ở phần dưới màn hình; máy yếu tự giảm hiệu ứng mà phao và kéo cá vẫn nhạy.
 
 ## 4 level, 4 map
 
