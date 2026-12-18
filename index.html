@@ -104,6 +104,25 @@
   .dashFoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
   .dashFoot .miniBtn{border-color:rgba(242,101,34,.6);color:var(--orange)}
   .dashFoot .miniBtn.confirm{background:var(--orange);border-color:var(--orange);color:#fff}
+  /* Bảng xếp hạng thành viên chung (đọc từ cổng thống kê) */
+  #syncNote{margin:4px 2px 0;color:var(--muted);font-weight:600;font-size:.9rem}
+  .globalBoardWrap{margin-top:16px;border-top:2px dashed rgba(242,101,34,.35);padding-top:12px}
+  .globalBoardWrap h3{font-family:"Baloo 2",cursive;margin:0 0 2px;font-size:1.22rem}
+  .boardList{display:flex;flex-direction:column;gap:8px}
+  .boardRow{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    border-radius:16px;padding:10px 14px;background:rgba(242,101,34,.07);
+    border:2px solid rgba(242,101,34,.25);
+  }
+  .boardRow.me{border-color:var(--orange);background:rgba(242,101,34,.14)}
+  .boardRow .rank{font-family:"Baloo 2",cursive;font-weight:800;font-size:1.15rem;min-width:42px;text-align:center}
+  .boardRow .who{flex:1 1 180px;min-width:0}
+  .boardRow .bName{font-family:"Baloo 2",cursive;font-weight:800;font-size:1.08rem;word-break:break-word;
+    display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .boardRow .bStats{margin:1px 0 0;color:var(--muted);font-weight:600;font-size:.88rem;line-height:1.45}
+  .boardRow .bScore{font-family:"Baloo 2",cursive;font-weight:800;font-size:1.18rem;color:var(--orange);white-space:nowrap}
+  .boardMsg{margin:4px 2px;color:var(--muted);font-weight:600}
+  #boardNote{color:var(--muted);font-weight:600;font-size:.88rem}
   #soundBtn{
     border:0;background:var(--chip);color:var(--ink);border-radius:999px;
     width:42px;height:42px;font-size:1.15rem;cursor:pointer;box-shadow:var(--shadow);
@@ -274,13 +293,25 @@
       <button class="playerBtn dash" id="dashBtn" aria-expanded="false" aria-controls="dashboard">📊 Thống kê người chơi</button>
     </div>
     <p id="saveNote" aria-live="polite">Không cần đăng nhập: điểm, cấp độ, cá đã câu và đồ câu tự lưu trên trình duyệt này, lần sau mở game là chơi tiếp được luôn.</p>
+    <p id="syncNote" aria-live="polite">🏆 Thành tích tự ghi lên bảng xếp hạng chung khi bạn câu được cá, lên cấp, mua cần hoặc đổi tên.</p>
     <div id="dashboard" hidden>
-      <h2>📊 Bảng thống kê người chơi</h2>
-      <p class="dashSub">Mỗi tên là một người chơi riêng, tiến độ lưu ngay trên trình duyệt này. Bấm “▶ Chơi” để đổi người chơi.</p>
+      <h2>📊 Bảng thống kê người chơi trên máy này</h2>
+      <p class="dashSub">Mỗi tên là một người chơi riêng, tiến độ lưu ngay trên trình duyệt này. Bấm “▶ Chơi” để đổi người chơi. Bảng xếp hạng chung của mọi thành viên nằm ở dưới.</p>
       <div class="dashSummary" id="dashSummary"></div>
       <div class="dashGrid" id="dashGrid"></div>
       <div class="dashFoot">
         <button class="miniBtn" id="resetBtn">🔄 Chơi lại từ đầu (người chơi hiện tại)</button>
+      </div>
+      <div class="globalBoardWrap">
+        <h3>🏆 Bảng xếp hạng thành viên chung</h3>
+        <p class="dashSub">Thành tích của tất cả người chơi trên mọi máy, xếp theo điểm từ cao xuống thấp. Câu được cá, lên cấp, mua cần hay đổi tên là thành tích tự cập nhật lên bảng này. Bạn chưa nhập tên sẽ hiện là “Khách •••123” với 2–3 số cuối của địa chỉ IP để phân biệt, không hiện IP đầy đủ.</p>
+        <div id="globalBoard" aria-live="polite">
+          <p class="boardMsg">⏳ Đang tải bảng xếp hạng chung…</p>
+        </div>
+        <div class="dashFoot">
+          <button class="miniBtn" id="boardRefreshBtn">🔄 Tải lại bảng xếp hạng</button>
+          <span id="boardNote" aria-live="polite"></span>
+        </div>
       </div>
     </div>
   </section>
@@ -753,7 +784,7 @@
     saveStore = { current: "khách", profiles: { "khách": first } };
     persistStore();
   }
-  function saveProgress(){
+  function saveProgress(flushNow){
     if (!saveReady) return;
     saveStore.current = nameKey(playerName);
     saveStore.profiles[saveStore.current] = snapshotProfile();
@@ -768,6 +799,235 @@
         : "⚠️ Trình duyệt này không cho lưu tiến độ (có thể đang ở chế độ riêng tư), đóng game là mất điểm đó!";
     }
     if (!$("dashboard").hidden) renderDashboard();
+    /* Mỗi lần lưu tiến độ (câu được cá, lên cấp, mua cần, đổi tên…)
+       cũng ghi thành tích lên bảng xếp hạng chung. */
+    queueSendStats(flushNow === true);
+  }
+
+  /* ---------- Bảng xếp hạng thành viên chung ----------
+     Cổng thống kê Google Apps Script của thầy: game POST thành tích
+     (mỗi máy một dòng, gửi lại thì cập nhật dòng cũ) và GET danh sách
+     người chơi sắp theo điểm giảm dần. Lỗi mạng chỉ hiện thông báo nhẹ,
+     game vẫn chơi bình thường. */
+  var STATS_URL = "https://script.google.com/macros/s/AKfycbyMbUxiI339UMYPgmUryRBZNka1XPeNWkdI0ZZE4nLOW42Z7snd-nmnJUFlPcZebT6y/exec";
+  var STATS_SECRET = "DOI_SECRET_NAY";
+  var machineId = "";
+  function layMaMay(){
+    if (machineId) return machineId;
+    var KEY = "cau-ca-ma-may";
+    try {
+      machineId = localStorage.getItem(KEY) || "";
+      if (!machineId){
+        machineId = "may-" + Date.now().toString(36) + "-"
+          + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(KEY, machineId);
+      }
+    } catch(e){ machineId = "may-khong-luu-duoc"; }
+    return machineId;
+  }
+  /* Khách chưa nhập tên: hiện kèm 2-3 số cuối của địa chỉ IP
+     (ví dụ "Khách •••123") để phân biệt các khách với nhau trên
+     bảng chung. Apps Script không lấy được IP người chơi nên game
+     tự hỏi IP công khai của máy; chỉ giữ lại cụm số cuối trong
+     phiên này, tuyệt đối không gửi/lưu IP đầy đủ. Người chơi đã
+     nhập tên thì giữ nguyên tên, không gắn số IP. Lấy IP lỗi thì
+     cứ để "Khách" như cũ, game chơi bình thường. */
+  var guestIpSuffix = "", guestIpSettled = false, guestIpPromise = null;
+  function tenHienThi(name){
+    var n = cleanName(name);
+    return n === "Khách" && guestIpSuffix ? "Khách •••" + guestIpSuffix : n;
+  }
+  function layHauToIpKhach(){
+    if (guestIpPromise) return guestIpPromise; /* cache trong phiên, không gọi lặp */
+    if (!window.fetch || !window.Promise){
+      guestIpSettled = true;
+      guestIpPromise = { then: function(fn){ if (fn) fn(""); return guestIpPromise; } };
+      return guestIpPromise;
+    }
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 3000) : null;
+    guestIpPromise = fetch("https://api.ipify.org?format=json",
+        ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function(res){
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(data){
+        var parts = String(data && data.ip || "").trim().split(".");
+        var hopLe = parts.length === 4 && parts.every(function(p){
+          return /^\d{1,3}$/.test(p) && Number(p) <= 255;
+        });
+        if (hopLe){
+          var cuoi = parts[3];
+          guestIpSuffix = cuoi.length < 2 ? "0" + cuoi : cuoi;
+        }
+        return guestIpSuffix;
+      })
+      .catch(function(){ return ""; })
+      .then(function(suffix){
+        guestIpSettled = true;
+        if (timer) clearTimeout(timer);
+        if (suffix && !$("dashboard").hidden) renderDashboard();
+        return suffix;
+      });
+    return guestIpPromise;
+  }
+  function statsPayload(){
+    return { secret: STATS_SECRET, maMay: layMaMay(),
+      ten: tenHienThi(playerName), level: level,
+      diem: num(score), tongCa: num(caught), luotChoi: num(plays) };
+  }
+  var lastSentKey = "", lastSendAt = 0, sendTimer = null, retryTimer = null;
+  function queueSendStats(flushNow){
+    if (!saveReady || !window.fetch) return;
+    var payload = statsPayload();
+    /* Khách mới ghé xem, chưa chơi gì thì chưa ghi lên bảng chung
+       để bảng không đầy dòng "Khách 0 điểm". */
+    if (playerName === "Khách" && payload.diem === 0
+        && payload.tongCa === 0 && payload.luotChoi === 0) return;
+    /* Khách có thành tích: chờ lấy xong hậu tố IP (tối đa 3 giây,
+       lỗi thì bỏ qua) rồi mới gửi, để tên trên bảng chung có dạng
+       "Khách •••123" ngay từ lần ghi đầu tiên. */
+    if (playerName === "Khách" && !guestIpSettled){
+      layHauToIpKhach().then(function(){ queueSendStats(flushNow); });
+      return;
+    }
+    var key = JSON.stringify(payload);
+    if (key === lastSentKey) return; /* thành tích chưa đổi, khỏi gửi lại */
+    if (sendTimer){ clearTimeout(sendTimer); sendTimer = null; }
+    if (flushNow){ sendStats(payload, key); return; }
+    /* Gộp các lần lưu liên tiếp và giãn cách tối thiểu 8 giây giữa hai
+       lần gửi để không làm phiền cổng thống kê. */
+    var wait = Math.max(900, 8000 - (Date.now() - lastSendAt));
+    sendTimer = setTimeout(function(){
+      sendTimer = null;
+      var p = statsPayload(), k = JSON.stringify(p);
+      if (k !== lastSentKey) sendStats(p, k);
+    }, wait);
+  }
+  function sendStats(payload, key){
+    lastSendAt = Date.now();
+    fetch(STATS_URL, {
+      method: "POST", mode: "no-cors", keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function(){
+      lastSentKey = key;
+      if (retryTimer){ clearTimeout(retryTimer); retryTimer = null; }
+      var note = $("syncNote"), t = new Date();
+      if (note) note.textContent = "🌐 Đã ghi thành tích của " + payload.ten
+        + " lên bảng xếp hạng chung lúc "
+        + ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2) + ".";
+      /* Đang mở dashboard thì tải lại bảng chung cho thấy thành tích mới */
+      if (!$("dashboard").hidden) loadGlobalBoard();
+    }).catch(function(){
+      var note = $("syncNote");
+      if (note) note.textContent = "📡 Mạng đang yếu nên chưa ghi được thành tích"
+        + " lên bảng chung — cứ chơi bình thường nhé, game sẽ tự gửi lại.";
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = setTimeout(function(){
+        retryTimer = null; queueSendStats(true);
+      }, 20000);
+    });
+  }
+  var boardLoaded = false, boardLoading = false, boardReloadQueued = false;
+  function boardMessage(text){
+    var board = $("globalBoard"); board.innerHTML = "";
+    var p = document.createElement("p"); p.className = "boardMsg";
+    p.textContent = text; board.appendChild(p);
+  }
+  function renderGlobalBoard(list, total){
+    var board = $("globalBoard"); board.innerHTML = "";
+    if (!list.length){
+      boardMessage("Chưa có thành viên nào trên bảng chung."
+        + " Câu con cá đầu tiên để ghi tên mình lên bảng nhé! 🎣");
+    } else {
+      var wrap = document.createElement("div"); wrap.className = "boardList";
+      var medals = ["🥇", "🥈", "🥉"], meMarked = false;
+      list.slice(0, 50).forEach(function(p, idx){
+        var isMe = !meMarked && cleanName(p.ten) === tenHienThi(playerName)
+          && num(p.diem) === num(score) && num(p.tongCa) === num(caught);
+        if (isMe) meMarked = true;
+        var row = document.createElement("div");
+        row.className = "boardRow" + (isMe ? " me" : "");
+        var rank = document.createElement("span"); rank.className = "rank";
+        rank.textContent = medals[idx] || ("#" + (idx + 1));
+        row.appendChild(rank);
+        var who = document.createElement("div"); who.className = "who";
+        var nm = document.createElement("div"); nm.className = "bName";
+        var nmText = document.createElement("span");
+        nmText.textContent = cleanName(p.ten);
+        nm.appendChild(nmText);
+        if (isMe){
+          var badge = document.createElement("span"); badge.className = "pBadge";
+          badge.textContent = "BẠN"; nm.appendChild(badge);
+        }
+        who.appendChild(nm);
+        var stats = document.createElement("p"); stats.className = "bStats";
+        var lv = Math.max(1, num(p.level));
+        stats.textContent = "🏅 Cấp " + lv
+          + (LEVELS[lv - 1] ? " (" + LEVELS[lv - 1].name + ")" : "")
+          + " · 🐟 Đã câu " + num(p.tongCa) + " con"
+          + " · 🎮 " + num(p.luotChoi) + " lượt chơi"
+          + (p.capNhatLanCuoi
+              ? " · 🕐 " + whenText(Date.parse(p.capNhatLanCuoi)) : "");
+        who.appendChild(stats);
+        row.appendChild(who);
+        var sc = document.createElement("span"); sc.className = "bScore";
+        sc.textContent = "⭐ " + num(p.diem);
+        row.appendChild(sc);
+        wrap.appendChild(row);
+      });
+      board.appendChild(wrap);
+      if (list.length > 50){
+        var more = document.createElement("p"); more.className = "boardMsg";
+        more.textContent = "… và " + (list.length - 50) + " thành viên nữa.";
+        board.appendChild(more);
+      }
+    }
+    var note = $("boardNote"), t = new Date();
+    if (note) note.textContent = "👥 " + num(total) + " thành viên · cập nhật lúc "
+      + ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2);
+  }
+  function loadGlobalBoard(){
+    if (!window.fetch) return;
+    if (boardLoading){ boardReloadQueued = true; return; }
+    boardLoading = true;
+    if (!boardLoaded) boardMessage("⏳ Đang tải bảng xếp hạng chung…");
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+    fetch(STATS_URL + "?secret=" + encodeURIComponent(STATS_SECRET),
+        ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function(res){
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(data){
+        if (!data || !data.ok) throw new Error("Cổng thống kê trả lỗi");
+        boardLoaded = true;
+        renderGlobalBoard(data.nguoiChoi || [],
+          data.tongSoNguoiChoi != null ? data.tongSoNguoiChoi
+            : (data.nguoiChoi || []).length);
+      })
+      .catch(function(){
+        if (boardLoaded){
+          var note = $("boardNote");
+          if (note) note.textContent = "📡 Mạng yếu, chưa tải lại được bảng chung"
+            + " — bảng phía trên là bản gần nhất, game vẫn chơi bình thường nhé.";
+        } else {
+          boardMessage("📡 Chưa tải được bảng xếp hạng chung (mạng yếu hoặc"
+            + " cổng thống kê bận). Cứ chơi bình thường nhé, lát nữa bấm"
+            + " “Tải lại bảng xếp hạng” thử lại.");
+        }
+      })
+      .then(function(){
+        boardLoading = false;
+        if (timer) clearTimeout(timer);
+        if (boardReloadQueued){
+          boardReloadQueued = false;
+          if (!$("dashboard").hidden) loadGlobalBoard();
+        }
+      });
   }
   function applyProfile(p){
     playerName = cleanName(p.name);
@@ -878,6 +1138,11 @@
     }).sort(function(a, b){
       return num(b.p.score) - num(a.p.score) || num(b.p.caught) - num(a.p.caught);
     });
+    /* Có hồ sơ Khách thì lấy hậu tố IP để hiện "Khách •••123";
+       lấy xong dashboard tự vẽ lại, lỗi thì giữ nguyên "Khách". */
+    if (!guestIpSettled && list.some(function(x){
+      return cleanName(x.p.name) === "Khách";
+    })) layHauToIpKhach();
     var totalCaught = 0, totalPlays = 0;
     list.forEach(function(x){ totalCaught += num(x.p.caught); totalPlays += num(x.p.plays); });
     var sum = $("dashSummary"); sum.innerHTML = "";
@@ -899,7 +1164,7 @@
       card.className = "playerCard" + (isCurrent ? " current" : "");
       var head = document.createElement("div"); head.className = "pHead";
       var nm = document.createElement("span"); nm.className = "pName";
-      nm.textContent = (medals[idx] ? medals[idx] + " " : "") + cleanName(p.name);
+      nm.textContent = (medals[idx] ? medals[idx] + " " : "") + tenHienThi(p.name);
       head.appendChild(nm);
       if (isCurrent){
         var badge = document.createElement("span"); badge.className = "pBadge";
@@ -973,7 +1238,10 @@
       dash.hidden = !open;
       this.setAttribute("aria-expanded", open ? "true" : "false");
       this.textContent = open ? "📊 Ẩn thống kê" : "📊 Thống kê người chơi";
-      if (open){ saveProgress(); renderDashboard(); }
+      if (open){ saveProgress(true); renderDashboard(); loadGlobalBoard(); }
+    });
+    $("boardRefreshBtn").addEventListener("click", function(){
+      ac(); saveProgress(true); loadGlobalBoard();
     });
     var resetBtn = $("resetBtn");
     resetBtn.addEventListener("click", function(){
@@ -993,10 +1261,10 @@
       persistStore(); applyProfile(fresh); saveProgress(); renderDashboard();
       setStatus("🔄 " + playerName + " chơi lại từ đầu! Câu cá thôi nào 🎣");
     });
-    /* Rời trang / chuyển tab cũng tự lưu cho chắc */
-    window.addEventListener("pagehide", saveProgress);
+    /* Rời trang / chuyển tab cũng tự lưu và gửi thành tích ngay cho chắc */
+    window.addEventListener("pagehide", function(){ saveProgress(true); });
     document.addEventListener("visibilitychange", function(){
-      if (document.visibilityState === "hidden") saveProgress();
+      if (document.visibilityState === "hidden") saveProgress(true);
     });
   }
 
@@ -2188,16 +2456,34 @@
 </script>
 <script>
 /* Bộ đếm lượt truy cập thật: đếm chung mọi khách vào trang qua CountAPI công khai (không khóa bí mật).
-   Nếu dịch vụ đếm không gọi được, hiện dấu gạch và game vẫn chơi bình thường. */
+   Quy tắc thầy chốt 18/12/2026: ở lại hơn 5 giây mới tính 1 lượt — mở trang chỉ đọc số hiện tại
+   để hiển thị, sau 5,1 giây mới ghi 1 lượt; rời trang trước đó thì không đếm.
+   Nếu dịch vụ đếm không gọi được, giữ số đã đọc hoặc hiện dấu gạch, game vẫn chơi bình thường. */
 (function(){
   var el = document.getElementById("visitCount");
   if (!el || !window.fetch) { if (el) el.textContent = "—"; return; }
-  fetch("https://countapi.mileshilliard.com/api/v1/hit/quanlhm-cauca-luot-truy-cap-2026")
+  var KEY = "quanlhm-cauca-luot-truy-cap-2026";
+  var BASE = "https://countapi.mileshilliard.com/api/v1/";
+  var shown = false, counted = false, timer = null;
+  function show(d){
+    if (d && typeof d.value === "number") { el.textContent = d.value.toLocaleString("vi-VN"); shown = true; }
+    else if (!shown) el.textContent = "—";
+  }
+  fetch(BASE + "get/" + KEY)
     .then(function(r){ if (!r.ok) throw new Error("counter"); return r.json(); })
-    .then(function(d){
-      el.textContent = (d && typeof d.value === "number") ? d.value.toLocaleString("vi-VN") : "—";
-    })
-    .catch(function(){ el.textContent = "—"; });
+    .then(show)
+    .catch(function(){ if (!shown) el.textContent = "—"; });
+  timer = setTimeout(function(){
+    if (counted) return;
+    counted = true;
+    fetch(BASE + "hit/" + KEY)
+      .then(function(r){ if (!r.ok) throw new Error("counter"); return r.json(); })
+      .then(show)
+      .catch(function(){ if (!shown) el.textContent = "—"; });
+  }, 5100);
+  function cancel(){ if (timer !== null) { clearTimeout(timer); timer = null; } }
+  window.addEventListener("pagehide", cancel);
+  window.addEventListener("beforeunload", cancel);
 })();
 </script>
 </body>
