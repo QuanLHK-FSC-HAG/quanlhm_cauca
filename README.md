@@ -1,6 +1,6 @@
 # Game Câu cá 🎣
 
-Game câu cá do **Lê Hữu Minh Quân** — Lớp 5A5, Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ — sáng tạo, ngày tạo 18/12/2026. Phần tác giả trong game hiện bộ đếm: đã xuất bản được bao nhiêu ngày với tổng bao nhiêu lượt chơi. Giao diện 3D chuyển động thật, âm thanh cá và câu cá, tự vừa khít điện thoại, máy tính bảng và laptop.
+Game câu cá do **Lê Hữu Minh Quân** — Lớp 5A5, Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ — sáng tạo, ngày tạo 18/12/2026. Phần tác giả trong game hiện bộ đếm: đã xuất bản được bao nhiêu ngày với tổng bao nhiêu lượt chơi. Giao diện 3D chuyển động thật, âm thanh cá và câu cá, ao câu tự fit khít cả ngang lẫn dọc trên điện thoại, iPad và laptop, xoay máy tự co giãn lại.
 
 ## Cách chơi
 
