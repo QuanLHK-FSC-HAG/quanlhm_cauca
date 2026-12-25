@@ -1,47 +1,35 @@
-# Game Câu cá 🎣
+# Câu cá 🎣
 
-Game câu cá do **Lê Hữu Minh Quân** — Lớp 5A5, Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ — sáng tạo, ngày tạo 18/12/2026. Phần tác giả trong game hiện bộ đếm: đã xuất bản được bao nhiêu ngày với tổng bao nhiêu lượt chơi. Giao diện 3D chuyển động thật, âm thanh cá và câu cá, ao câu tự fit khít cả ngang lẫn dọc trên điện thoại, iPad và laptop, xoay máy tự co giãn lại.
+Game câu cá do **Lê Hữu Minh Quân** — Lớp 5A5, Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ — sáng tạo, ngày tạo 18/12/2026. Chơi tại https://quanlhmcauca.vercel.app
 
 ## Cách chơi
 
 - Bấm **Thả câu**, chờ phao chìm rồi **giật cần**, sau đó bấm **KÉO** liên tục để kéo cá lên.
-- Câu cá kiếm điểm ⭐, lên cấp 🏅, mua cần câu và đồ câu (mồi, dây, chì, phao, lưỡi) — mỗi món đều có tác dụng thật.
-- Chức năng chính (Bay map, Đồ câu, Kỹ năng, Trời · Đồ, Sưu tập) xếp thành hàng ngang gọn ngay dưới ao câu, cách đều, đứng yên, dễ bấm; Người chơi, Thành tích và Âm thanh gom vào nút **Cài đặt** cuối hàng, bấm vào lựa xong thoát ra câu tiếp.
-- Đã tối ưu mượt cho điện thoại và iPad: bớt lắc/giật khi câu, khi coi đồ và ở phần dưới màn hình; máy yếu tự giảm hiệu ứng mà phao và kéo cá vẫn nhạy.
+- Câu cá kiếm điểm ⭐, lên cấp 🏅, đổi cá lấy gold 🪙 để mua cần, đồ câu, trời câu và trang phục cần thủ.
+- Cá nhỏ không được bắt: thả về ao thì cộng điểm bảo tồn, lấy cá nhỏ thì trừ điểm.
+- 4 level/map (Ao vườn nhà, Hồ sen, Cá thế giới, Đảo mây), boss thường và boss sự kiện 4 mùa, câu ngày/hoàng hôn/mưa/đêm.
+- Không cần đăng nhập: nhập tên (để trống là **Khách**), tiến độ tự lưu trên trình duyệt của từng người.
 
-## 4 level, 4 map
+## Phòng chơi, phòng chờ chung và kết bạn
 
-Mỗi level một map, chuyển level/map bằng **chong chóng tre** bay tới đảo mới:
+- Bong bóng **👥 Phòng** mở bảng tạo phòng, đặt tên phòng, nhập mã mời; mỗi ao tối đa **4 bạn**, mỗi bạn một chỗ ngồi riêng quanh ao và thấy nhau đang câu.
+- Trong phòng bấm **🤝 Kết bạn** cạnh tên bạn; bạn kia đồng ý thì lưu vào **Bạn bè của mình** để mời/vào phòng nhanh lần sau.
+- Nhóm bạn có **phòng chờ chung** được nhớ trên máy: ai vào trước cũng chờ trong cùng phòng, bạn đến sau vào chung; người giữ phòng rời đi thì bạn còn lại giữ phòng tiếp.
+- Cả nhóm kéo chung cá đặc biệt **Cá Sấu Hỏa Tiễn Cầu Vồng** mạnh hơn cá thường; thưởng tăng theo số người cùng câu (2 người +20, 3 người +250, 4 người +500 điểm).
+- Phòng chỉ sống khi còn ít nhất một bạn online giữ phòng (kết nối trực tiếp giữa các máy, không máy chủ 24/24).
 
-- 🏡 **Cấp 1 — Ao vườn nhà**: cá đồng Việt Nam, boss **Lóc Chúa Ao Nhà**.
-- 🪷 **Cấp 2 — Hồ sen**: nhiều loài cá mới, boss **Tra Chúa Hồ Sen**.
-- 🌍 **Cấp 3 — Cá thế giới**: mỗi nước một loài cá.
-- ☁️ **Cấp 4 — Đảo mây**: map cấp cao nhất.
+## Bảng xếp hạng và vinh danh
 
-Lên level mới thấy cá cấp độ cao hơn; tiến độ hiện kiểu timeline 4 mốc cấp/map, ít chữ để người chơi tự khám phá. Chờ cá đớp ngẫu nhiên 1–10 giây; mồi sống để quá lâu không cá dính sẽ hỏng và mất ít gold. Càng lên cao cá càng khôn, kỹ năng người chơi và boss cũng nâng cấp theo.
+- Thành tích tự gửi lên bảng thống kê chung (Google Apps Script + Google Sheets), tách riêng **người chơi có tên** và **Khách chưa đặt tên**; cùng một người trên hai thiết bị hoặc đổi tên vẫn là hai dòng riêng.
+- Mục **Vinh danh** ghi nhận người chạm mỗi mốc 1.000 lượt chơi; huy hiệu mốc hiện trên áo nhân vật khi vào đúng tên/máy.
+- Bộ đếm **Lượt truy cập** thật qua CountAPI công khai; ở lại trang hơn 5 giây mới tính 1 lượt.
 
-## Sự kiện 4 mùa
+## Cấu trúc file (tách cho nhẹ máy)
 
-Bốn sự kiện boss theo mùa Xuân, Hạ, Thu, Đông, mỗi mùa cảnh và cá/boss riêng; mùa Hạ giữ hai boss cầu vồng Cá Sấu Hỏa Tiễn Cầu Vồng và Cá Piranha Khổng Lồ Cầu Vồng. Thắng boss mở khóa kỹ năng cho người chơi.
-
-## Trời câu, gold và trang phục cần thủ
-
-- Chọn **câu ngày, hoàng hôn, trời mưa, câu đêm**; mỗi chế độ cá hoạt động khác nhau, chế độ đặc biệt mở khóa bằng **gold**.
-- Cá câu được đổi thành gold 🪙 tích lũy, dùng gold mở khóa tính năng và **5 bộ trang phục chuẩn cần thủ** (mũ rộng vành, áo nhiều túi, ủng, hộp mồi).
-- Cá vẽ giống cá thật ngoài đời, thêm nhiều loài nước ngọt thông dụng; bấm **Thả câu** là phần câu tự mở full màn hình cho tiện trải nghiệm.
-- Nhân vật có sẵn tóc và áo quần cơ bản; sắm đồ bằng gold thì đẹp và chuyên nghiệp dần lên. Kỹ năng thu vào pop-up, nút toàn màn/thu nhỏ làm mờ để tập trung vào cảnh câu.
-
-## Người chơi và lưu tiến độ
-
-Không cần đăng nhập: nhập tên người chơi (để trống thì là **Khách**), mỗi tên có hồ sơ riêng. Điểm, cấp độ, cá đã câu, bộ sưu tập, map/cần/đồ câu đã mở và lượt chơi tự lưu ngay trên trình duyệt của từng người.
-
-## Dashboard thành tích thành viên
-
-Game tự gửi thành tích (tên/Khách, cấp, điểm, tổng cá, lượt chơi) lên bảng thống kê chung qua Google Apps Script + Google Sheets; pop-up **Thành tích** hiện **Bảng xếp hạng chung** của mọi người chơi làm bảng chính; người chơi không nhập tên hiện là **Khách •••123** với 2–3 số cuối của địa chỉ IP để phân biệt. Nếu cổng thống kê tạm thời không gọi được, game vẫn chơi và lưu tiến độ trên máy bình thường.
-
-## Bộ đếm lượt truy cập
-
-Trang hiển thị **Lượt truy cập** thật, đếm chung mọi khách vào chơi qua dịch vụ đếm công khai CountAPI (không cần đăng ký, không khóa bí mật); ở lại trang hơn 5 giây mới tính 1 lượt, ghé qua rồi thoát ngay thì không đếm.
+- `index.html` — khung trang + cảnh ao.
+- `assets/css/cau-ca.css`, `assets/js/cau-ca.js` — giao diện và lối chơi câu cá, nạp ngay.
+- `assets/js/nap-module.js` — bộ nạp nhẹ; `assets/css/phong-choi.css` + `assets/js/phong-choi.js` chỉ nạp khi bấm 👥 Phòng.
+- Phần Môi trường còn cất trong nháp, không nạp vào game.
 
 ---
 Tác giả: Lê Hữu Minh Quân — Lớp 5A5, Trường Tiểu học Kim Đồng, Phường Vị Thanh, Thành phố Cần Thơ · 18/12/2026.

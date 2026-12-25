@@ -1,0 +1,131 @@
+/* ============================================================
+   MODULE 3 · PHÒNG CHƠI — ao 4 người, mỗi bạn một chỗ ngồi riêng,
+   mời bằng mã phòng, kết bạn, câu chung Cá Sấu Hỏa Tiễn.
+   Chỉ nạp khi bấm bong bóng 👥 Phòng (nhẹ máy).
+   ============================================================ */
+.roomCard{max-width:560px}
+.roomIntro{font-weight:700;line-height:1.5;margin:6px 0 12px}
+.roomField{display:block;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;margin:10px 0 6px}
+.roomField input{display:block;width:100%;margin-top:5px;padding:12px 14px;min-height:52px;
+  border:3px solid rgba(0,102,179,.35);border-radius:16px;font:inherit;font-weight:700;
+  background:var(--card);color:var(--ink)}
+.roomBigBtn{display:block;width:100%;margin:10px 0;padding:13px 18px;min-height:56px;cursor:pointer;
+  font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.15rem;color:#fff;
+  border:3px solid #fff;border-radius:999px;touch-action:manipulation}
+.roomBigBtn.create{background:linear-gradient(180deg,#ff7eb0,#e04e86);box-shadow:0 5px 0 #b31b5e}
+.roomBigBtn.join{background:linear-gradient(180deg,#35b6f2,#0066B3);box-shadow:0 5px 0 #00497e}
+.roomBigBtn.shared{background:linear-gradient(180deg,#2fbf5f,#16A34A);box-shadow:0 5px 0 #0d7031}
+.roomBigBtn.waiting{background:linear-gradient(180deg,#ffb03a,#F26522);box-shadow:0 5px 0 #c44a12}
+.roomBigBtn.waitingSave{background:linear-gradient(180deg,#ffb03a,#F26522);box-shadow:0 5px 0 #c44a12;font-size:1rem}
+
+/* --- Phòng chờ chung của nhóm bạn: mã được nhớ trên máy --- */
+.waitingBox{padding:13px 15px;border-radius:22px;margin:4px 0 6px;
+  background:rgba(242,101,34,.10);border:3px solid rgba(242,101,34,.45)}
+.waitingBox h3{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;
+  font-size:1.18rem;margin:0 0 4px}
+.waitingBox p{font-weight:700;line-height:1.45;margin:4px 0}
+.waitingName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.12rem}
+.waitingCode{display:inline-block;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;
+  font-size:1.3rem;letter-spacing:.06em;color:#b31b5e;background:var(--card);
+  border:3px dashed rgba(224,78,134,.55);border-radius:14px;padding:2px 14px;margin:4px 0}
+.waitingBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.waitingBtns .roomBigBtn{margin:0;font-size:1rem;padding:11px 10px;min-height:52px}
+.waitingBtns .wide{grid-column:1/-1;font-size:1.12rem}
+.waitingMini{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.waitingCheck{display:flex;gap:10px;align-items:flex-start;font-weight:700;line-height:1.4;
+  margin:10px 2px;cursor:pointer}
+.waitingCheck input{width:24px;height:24px;flex:0 0 auto;margin-top:1px;accent-color:#F26522}
+.roomKindNote{font-weight:800;line-height:1.45;margin:2px 0 6px;color:var(--muted)}
+.friendAddRow{display:flex;gap:8px;margin:8px 0}
+.friendAddRow input{flex:1;min-width:0;padding:11px 14px;min-height:50px;
+  border:3px solid rgba(224,78,134,.4);border-radius:16px;font:inherit;font-weight:700;
+  background:var(--card);color:var(--ink)}
+.friendAddRow .miniBtn{flex:0 0 auto}
+.friendRow{flex-wrap:wrap}
+.friendRow .friendWho{font-weight:800}
+.friendRow .friendMeta{display:block;font-size:.8rem;color:var(--muted);font-weight:700}
+.friendRow .friendBtns{display:flex;flex-wrap:wrap;gap:7px;margin-left:auto}
+.friendRow .friendAct{border:2px solid #fff;border-radius:999px;cursor:pointer;color:#fff;
+  font-weight:800;padding:7px 12px;min-height:42px;touch-action:manipulation}
+.friendRow .friendAct.invite{background:linear-gradient(180deg,#ff7eb0,#e04e86)}
+.friendRow .friendAct.enter{background:linear-gradient(180deg,#35b6f2,#0066B3)}
+@media (max-width:420px){
+  .waitingBtns{grid-template-columns:1fr}
+  .friendRow .friendBtns{margin-left:0;width:100%}
+}
+.roomBigBtn.leave{background:linear-gradient(180deg,#ffb59e,#F26522);box-shadow:0 5px 0 #c44a12}
+.roomBigBtn:active{transform:translateY(3px)}
+.roomBigBtn[hidden]{display:none}
+.roomBigBtn:disabled{opacity:.55;cursor:wait}
+.roomOr{text-align:center;font-weight:800;color:var(--muted);margin:12px 0 2px}
+.roomTitle{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.3rem;margin:8px 0 4px}
+.roomInvite{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;margin:6px 0 10px}
+.roomInvite b{font-size:1.25rem;letter-spacing:.06em;color:#b31b5e}
+#roomMsg{font-weight:800;line-height:1.45;min-height:1.4em}
+.roomNote{font-weight:600;color:var(--muted);line-height:1.45}
+.roomSeatList{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.roomSeatCard{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:18px;
+  background:rgba(0,150,214,.08);border:3px solid rgba(0,150,214,.25);font-weight:800;min-height:58px}
+.roomSeatCard.me{border-color:#16A34A;background:rgba(22,163,74,.12)}
+.roomSeatCard.empty{opacity:.55;border-style:dashed}
+.roomSeatCard .seatFace{font-size:1.7rem;line-height:1}
+.roomSeatCard .seatMeta{display:block;font-size:.8rem;color:var(--muted);font-weight:700}
+.roomSeatCard .friendBtn{margin-left:auto;border:2px solid #fff;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#ff7eb0,#e04e86);color:#fff;font-weight:800;
+  padding:7px 10px;min-height:40px;touch-action:manipulation}
+.friendRow{display:flex;align-items:center;gap:9px;padding:9px 12px;margin:7px 0;border-radius:16px;
+  background:rgba(224,78,134,.09);border:3px solid rgba(224,78,134,.25);font-weight:800}
+.friendRow .friendDel{margin-left:auto;border:0;background:none;cursor:pointer;font-size:1rem;
+  min-width:40px;min-height:40px}
+.friendReqBox{padding:11px 13px;border-radius:18px;margin:9px 0;font-weight:800;line-height:1.45;
+  background:rgba(255,210,63,.22);border:3px solid #ffd23f}
+.friendReqBox button{margin:8px 8px 0 0;padding:9px 16px;min-height:44px;cursor:pointer;
+  border:3px solid #fff;border-radius:999px;color:#fff;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800}
+.friendReqBox .ok{background:linear-gradient(180deg,#2fbf5f,#16A34A)}
+.friendReqBox .no{background:linear-gradient(180deg,#ffb59e,#F26522)}
+
+/* --- Bốn chỗ ngồi riêng quanh ao (chỉ hiện khi đã vào phòng) --- */
+#roomSeats{position:absolute;inset:0;z-index:6;pointer-events:none}
+.seatSpot{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;
+  transform:translate(-50%,-50%);text-align:center;max-width:30%}
+.seatSpot .spotFace{font-size:clamp(1.5rem,5.2vw,2.3rem);line-height:1;
+  filter:drop-shadow(0 3px 4px rgba(0,40,70,.45))}
+.seatSpot .spotName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:clamp(.68rem,2.4vw,.88rem);
+  color:#fff;background:rgba(6,45,75,.62);border:2px solid rgba(255,255,255,.85);
+  border-radius:999px;padding:1px 9px;white-space:nowrap;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis}
+.seatSpot.me .spotName{background:rgba(13,112,49,.78)}
+.seatSpot.empty{opacity:.62}
+.seatSpot.empty .spotName{background:rgba(6,45,75,.4);border-style:dashed}
+.seatSpot .spotStatus{font-size:clamp(.95rem,3.4vw,1.25rem);line-height:1.15;
+  filter:drop-shadow(0 2px 3px rgba(0,40,70,.5))}
+.seatSpot.seat0{left:17%;top:67%}
+.seatSpot.seat1{left:52%;top:13%}
+.seatSpot.seat2{left:88%;top:44%}
+.seatSpot.seat3{left:64%;top:84%}
+#roomFeed{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:7;
+  max-width:92%;padding:6px 14px;border-radius:999px;pointer-events:none;text-align:center;
+  font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:clamp(.8rem,3vw,1rem);color:#fff;
+  background:rgba(6,45,75,.66);border:2px solid rgba(255,255,255,.8);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- Cá chung Cá Sấu Hỏa Tiễn: một con, cả phòng kéo chung --- */
+#sharedFish{position:absolute;left:50%;top:9%;transform:translateX(-50%);z-index:8;
+  width:min(430px,92%);padding:10px 14px 12px;border-radius:22px;text-align:center;
+  background:rgba(6,45,75,.78);border:3px solid #ffd23f;color:#fff;
+  box-shadow:0 14px 34px rgba(0,30,60,.45)}
+#sharedFish .sharedTitle{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;
+  font-size:clamp(1rem,4vw,1.25rem);line-height:1.25}
+#sharedFish .sharedBar{height:16px;margin:8px 0 4px;border-radius:999px;overflow:hidden;
+  background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.7)}
+#sharedFish .sharedFill{height:100%;width:100%;border-radius:999px;transform-origin:left center;
+  background:linear-gradient(90deg,#16A34A,#ffd23f,#F26522)}
+#sharedFish .sharedMeta{font-weight:800;font-size:.9rem}
+#sharedPullBtn{margin-top:8px;padding:12px 34px;min-height:56px;cursor:pointer;
+  font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.3rem;color:#fff;
+  border:3px solid #fff;border-radius:999px;touch-action:manipulation;
+  background:linear-gradient(180deg,#ff7eb0,#e04e86);box-shadow:0 5px 0 #b31b5e}
+#sharedPullBtn:active{transform:translateY(3px)}
+@media (prefers-reduced-motion:reduce){
+  .seatSpot .spotFace{filter:none}
+}

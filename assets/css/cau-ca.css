@@ -1,0 +1,1339 @@
+/* ============================================================
+   CÂU CÁ — giao diện chung + cảnh ao, đồ câu, trời/trang phục,
+   pop-up, cài đặt/thống kê, autofit, hiệu năng.
+   Chữ chuẩn: Baloo 2 cho tiêu đề/nút, Be Vietnam Pro cho nội dung
+   (cả hai đều đủ dấu tiếng Việt; dự phòng cũng là Be Vietnam Pro).
+   Phần Môi trường còn trong nháp moi-truong.css, không nạp.
+   Quản lý file: index.html chỉ là khung + cảnh ao; giao diện ở
+   file này (nạp ngay), phòng chơi ở phong-choi.css/js (chỉ nạp
+   khi bấm Phòng), môi trường ở moi-truong.css/js (nháp, không nạp).
+   ============================================================ */
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;
+    color:var(--ink);
+    font-family:"Be Vietnam Pro",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{max-width:880px;margin:0 auto;padding:14px 14px 30px}
+  .chips{display:flex;flex-wrap:wrap;align-items:center;}
+  .chip{
+    background:var(--chip);
+    border-radius:999px;
+    font-weight:700;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    display:inline-flex;
+    gap:6px;
+    align-items:center;
+  }
+  .chip b{color:var(--orange);font-size:1.1rem}
+  .chip.blue b{color:var(--blue)} .chip.green b{color:var(--green)}
+  /* Người chơi + lưu tiến độ + dashboard thống kê */
+  .playerBar{
+    background:var(--card);border-radius:20px;padding:13px 16px;box-shadow:var(--shadow);
+    margin-bottom:10px;
+  }
+  .playerRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .playerRow label{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.02rem;
+    display:inline-flex;gap:8px;align-items:center;flex:1 1 240px}
+  #playerName{
+    font-family:"Be Vietnam Pro",sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    color:var(--ink);
+    border-radius:999px;
+    padding:9px 16px;
+    min-height:44px;
+    outline:none;
+  }
+  .playerBtn{
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;
+    font-size:1rem;
+    color:#fff;
+    border:0;
+    cursor:pointer;
+    border-radius:999px;
+    padding:10px 20px;
+    min-height:44px;
+    touch-action:manipulation;
+    box-shadow:0 4px 0 #0d7031;
+  }
+  .playerBtn.dash{box-shadow:0 4px 0 #00497e;}
+  .playerBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0d7031}
+  #saveNote{margin:8px 2px 0;color:var(--muted);font-weight:600;font-size:.9rem}
+  /* Bảng chung là bảng chính: nằm ngay đầu pop-up, trên cả ô nhập tên */
+  .playerBar{display:flex;flex-direction:column}
+  #dashboard{order:-1;margin:0 0 12px;border-bottom:2px dashed rgba(22,163,74,.3);padding:0 0 12px}
+  #dashboard h2{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:0 54px 2px 0;font-size:1.3rem}
+  .dashSummary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .dashGrid{display:grid;gap:10px;}
+  .playerCard{
+    border-radius:16px;padding:12px 14px;background:rgba(0,102,179,.06);
+    border:2px solid rgba(0,102,179,.22);
+  }
+  .playerCard.current{border-color:var(--orange);background:rgba(242,101,34,.09)}
+  .playerCard .pHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .playerCard .pName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.15rem;word-break:break-word}
+  .playerCard .pBadge{
+    font-size:.72rem;font-weight:800;color:#fff;background:var(--orange);
+    border-radius:999px;padding:2px 10px;
+  }
+  .playerCard .pStats{margin:0;color:var(--ink);font-weight:600;font-size:.93rem;line-height:1.55}
+  .playerCard .pWhen{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:.84rem}
+  .playerCard .pBtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .miniBtn{
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;
+    font-size:.92rem;
+    cursor:pointer;
+    border-radius:999px;
+    padding:7px 16px;
+    min-height:38px;
+    touch-action:manipulation;
+    border:2px solid var(--green);
+    color:var(--green);
+  }
+  .miniBtn.del{border-color:rgba(226,59,59,.55);color:#e23b3b}
+  .miniBtn.confirm{background:#e23b3b;border-color:#e23b3b;color:#fff}
+  .dashFoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .dashFoot .miniBtn{border-color:rgba(242,101,34,.6);color:var(--orange)}
+  .dashFoot .miniBtn.confirm{background:var(--orange);border-color:var(--orange);color:#fff}
+  /* Bảng xếp hạng thành viên chung (đọc từ cổng thống kê) */
+  #syncNote{margin:4px 2px 0;color:var(--muted);font-weight:600;font-size:.9rem}
+  .globalBoardWrap{margin:0}
+  .globalBoardWrap h3{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:0 0 2px;font-size:1.22rem}
+  .globalSummary{margin:10px 0 12px}
+  .boardMsg.loading,.boardMsg.error{
+    border-radius:16px;padding:12px 14px;line-height:1.5;
+    background:rgba(0,150,214,.10);border:2px dashed rgba(0,150,214,.45);color:var(--ink);
+  }
+  .boardMsg.error{background:rgba(242,101,34,.10);border-color:rgba(242,101,34,.55)}
+  .boardMsg .miniBtn{display:block;margin-top:9px}
+  /* Hồ sơ trên máy này: mục phụ nhỏ, thu gọn dưới bảng chung */
+  .localBoardWrap{margin-top:14px;border-top:2px dashed rgba(0,102,179,.28);padding-top:8px}
+  .localBoardWrap summary{
+    cursor:pointer;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1rem;
+    color:var(--muted);padding:7px 2px;min-height:40px;
+  }
+  .localBoardWrap[open] summary{margin-bottom:8px}
+  .localBoardWrap .playerCard{padding:10px 12px}
+  .localBoardWrap .pName{font-size:1.02rem}
+  .boardRule{margin:2px 0 0;color:var(--muted);font-weight:700;font-size:.92rem;line-height:1.45}
+  .boardSection{margin-top:16px}
+  .boardSection:first-child{margin-top:2px}
+  .boardTitle{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:1.14rem;margin:0 0 8px}
+  .boardSection.guest .boardRow{background:rgba(0,150,214,.07);border-color:rgba(0,150,214,.30)}
+  .boardSection.guest .boardRow.me{border-color:var(--orange);background:rgba(242,101,34,.14)}
+  .boardSection.guest .bScore{color:var(--blue)}
+  .boardSection.honor .boardRow{background:rgba(255,210,63,.16);border-color:rgba(217,154,6,.55)}
+  .honorBadgeInner{transform-box:fill-box;transform-origin:center;animation:honorPulse 1.8s ease-in-out infinite}
+  @keyframes honorPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+  @media (prefers-reduced-motion: reduce){ .honorBadgeInner{animation:none} }
+  .boardList{display:flex;flex-direction:column;gap:8px}
+  .boardRow{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    border-radius:16px;padding:10px 14px;background:rgba(242,101,34,.07);
+    border:2px solid rgba(242,101,34,.25);
+  }
+  .boardRow.me{border-color:var(--orange);background:rgba(242,101,34,.14)}
+  .boardRow .rank{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.15rem;min-width:42px;text-align:center}
+  .boardRow .who{flex:1 1 180px;}
+  .boardRow .bName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.08rem;word-break:break-word;
+    display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .boardRow .bStats{margin:1px 0 0;color:var(--muted);font-weight:600;font-size:.88rem;line-height:1.45}
+  .boardRow .bScore{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.18rem;color:var(--orange);white-space:nowrap}
+  .boardMsg{margin:4px 2px;color:var(--muted);font-weight:600}
+  #boardNote{color:var(--muted);font-weight:600;font-size:.88rem}
+  #soundBtn{
+    background:var(--chip);
+    color:var(--ink);
+    border-radius:999px;
+    font-size:1.15rem;
+    cursor:pointer;
+  }
+  .sceneWrap{
+    position:relative;
+    overflow:hidden;
+    background:#bfe8f7;
+  }
+  svg.scene{display:block;width:100%;height:auto}
+  #status{
+    position:absolute;
+    left:50%;
+    top:12px;
+    transform:translateX(-50%);
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    pointer-events:none;
+    transition:transform .15s;
+  }
+  #status.pop{transform:translateX(-50%) scale(1.12)}
+  #status.bite{background:var(--orange);color:#fff}
+  #reelBar{
+    position:absolute;
+    left:50%;
+    bottom:14px;
+    transform:translateX(-50%);
+    height:26px;
+    border-radius:999px;
+    background:rgba(255,255,255,.85);
+    border:3px solid #fff;
+    overflow:hidden;
+    display:none;
+  }
+  #reelFill{
+    height:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg,var(--green),#7ed957);
+  }
+  #reelBar.low #reelFill{background:linear-gradient(90deg,#e23b3b,var(--orange))}
+  .controls{text-align:center;}
+  #actionBtn{
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;
+    font-size:clamp(1.12rem,4.4vw,1.38rem);
+    color:#fff;
+    border-radius:999px;
+    min-height:54px;
+    cursor:pointer;
+    transition:transform .06s, box-shadow .06s;
+    touch-action:manipulation;
+    user-select:none;
+  }
+  #actionBtn.bite{animation:pulse .32s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+  @media (prefers-reduced-motion: reduce){ #actionBtn.bite{animation:none} }
+  #hint{color:var(--muted);font-weight:600;margin:10px 4px 0;font-size:.98rem;}
+  /* Chọn map */
+  /* Đồ câu: mồi, cần, dây, chì, phao */
+  .gear{margin-top:16px;background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  .gear h2{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:0 0 2px;font-size:1.3rem}
+  .gear .sub{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+  .gearRow{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-top:2px dashed rgba(22,163,74,.22)}
+  .gearRow:first-of-type{border-top:0}
+  .gearLabel{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1rem;padding-top:7px;}
+  .gearOpts{display:flex;flex-wrap:wrap;gap:7px;flex:1}
+  .gearOpt{
+    font-family:"Be Vietnam Pro",sans-serif;
+    font-weight:700;
+    color:var(--ink);
+    border-radius:999px;
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  .gearOpt.on{color:#fff;}
+  #gearDesc{margin:10px 2px 0;font-weight:700;color:var(--blue);min-height:1.4em;font-size:.95rem}
+  .slot .mapTag{font-size:.72rem;font-weight:800;color:var(--muted)}
+  .slot.senFish .mapTag{color:#d14e8a}
+  .slot.worldFish .mapTag{color:var(--blue)}
+  .collection{margin-top:20px;background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  .collection h2{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:0 0 4px;font-size:1.3rem}
+  .collection p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+  .grid{display:grid;gap:10px;}
+  .slot{
+    padding:10px 6px 8px;
+    text-align:center;
+    background:rgba(22,163,74,.07);
+    border:2px dashed rgba(22,163,74,.35);
+  }
+  .slot.got{border-style:solid;background:rgba(242,101,34,.08);border-color:rgba(242,101,34,.45)}
+  .slot svg{width:82px;height:52px}
+  .slot .name{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:700;font-size:.95rem;line-height:1.15}
+  .slot .count{font-size:.82rem;color:var(--muted);font-weight:700}
+  .slot:not(.got) svg{filter:grayscale(1) brightness(.55) opacity(.5)}
+  .slot .rare{color:var(--orange);font-size:.75rem;font-weight:800;letter-spacing:.02em}
+  .slot.bossFish{border-color:rgba(226,59,59,.65);background:rgba(226,59,59,.07)}
+  .slot.bossFish.got{border-color:#e23b3b;background:rgba(226,59,59,.13)}
+  .slot.bossFish .rare{color:#e23b3b}
+  .slot.eventFish{border:3px solid transparent;
+    background:linear-gradient(var(--card),var(--card)) padding-box,
+    linear-gradient(90deg,#e23b3b,#F26522,#ffd23f,#16A34A,#0066B3,#7b2ff7) border-box}
+  .slot.eventFish .rare{background:linear-gradient(90deg,#e23b3b,#F26522,#d99a06,#16A34A,#0066B3,#7b2ff7);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .slot.eventFish .mapTag{color:#7b2ff7}
+  #status.rainbow{background:linear-gradient(90deg,#e23b3b,#F26522,#e8a13c,#16A34A,#0066B3,#7b2ff7);
+    color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  #status.boss{background:#e23b3b;color:#fff}
+  .sceneWrap.shake{animation:bossShake .12s infinite}
+  @keyframes bossShake{0%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}75%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
+  @media (prefers-reduced-motion: reduce){ .sceneWrap.shake{animation:none} }
+  /* Catch reveal */
+  #reveal{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(10,40,25,.45);
+    z-index:20;
+  }
+  #reveal.show{display:flex}
+  .revealCard{
+    background:#fff;
+    color:#17301f;
+    padding:22px 26px;
+    text-align:center;
+    max-width:380px;
+    width:100%;
+    animation:pop .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:scale(1);opacity:1}}
+  .revealCard svg{width:min(260px,70vw);height:auto}
+  .revealCard h3{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:1.9rem;margin:2px 0 0}
+  .revealCard .meta{color:#5b7263;font-weight:600;margin:4px 0 2px}
+  .revealCard .pts{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;color:var(--orange);font-size:1.5rem}
+  .revealCard .lucky{color:var(--green);font-weight:800}
+  #againBtn{
+    margin-top:14px;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;
+    font-size:1.2rem;
+    color:#fff;
+    border:0;
+    border-radius:999px;
+    padding:12px 36px;
+    min-height:54px;
+    cursor:pointer;
+    box-shadow:0 5px 0 #0d7031;
+  }
+  #againBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #0d7031}
+  .confetti{position:fixed;top:-14px;z-index:30;pointer-events:none;border-radius:3px}
+  .credit{
+    text-align:center;
+    margin:20px auto 4px;
+    max-width:640px;
+    background:var(--card);
+    border-radius:22px;
+    padding:13px 22px;
+    box-shadow:var(--shadow);
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-size:1.08rem;
+    font-weight:700;
+  }
+  .credit .d{color:var(--blue)} .credit .q{color:var(--orange)} .credit .a{color:var(--green)}
+  .credit .cls{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:.86rem;color:var(--muted);font-weight:700;margin-top:1px}
+  .credit .pub{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:.86rem;color:var(--muted);font-weight:700;margin-top:3px}
+  .credit .pubNum{color:var(--orange);font-variant-numeric:tabular-nums}
+  .credit #pubDays{color:var(--blue)}
+  .cloud{animation:drift 26s linear infinite alternate}
+  .cloud.c2{animation-duration:38s}
+  @keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(26px)}}
+  @media (prefers-reduced-motion: reduce){ .cloud{animation:none} }
+
+  /* ===== Game Câu cá — UX/UI 3D phong cách mô phỏng Doraemon =====
+     Cảm hứng màu sắc & hình khối bo tròn mập mạp: xanh dương - trắng - đỏ - vàng.
+     Không vẽ nhân vật bản quyền. */
+  :root{
+    --dora-blue:#0096d6; --dora-deep:#0077b6; --dora-navy:#0b3c5d;
+    --dora-red:#e60012; --dora-yellow:#ffd23f; --dora-sky:#bdeaff;
+    --blue:#0077b6; --orange:#f26522; --green:#16a34a;
+    --bg:#aee3ff; --card:#ffffff; --ink:#0b3c5d; --muted:#3d6b8a; --chip:#ffffff;
+    --shadow:0 6px 0 rgba(11,60,93,.18), 0 18px 34px rgba(0,90,140,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#06283f; --card:#0d3a5c; --ink:#eaf7ff; --muted:#a9d4ee; --chip:#0d3a5c;
+      --shadow:0 6px 0 rgba(0,0,0,.35), 0 18px 34px rgba(0,0,0,.5); }
+  }
+  body{
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,255,255,.95) 0 46px, transparent 47px),
+      radial-gradient(circle at 88% 4%, rgba(255,255,255,.8) 0 34px, transparent 35px),
+      radial-gradient(rgba(255,255,255,.55) 3px, transparent 3.5px) 0 0/34px 34px,
+      linear-gradient(180deg,#7fd4ff 0%, var(--bg) 340px, #dff6ff 100%);
+    background-attachment:fixed;
+  }
+  @media (prefers-color-scheme: dark){
+    body{background:
+      radial-gradient(rgba(255,255,255,.14) 2.5px, transparent 3px) 0 0/34px 34px,
+      linear-gradient(180deg,#04263d, var(--bg) 380px, #083a5c);}
+  }
+
+  /* --- Banner tiêu đề 3D + chuông vàng / vòng đỏ trang trí --- */
+  .hero{
+    position:relative;
+    text-align:center;
+    margin:6px 0 14px;
+    background:linear-gradient(180deg,#35b6f2, var(--dora-blue) 55%, var(--dora-deep));
+    border:4px solid #fff;
+    border-radius:34px;
+    overflow:hidden;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.65), inset 0 -10px 0 rgba(0,60,100,.18),
+      0 8px 0 rgba(11,60,93,.28), 0 24px 44px rgba(0,90,140,.35);
+  }
+  .hero::before{ /* vòng cổ đỏ */
+    content:""; position:absolute; left:0; right:0; bottom:26px; height:14px;
+    background:linear-gradient(180deg,#ff4d4d,var(--dora-red));
+    box-shadow:0 3px 0 rgba(120,0,10,.35), inset 0 2px 0 rgba(255,255,255,.5);
+  }
+  .hero::after{ /* bụng trắng */
+    content:""; position:absolute; left:50%; bottom:-58px; width:340px; height:110px;
+    transform:translateX(-50%); background:#fff; border-radius:50%;
+    box-shadow:inset 0 6px 0 rgba(0,150,214,.12);
+  }
+  .hero h1{
+    position:relative;
+    z-index:2;
+    margin:0;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;
+    color:#fff;
+    letter-spacing:.01em;
+    text-shadow:0 2px 0 #7fd4ff, 0 4px 0 var(--dora-deep), 0 6px 0 #075a86,
+      0 9px 0 rgba(11,60,93,.55), 0 16px 26px rgba(0,50,85,.45);
+  }
+  .hero h1 .hook{display:inline-block; filter:drop-shadow(0 5px 4px rgba(0,50,85,.4));
+    animation:bob 2.2s ease-in-out infinite}
+  .hero p{
+    color:#eaf8ff;
+    font-weight:700;
+    text-shadow:0 2px 4px rgba(0,60,100,.45);
+  }
+  .bell{ /* chuông vàng */
+    position:absolute; z-index:3; left:50%; bottom:8px; transform:translateX(-50%);
+    width:46px; height:46px; border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #fff6c9, var(--dora-yellow) 55%, #e8a13c);
+    border:3px solid #b97a06;
+    box-shadow:inset 0 -5px 0 rgba(160,100,0,.35), 0 5px 10px rgba(0,50,85,.35);
+    animation:swing 2.6s ease-in-out infinite; transform-origin:50% -8px;
+  }
+  .bell::before{content:""; position:absolute; left:8px; right:8px; top:17px; height:4px;
+    border-radius:99px; background:#8a5a00}
+  .bell::after{content:""; position:absolute; left:50%; top:25px; width:9px; height:9px;
+    transform:translateX(-50%); border-radius:50%; background:#8a5a00}
+  .hero .dot{position:absolute; z-index:1; border-radius:50%; background:rgba(255,255,255,.85);
+    box-shadow:inset 0 -4px 0 rgba(0,120,180,.18)}
+  .hero .dot.d1{width:34px;height:34px;left:18px;top:16px}
+  .hero .dot.d2{width:20px;height:20px;right:26px;top:22px}
+  .hero .dot.d3{width:14px;height:14px;right:64px;top:58px;background:var(--dora-yellow)}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(5deg)}}
+  @keyframes swing{0%,100%{transform:translateX(-50%) rotate(-9deg)}50%{transform:translateX(-50%) rotate(9deg)}}
+
+  /* --- Thẻ / panel nổi nhiều lớp --- */
+  .playerBar,.gear,.collection,.credit{
+    border:3px solid #fff; border-radius:28px; position:relative;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.9), inset 0 -8px 0 rgba(0,150,214,.10), var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){
+    .playerBar,.gear,.collection,.credit{border-color:rgba(255,255,255,.22)}
+  }
+  .gear h2,.collection h2,#dashboard h2,.globalBoardWrap h3{
+    color:var(--dora-deep); text-shadow:0 2px 0 rgba(127,212,255,.55);
+  }
+  @media (prefers-color-scheme: dark){
+    .gear h2,.collection h2,#dashboard h2,.globalBoardWrap h3{color:#7fd4ff; text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  }
+
+  /* --- Chip điểm 3D --- */
+  .chip{
+    border:3px solid #fff;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.95), inset 0 -5px 0 rgba(0,150,214,.14),
+      0 5px 0 rgba(11,60,93,.22), 0 12px 20px rgba(0,90,140,.20);
+  }
+  #soundBtn{border:3px solid #fff; width:46px; height:46px;
+    box-shadow:inset 0 -5px 0 rgba(0,150,214,.16), 0 5px 0 rgba(11,60,93,.22), 0 12px 20px rgba(0,90,140,.2);
+    transition:transform .07s, box-shadow .07s}
+  #soundBtn:active{transform:translateY(4px); box-shadow:0 1px 0 rgba(11,60,93,.22)}
+
+  /* --- Nút bấm 3D bóng loáng, nhấn là lún --- */
+    .playerBtn,#againBtn{
+    border:3px solid rgba(255,255,255,.9);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.55), inset 0 -6px 0 rgba(0,0,0,.16),
+      0 7px 0 rgba(11,60,93,.35), 0 16px 26px rgba(0,80,130,.30);
+    transition:transform .07s, box-shadow .07s, filter .15s;
+  }
+  .playerBtn{background:linear-gradient(180deg,#3ed97a,#16a34a)}
+  .playerBtn.dash{background:linear-gradient(180deg,#35b6f2,var(--dora-blue))}
+    .playerBtn:active,#againBtn:active{
+    transform:translateY(6px);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.4), 0 1px 0 rgba(11,60,93,.35), 0 6px 12px rgba(0,80,130,.25);
+  }
+  @media (hover:hover){
+      .playerBtn:hover,#againBtn:hover{filter:brightness(1.07)}
+  }
+  #actionBtn{
+    border:4px solid #fff; padding:13px 40px;
+    background:linear-gradient(180deg,#ff6b5e,var(--dora-red) 60%,#c40010);
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.6), inset 0 -8px 0 rgba(120,0,10,.35),
+      0 9px 0 #7d000a, 0 22px 36px rgba(200,0,16,.38);
+    text-shadow:0 2px 3px rgba(120,0,10,.5);
+  }
+  #actionBtn:active{transform:translateY(7px);
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.45), 0 2px 0 #7d000a, 0 10px 18px rgba(200,0,16,.3)}
+  #actionBtn.wait{background:linear-gradient(180deg,#35b6f2,var(--dora-blue) 60%,var(--dora-deep));
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.6), inset 0 -8px 0 rgba(0,60,100,.35),
+      0 9px 0 #075a86, 0 22px 36px rgba(0,119,182,.38)}
+  #actionBtn.wait:active{box-shadow:inset 0 4px 0 rgba(255,255,255,.45), 0 2px 0 #075a86}
+  #playerName{border:3px solid var(--dora-sky); background:rgba(0,150,214,.07);
+    box-shadow:inset 0 3px 6px rgba(0,90,140,.14)}
+  #playerName:focus{border-color:var(--dora-red)}
+
+  /* --- Tab map: ô 3D như bảo bối --- */
+
+  /* --- Cảnh câu: khung nổi, độ sâu, bóng loáng --- */
+  .sceneWrap{
+    border:5px solid #fff;
+    border-radius:32px;
+  }
+  .sceneWrap::after{ /* vệt sáng bóng trên mặt kính */
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:5;
+    background:linear-gradient(115deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,0) 34%);
+  }
+  svg.scene #kid, svg.scene #rod{filter:drop-shadow(0 7px 5px rgba(0,50,70,.35))}
+  svg.scene #bobber{filter:drop-shadow(0 4px 3px rgba(0,50,70,.4))}
+  #status{border:3px solid #fff; color:var(--dora-navy); z-index:6;
+    box-shadow:inset 0 -4px 0 rgba(0,150,214,.16), 0 6px 0 rgba(11,60,93,.22), 0 14px 24px rgba(0,70,110,.3)}
+  #reelBar{z-index:6; box-shadow:0 6px 0 rgba(11,60,93,.2), 0 14px 24px rgba(0,70,110,.3)}
+
+  /* --- Đồ câu & sưu tập: ô nổi --- */
+  .gearOpt{
+    border:3px solid #cdeffd; background:linear-gradient(180deg,#fff,#eaf8ff);
+    box-shadow:inset 0 -4px 0 rgba(0,150,214,.14), 0 4px 0 rgba(11,60,93,.18), 0 9px 16px rgba(0,90,140,.14);
+    transition:transform .07s, box-shadow .07s;
+  }
+  @media (prefers-color-scheme: dark){ .gearOpt{background:linear-gradient(180deg,#12486e,#0d3a5c); border-color:rgba(255,255,255,.25)} }
+  .gearOpt:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(11,60,93,.18)}
+  .gearOpt.on{
+    background:linear-gradient(180deg,#ff6b5e,var(--dora-red)); border-color:#fff;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.5), 0 5px 0 #7d000a, 0 12px 20px rgba(200,0,16,.32);
+  }
+  .slot{
+    border-radius:22px; border-width:3px;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.85), inset 0 -6px 0 rgba(0,150,214,.10),
+      0 6px 0 rgba(11,60,93,.14), 0 14px 22px rgba(0,90,140,.14);
+    transition:transform .16s;
+  }
+  .slot svg{filter:drop-shadow(0 5px 4px rgba(0,60,90,.25))}
+  @media (hover:hover){ .slot:hover{transform:translateY(-4px) rotate(-1deg)} }
+  .playerCard,.boardRow{
+    border-radius:22px; border-width:3px;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.8), 0 6px 0 rgba(11,60,93,.13), 0 14px 22px rgba(0,90,140,.13);
+  }
+  .miniBtn{border-width:3px; background:var(--card);
+    box-shadow:0 4px 0 rgba(11,60,93,.18); transition:transform .07s, box-shadow .07s}
+  .miniBtn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(11,60,93,.18)}
+
+  /* --- Thẻ cá bắt được: vòng đỏ + chuông vàng --- */
+  .revealCard{
+    border:4px solid #fff; border-radius:34px; position:relative; overflow:hidden;
+    box-shadow:inset 0 -10px 0 rgba(0,150,214,.10), 0 10px 0 rgba(11,60,93,.3), 0 34px 64px rgba(0,40,70,.45);
+  }
+  .revealCard::before{content:""; position:absolute; left:0; right:0; top:0; height:16px;
+    background:linear-gradient(180deg,#ff4d4d,var(--dora-red));
+    box-shadow:0 3px 0 rgba(120,0,10,.3), inset 0 2px 0 rgba(255,255,255,.5)}
+  .revealCard svg{filter:drop-shadow(0 10px 8px rgba(0,60,90,.3))}
+  #againBtn{background:linear-gradient(180deg,#35b6f2,var(--dora-blue))}
+
+  @media (prefers-reduced-motion: reduce){
+    .hero h1 .hook,.bell{animation:none}
+      .slot,.gearOpt{transition:none}
+  }
+
+  /* ===== Bong bóng chức năng + pop-up: màn hình chính dành cho cảnh câu ===== */
+  .hero{margin-bottom:10px;}
+  .hero h1{font-size:clamp(1.9rem,7vw,2.9rem)}
+  .hero p{font-size:.98rem;position:relative;z-index:2;}
+  .chips{margin-bottom:8px}
+  .chip{padding:6px 12px;font-size:.92rem;min-height:34px}
+  .levelBar{
+    background:var(--card);border:3px solid #fff;border-radius:22px;padding:9px 16px 10px;
+    margin-bottom:10px;box-shadow:inset 0 3px 0 rgba(255,255,255,.9),var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){ .levelBar{border-color:rgba(255,255,255,.22)} }
+  .levelTop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.02rem;color:var(--dora-deep)}
+  @media (prefers-color-scheme: dark){ .levelTop{color:#7fd4ff} }
+  #levelNext{color:var(--orange)}
+  .lvTimeline{position:relative;display:flex;justify-content:space-between;margin:7px 2px 1px}
+  .lvLine{position:absolute;left:12.5%;right:12.5%;top:20px;height:7px;border-radius:999px;
+    background:rgba(0,150,214,.18);overflow:hidden}
+  .lvFill{height:100%;width:0%;border-radius:999px;transition:width .7s cubic-bezier(.2,1.2,.4,1);
+    background:linear-gradient(90deg,var(--green),#ffd23f,var(--orange));
+    box-shadow:0 0 10px rgba(255,183,3,.75)}
+  .lvNode{position:relative;z-index:1;width:25%;background:none;border:0;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 2px;
+    font:inherit;color:var(--muted);-webkit-tap-highlight-color:transparent}
+  .lvDot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;
+    background:#e8f4fb;border:3px solid #bcd9ea;transition:transform .25s}
+  .lvNode.done{color:var(--green)}
+  .lvNode.done .lvDot{background:linear-gradient(180deg,#3ecf6e,#16A34A);border-color:#fff;
+    box-shadow:0 3px 10px rgba(22,163,74,.45)}
+  .lvNode.current{color:var(--orange)}
+  .lvNode.current .lvDot{width:47px;height:47px;font-size:1.4rem;border-color:#fff;
+    background:linear-gradient(180deg,#ffd23f,#F26522);animation:lvPulse 1.6s ease-in-out infinite}
+  .lvNode.locked{opacity:.55;filter:grayscale(.65)}
+  .lvName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:.86rem;line-height:1.15;white-space:nowrap}
+  .lvSub{font-size:.76rem;font-weight:700;line-height:1.15;white-space:nowrap}
+  @keyframes lvPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(242,101,34,.45)}
+    50%{transform:scale(1.09);box-shadow:0 0 0 10px rgba(242,101,34,0)}}
+  @media (prefers-reduced-motion:reduce){.lvNode.current .lvDot{animation:none}}
+  body.fishingFocus .lvTimeline{margin-top:4px}
+  body.fishingFocus .lvDot{width:32px;height:32px;font-size:1rem}
+  body.fishingFocus .lvNode.current .lvDot{width:38px;height:38px;font-size:1.15rem}
+  body.fishingFocus .lvLine{top:16px}
+
+  .bubbleDock{
+    right:10px;
+    top:50%;
+    z-index:40;
+    display:flex;
+  }
+  .bubble{
+    width:62px;height:62px;border-radius:50%;border:3px solid #fff;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    color:#fff;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;touch-action:manipulation;padding:2px;
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.55),inset 0 -7px 0 rgba(0,0,0,.16),
+      0 6px 0 rgba(11,60,93,.30),0 16px 26px rgba(0,80,130,.32);
+    transition:transform .08s,box-shadow .08s,filter .15s;
+  }
+  .bubble .bIcon{font-size:1.32rem;line-height:1.05;filter:drop-shadow(0 2px 2px rgba(0,40,70,.35));animation:bubbleFloat 3.2s ease-in-out infinite}
+  .bubble .bLabel{font-size:.58rem;font-weight:800;line-height:1.05;text-shadow:0 1px 2px rgba(0,40,70,.45)}
+  .bubble:active{transform:translateY(4px) scale(.96);
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.4),0 2px 0 rgba(11,60,93,.3),0 8px 14px rgba(0,80,130,.28)}
+  @media (hover:hover){ .bubble:hover{filter:brightness(1.1)} }
+  .b-map{background:radial-gradient(circle at 32% 26%,#7fd4ff,#0096d6 58%,#0077b6)}
+  .b-gear .bIcon{animation-delay:.45s}
+  .b-gear{background:radial-gradient(circle at 32% 26%,#ffb59e,#f26522 58%,#d14e12);}
+  .b-col .bIcon{animation-delay:.9s}
+  .b-col{background:radial-gradient(circle at 32% 26%,#8ff0b3,#16a34a 58%,#0d7031);}
+  .b-player .bIcon{animation-delay:1.35s}
+  .b-player{background:radial-gradient(circle at 32% 26%,#d9b8ff,#7b2ff7 58%,#5b1ec4);}
+  .b-dash .bIcon{animation-delay:1.8s}
+  .b-dash{background:radial-gradient(circle at 32% 26%,#ffe98a,#f2b63c 58%,#d18d1d);}
+  .b-sound .bIcon{animation-delay:2.7s}
+  .b-sound{background:radial-gradient(circle at 32% 26%,#ffb3c2,#e60012 58%,#b3000e);}
+  .b-skill .bIcon{animation-delay:2.25s}
+  .b-skill{background:radial-gradient(circle at 32% 26%,#8ff0e0,#0ea5a4 58%,#0b7a79);}
+  @keyframes bubbleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+  @media (max-width:600px){
+    .bubbleDock{right:6px;gap:8px}
+    .bubble{width:54px;height:54px;border-width:2.5px}
+    .bubble .bIcon{font-size:1.14rem}
+    .bubble .bLabel{font-size:.52rem}
+  }
+  @media (prefers-reduced-motion: reduce){ .bubble .bIcon{animation:none} }
+
+  .popup{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(6,45,75,.5);
+  }
+  .popup[hidden]{display:none}
+  .popupCard{
+    position:relative;
+    width:min(760px,100%);
+    overflow-y:auto;
+    border-radius:30px;
+    animation:pop .32s cubic-bezier(.2,1.5,.4,1);
+    -webkit-overflow-scrolling:touch;
+  }
+  .popupCard>.playerBar,.popupCard>.gear,.popupCard>.collection{margin:0}
+  .popClose{
+    position:sticky;top:10px;float:right;z-index:6;margin:10px 12px -52px 0;
+    width:46px;height:46px;border-radius:50%;border:3px solid #fff;cursor:pointer;
+    background:radial-gradient(circle at 32% 26%,#ff8a7a,#e60012 60%,#b3000e);color:#fff;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.15rem;touch-action:manipulation;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 rgba(90,0,8,.4),0 12px 20px rgba(120,0,10,.35);
+  }
+  .popClose:active{transform:translateY(3px)}
+  .gearOpt{min-height:48px;font-size:.96rem;padding:9px 16px}
+
+  /* --- Bản đồ bay chong chóng tre --- */
+  .mapCard{background:linear-gradient(180deg,#bdeaff,#eaf8ff);border:4px solid #fff;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 10px 0 rgba(11,60,93,.3),0 34px 64px rgba(0,40,70,.45);
+    padding:16px 16px 18px}
+  @media (prefers-color-scheme: dark){ .mapCard{background:linear-gradient(180deg,#0d3a5c,#083a5c)} }
+  .mapPanel{position:relative}
+  .mapPanel h2{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:0 52px 2px 2px;font-size:1.42rem;color:var(--dora-deep);
+    text-shadow:0 2px 0 rgba(255,255,255,.8)}
+  @media (prefers-color-scheme: dark){ .mapPanel h2{color:#7fd4ff;text-shadow:0 2px 0 rgba(0,0,0,.4)} }
+  .skyMap{
+    position:relative;height:330px;border-radius:26px;overflow:hidden;border:3px solid #fff;
+    background:
+      radial-gradient(circle at 16% 18%,rgba(255,255,255,.95) 0 30px,transparent 31px),
+      radial-gradient(circle at 84% 12%,rgba(255,255,255,.9) 0 24px,transparent 25px),
+      radial-gradient(circle at 58% 66%,rgba(255,255,255,.55) 0 20px,transparent 21px),
+      linear-gradient(180deg,#35b6f2,#aee3ff 62%,#dff6ff);
+    box-shadow:inset 0 -14px 0 rgba(0,120,180,.14),inset 0 3px 0 rgba(255,255,255,.8);
+  }
+  .flightPath{position:absolute;inset:0;width:100%;height:100%}
+  .island{
+    position:absolute;transform:translate(-50%,-50%);width:132px;min-height:76px;cursor:pointer;
+    border:3px solid #fff;border-radius:46% 54% 52% 48%/58% 60% 40% 42%;padding:10px 8px 12px;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.02rem;line-height:1.15;color:var(--dora-navy);
+    background:radial-gradient(circle at 50% 18%,#ffffff,#eaf8ff 62%,#bdeaff);
+    box-shadow:inset 0 -9px 0 rgba(0,150,214,.22),0 7px 0 rgba(11,60,93,.24),0 18px 28px rgba(0,80,130,.30);
+    touch-action:manipulation;transition:transform .1s,box-shadow .1s,filter .15s;
+  }
+  .island small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-weight:700;
+    font-size:.72rem;color:var(--muted);margin-top:2px}
+  .island .islIcon{display:block;font-size:1.55rem;line-height:1.1}
+  .isl-ao{left:15%;top:76%} .isl-sen{left:40%;top:55%}
+  .isl-world{left:66%;top:36%} .isl-cloud{left:86%;top:17%}
+  .island.on{background:radial-gradient(circle at 50% 16%,#ffe98a,#ffd23f 58%,#f2b63c);color:#5c3d00}
+  .island.on small{color:#8a5a00}
+  .island.locked{filter:grayscale(.75) brightness(.94)}
+  .island:active{transform:translate(-50%,-46%)}
+  @media (hover:hover){ .island:hover{filter:brightness(1.06)} .island.locked:hover{filter:grayscale(.75) brightness(1)} }
+  .island.shake{animation:islandShakePos .4s}
+  @keyframes islandShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes islandShakePos{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 6px),-50%)}75%{transform:translate(calc(-50% + 6px),-50%)}}
+  .seasonTitle{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:14px 2px 8px;font-size:1.18rem;color:var(--dora-deep)}
+  @media (prefers-color-scheme: dark){ .seasonTitle{color:#7fd4ff} }
+  .seasonRow{display:grid;gap:10px;}
+  @media (max-width:600px){
+    .skyMap{height:372px}
+    .island{min-height:70px;}
+    .isl-ao{left:18%} .isl-sen{left:42%} .isl-world{left:68%} .isl-cloud{left:84%}
+  }
+  .seasonBtn{
+    border:3px solid #fff;border-radius:22px;padding:11px 8px;min-height:74px;cursor:pointer;color:#fff;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1rem;line-height:1.18;touch-action:manipulation;
+    text-shadow:0 2px 3px rgba(0,40,70,.4);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -7px 0 rgba(0,0,0,.16),
+      0 6px 0 rgba(11,60,93,.28),0 16px 24px rgba(0,80,130,.26);
+    transition:transform .08s,box-shadow .08s,filter .15s;
+  }
+  .seasonBtn small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-weight:700;font-size:.74rem;margin-top:2px}
+  .seasonBtn .islIcon{display:block;font-size:1.4rem;line-height:1.1}
+  .s-xuan{background:linear-gradient(180deg,#ff9ec4,#e04e86)}
+  .s-ha{background:linear-gradient(180deg,#35b6f2,#0077b6)}
+  .s-thu{background:linear-gradient(180deg,#ffab4a,#e06a12)}
+  .s-dong{background:linear-gradient(180deg,#8fd8f7,#3d8bc2)}
+  .seasonBtn.on{outline:4px solid #ffd23f;outline-offset:1px}
+  .seasonBtn.locked{filter:grayscale(.8) brightness(.92)}
+  .seasonBtn:active{transform:translateY(4px)}
+  .seasonBtn.shake{animation:islandShake .4s}
+  #flyKid{position:absolute;left:8%;top:52%;width:72px;height:86px;z-index:7;pointer-events:none;
+    filter:drop-shadow(0 10px 8px rgba(0,60,90,.35));will-change:left,top,transform}
+  .propBlades{transform-box:fill-box;transform-origin:center;
+    animation:propSpin .55s ease-in-out infinite alternate}
+  .flying .propBlades,#propeller.fast .propBlades{animation-duration:.09s}
+  /* Chong chóng tre CHỈ đội khi chuyển level/chuyển map: lúc câu bình
+     thường nhân vật không đội; bay tới map đích, đáp xuống là tháo ra. */
+  #propeller{opacity:0;visibility:hidden;transform-box:fill-box;transform-origin:50% 100%;
+    transform:translateY(-14px) scale(.6);transition:opacity .28s,transform .28s,visibility .28s}
+  #propeller.worn{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+  /* Bạn nhỏ trong pop-up bản đồ cũng chỉ hiện khi đang bay chuyển map */
+  #flyKid{opacity:0;transition:opacity .25s}
+  #flyKid.flying{opacity:1}
+  /* Ăn mừng lên cấp trong thẻ cá bắt được + nút bay sang map mới */
+  #revealLevel{display:none;margin:12px auto 2px;max-width:320px;padding:10px 14px;
+    border-radius:20px;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.08rem;
+    color:#5c3d00;background:linear-gradient(180deg,#ffe98a,#ffd23f);
+    border:3px solid #fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.8),0 6px 0 rgba(150,100,0,.35),0 14px 24px rgba(200,150,0,.35)}
+  #revealLevel.show{display:block;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+  #flyNewMapBtn{display:none;margin:14px auto 0;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;
+    font-size:1.14rem;color:#fff;border:3px solid rgba(255,255,255,.9);border-radius:999px;
+    padding:12px 26px;min-height:54px;cursor:pointer;touch-action:manipulation;
+    background:linear-gradient(180deg,#ff8a3d,#f26522);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.16),0 7px 0 #c44a12,0 16px 26px rgba(242,101,34,.38);
+    transition:transform .07s,box-shadow .07s}
+  #flyNewMapBtn.show{display:block}
+  #flyNewMapBtn:active{transform:translateY(5px);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 2px 0 #c44a12}
+  @media (prefers-reduced-motion: reduce){ #propeller,#flyKid{transition:none} #revealLevel.show{animation:none} }
+  @keyframes propSpin{from{transform:scaleX(1)}to{transform:scaleX(.12)}}
+  @media (prefers-reduced-motion: reduce){
+    .propBlades{animation:none} .island,.seasonBtn{transition:none}
+  }
+  /* Cá cấp cao chưa mở: bóng mờ dấu ? */
+  .slot{position:relative}
+  .slot.lockedFish svg{filter:brightness(0) opacity(.32)}
+  .slot.lockedFish .rare{visibility:hidden}
+  .slot.lockedFish::after{content:"?";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:2.1rem;color:var(--dora-deep);
+    text-shadow:0 2px 0 #fff}
+  .slot.cloudFish .mapTag{color:#3d8bc2}
+  .slot.seasonFish .mapTag{color:#e04e86}
+
+  /* ===== Trời câu (ngày/hoàng hôn/đêm/mưa) + trang phục + gold ===== */
+  .b-weather{background:radial-gradient(circle at 32% 26%,#b8f0e8,#0ea5a4 55%,#5b3a9e);}
+  .b-weather .bIcon{animation-delay:.22s}
+  #goldChip b{color:#d99a06}
+  #goldChip.pop{animation:goldPop .45s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes goldPop{0%{transform:scale(1)}45%{transform:scale(1.22) rotate(-2deg)}100%{transform:scale(1)}}
+  .goldPill{display:inline-flex;gap:4px;align-items:center;vertical-align:middle;margin-left:6px;
+    background:linear-gradient(180deg,#ffe98a,#ffd23f);color:#5c3d00;border:3px solid #fff;
+    border-radius:999px;padding:2px 14px;font-size:1.02rem;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.8),0 4px 0 rgba(150,100,0,.35)}
+  .styleTitle{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:14px 2px 8px;font-size:1.16rem;color:var(--dora-deep)}
+  @media (prefers-color-scheme: dark){ .styleTitle{color:#7fd4ff} }
+  .weatherGrid{display:grid;gap:10px;}
+  .outfitGrid{display:grid;gap:10px;}
+  .styleCard{
+    border:3px solid #fff;
+    border-radius:24px;
+    padding:12px 8px 11px;
+    min-height:118px;
+    cursor:pointer;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;
+    font-size:1.02rem;
+    color:var(--dora-navy);
+    background:linear-gradient(180deg,#ffffff,#eaf8ff);
+    touch-action:manipulation;
+    text-align:center;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.95),inset 0 -7px 0 rgba(0,150,214,.14),
+      0 7px 0 rgba(11,60,93,.22),0 16px 26px rgba(0,90,140,.18);
+    transition:transform .08s,box-shadow .08s,filter .15s;
+  }
+  @media (prefers-color-scheme: dark){ .styleCard{background:linear-gradient(180deg,#12486e,#0d3a5c);color:#eaf7ff} }
+  .styleCard .sIcon{display:block;font-size:2.15rem;line-height:1.15;filter:drop-shadow(0 4px 4px rgba(0,60,90,.3))}
+  .styleCard svg{display:block;margin:0 auto 2px;filter:drop-shadow(0 5px 5px rgba(0,60,90,.28));}
+  .styleCard small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-weight:700;
+    font-size:.78rem;color:var(--muted);margin-top:3px;line-height:1.35}
+  .styleCard .price{display:inline-block;margin-top:7px;background:linear-gradient(180deg,#ffe98a,#ffd23f);
+    color:#5c3d00;border-radius:999px;padding:2px 13px;font-size:.92rem;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 0 rgba(150,100,0,.4)}
+  .styleCard .price.free{background:linear-gradient(180deg,#8ff0b3,#16a34a);color:#fff}
+  .styleCard.on{outline:4px solid #ffd23f;outline-offset:1px;
+    background:linear-gradient(180deg,#fff7d6,#ffe98a)}
+  @media (prefers-color-scheme: dark){ .styleCard.on{background:linear-gradient(180deg,#5c4a12,#7a5f10);color:#fff7d6} }
+  .styleCard.on small{color:#8a5a00}
+  @media (prefers-color-scheme: dark){ .styleCard.on small{color:#ffe98a} }
+  .styleCard.locked .sIcon,.styleCard.locked svg{filter:grayscale(.55) brightness(.96) drop-shadow(0 4px 4px rgba(0,60,90,.25))}
+  .styleCard:active{transform:translateY(4px)}
+  @media (hover:hover){ .styleCard:hover{filter:brightness(1.05)} }
+  .styleCard.shake{animation:islandShake .4s}
+  #styleNote{margin:8px 2px 0;font-weight:800;color:var(--blue);min-height:1.4em;font-size:.96rem}
+  @media (prefers-color-scheme: dark){ #styleNote{color:#7fd4ff} }
+  .goldFloat{position:absolute;z-index:8;pointer-events:none;font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;
+    font-size:clamp(1.15rem,4.5vw,1.6rem);color:#b97a06;text-shadow:0 2px 0 #fff,0 4px 10px rgba(150,100,0,.4);
+    animation:goldFloat 1.5s ease-out forwards}
+  @keyframes goldFloat{0%{transform:translateY(0) scale(.7);opacity:0}
+    18%{transform:translateY(-16px) scale(1.15);opacity:1}
+    100%{transform:translateY(-92px) scale(1);opacity:0}}
+  #rainLayer line{stroke:#dff2ff;stroke-width:2.6;stroke-linecap:round;opacity:.75}
+  @media (prefers-reduced-motion: reduce){
+    #goldChip.pop,.goldFloat{animation:none}
+    .goldFloat{opacity:1}
+    .styleCard{transition:none}
+  }
+
+  /* ===== Câu cá toàn màn hình khung game: quăng câu là cảnh tự mở rộng ===== */
+  main{transition:max-width .45s ease,padding .45s ease}
+  .sceneWrap{transition:width .45s ease}
+  .focusBtns{position:absolute;z-index:9;display:flex;gap:7px;}
+  .focusBtn{
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;
+    color:var(--dora-navy);
+    border:3px solid #fff;
+    border-radius:999px;
+    cursor:pointer;
+    touch-action:manipulation;
+    box-shadow:inset 0 -4px 0 rgba(0,150,214,.16),0 5px 0 rgba(11,60,93,.22),0 12px 20px rgba(0,70,110,.28);
+  }
+  .focusBtn:active{transform:translateY(3px)}
+  #focusExitBtn{display:none;color:#5c3d00;}
+  body.fishingFocus #focusExitBtn{display:inline-block}
+  body.fishingFocus .hero,body.fishingFocus .credit,body.fishingFocus .chips{display:none}
+  body.fishingFocus main{max-width:none;padding:8px 74px 14px 10px}
+  body.fishingFocus .levelBar{padding:6px 15px 7px;margin-bottom:7px}
+  body.fishingFocus .sceneWrap{
+    width:min(100%,calc((100svh - 212px)*1.538));margin:0 auto;
+    animation:focusIn .45s cubic-bezier(.2,1.2,.4,1);
+  }
+  @keyframes focusIn{from{transform:scale(.975);opacity:.75}to{transform:scale(1);opacity:1}}
+  body.fishingFocus .controls{margin-top:9px}
+  body.fishingFocus #hint{margin-top:6px;font-size:.93rem}
+  /* bong bóng tối thiểu khi đang câu */
+  body.fishingFocus .b-player,body.fishingFocus .b-dash,body.fishingFocus .b-col{display:none}
+  body.fishingFocus .bubble{width:50px;height:50px}
+  @media (max-width:600px){
+    body.fishingFocus main{padding:7px 64px 12px 7px}
+    body.fishingFocus .bubble{width:46px;height:46px}
+    .focusBtn{font-size:.82rem;}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    body.fishingFocus .sceneWrap{width:min(100%,calc((100svh - 158px)*1.538))}
+    body.fishingFocus .bubble{width:40px;height:40px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    main,.sceneWrap{transition:none}
+    body.fishingFocus .sceneWrap{animation:none}
+  }
+
+  /* ===== Autofit mọi thiết bị: điện thoại/tablet dọc-ngang, laptop ===== */
+  html,body{overflow-x:hidden}
+  img,svg{max-width:100%}
+  @media (min-width:1200px){ main{max-width:980px} }
+  /* Chừa chỗ cho cột bong bóng ở mép phải để không che cảnh câu */
+  /* Điện thoại ngang / màn hình thấp: thu gọn đầu trang, cảnh câu vừa khung */
+  @media (orientation:landscape) and (max-height:560px){
+    .levelBar{padding:6px 13px 7px;margin-bottom:7px}
+    .sceneWrap{width:min(100%,calc((100svh - 215px)*1.538));margin:0 auto}
+    .controls{margin-top:9px}
+    .bubble{width:40px;height:40px;border-width:2.5px}
+    .popup{padding:8px;}
+    .popupCard{max-height:96svh}
+    .skyMap{height:250px}
+  }
+  /* Tablet dọc: cảnh lớn, bong bóng vừa tay */
+  @media (min-width:601px) and (max-width:1150px) and (orientation:portrait){
+    .bubble{width:60px;height:60px}
+    .skyMap{height:360px}
+  }
+  /* Tablet ngang / laptop nhỏ */
+  @media (min-width:901px) and (max-width:1150px) and (orientation:landscape){
+    .skyMap{height:340px}
+  }
+
+  /* ===== Chống chồng lấn triệt để + nút phụ mờ nhẹ trên cảnh ===== */
+  main{min-width:0}
+  .hero{padding:14px 18px 54px}
+  .hero h1{line-height:1.12;text-wrap:balance;overflow-wrap:break-word}
+  .hero p{margin:5px auto 0;max-width:640px;line-height:1.4;text-wrap:balance}
+  .chips{gap:7px}
+  .chip{white-space:normal;line-height:1.2;text-align:center;justify-content:center;min-width:0}
+  .levelTop{min-width:0}
+  .levelTop span{min-width:0;overflow-wrap:break-word;line-height:1.3}
+  #levelNext{text-align:right}
+  #status{
+    white-space:normal;
+    text-align:center;
+    line-height:1.25;
+    width:max-content;
+    max-width:calc(100% - 20px);
+    border-radius:22px;
+    padding:6px 16px;
+    font-size:clamp(.95rem,3.4vw,1.28rem);
+  }
+  #status.bite,#status.boss,#status.rainbow{background-clip:padding-box}
+  .focusBtns{left:10px;right:auto;bottom:10px;flex-direction:row;flex-wrap:wrap;max-width:46%}
+  .focusBtn{
+    opacity:.42;
+    padding:4px 9px;
+    min-height:34px;
+    font-size:.8rem;
+    line-height:1.15;
+    transition:opacity .18s,transform .08s;
+    white-space:nowrap;
+  }
+  .focusBtn .fbLabel{display:none}
+  .focusBtn:hover,.focusBtn:focus-visible,.focusBtn:active{opacity:1;background:rgba(255,255,255,.96)}
+  .focusBtn:hover .fbLabel,.focusBtn:focus-visible .fbLabel{display:inline}
+  #focusExitBtn:hover,#focusExitBtn:focus-visible,#focusExitBtn:active{background:linear-gradient(180deg,#ffe98a,#ffd23f)}
+  #reelBar{width:min(400px,56%)}
+  body.fishingFocus #reelBar{left:54%;width:min(420px,58%)}
+  .controls{min-width:0}
+  #actionBtn{max-width:100%;white-space:normal;line-height:1.2}
+  #hint{max-width:680px;margin-left:auto;margin-right:auto;line-height:1.5;overflow-wrap:break-word}
+  .credit{line-height:1.5;overflow-wrap:break-word}
+  .credit .cls,.credit .pub{line-height:1.45}
+  .popup{padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .popupCard{max-height:calc(100svh - 24px);min-width:0}
+  .popupCard h2{padding-right:54px;line-height:1.25;text-wrap:balance;overflow-wrap:break-word}
+    .gear .sub{line-height:1.5;overflow-wrap:break-word}
+  .popupCard .sub{padding-right:52px}
+  .weatherGrid .styleCard{min-height:0}
+  .gearRow{min-width:0}
+  .gearLabel{flex:0 0 68px}
+  .gearOpts{min-width:0}
+  .gearOpt{white-space:normal;text-align:center;line-height:1.25;max-width:100%}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr))}
+  .slot{min-width:0}
+  .slot .name,.slot .count{overflow-wrap:break-word;line-height:1.3}
+  .dashGrid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+  .boardRow .who{min-width:0}
+  .playerRow label{min-width:0}
+  #playerName{min-width:0;flex:1 1 150px}
+  .playerBtn{white-space:normal;line-height:1.2}
+  #reveal{padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .revealCard{max-height:calc(100svh - 28px);overflow-y:auto}
+  .outfitGrid{grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr))}
+  .styleCard{min-width:0;overflow-wrap:break-word;line-height:1.25}
+  .styleCard svg{width:min(86px,100%);height:auto}
+  .weatherGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .seasonRow{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .island{max-width:34%}
+  /* Xem trước nhân vật lớn trong pop-up trang phục */
+  .stylePreview{display:flex;gap:14px;align-items:center;margin:4px 0 6px;padding:10px 14px;
+    border-radius:24px;background:linear-gradient(180deg,#eaf8ff,#d8f3ff);
+    border:3px solid #fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 6px 0 rgba(11,60,93,.14)}
+  @media (prefers-color-scheme: dark){ .stylePreview{background:linear-gradient(180deg,#12486e,#0d3a5c)} }
+  .stylePreview svg{flex:0 0 auto;width:104px;height:128px}
+  .stylePreview .spName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.22rem;line-height:1.2;color:var(--dora-deep)}
+  @media (prefers-color-scheme: dark){ .stylePreview .spName{color:#7fd4ff} }
+  .stylePreview .spStars{font-size:1.05rem;letter-spacing:2px;line-height:1.4}
+  /* Kỹ năng: màn hình câu chỉ còn tối đa 2 nút nhanh gọn khi kéo cá */
+  #quickSkills{gap:8px;justify-content:center;flex-wrap:wrap;margin-top:9px;}
+  #quickSkills.show{display:flex}
+  .quickSkill{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:.94rem;line-height:1.15;
+    color:#fff;border:3px solid rgba(255,255,255,.9);border-radius:999px;cursor:pointer;
+    padding:8px 16px;min-height:44px;touch-action:manipulation;white-space:nowrap;
+    background:linear-gradient(180deg,#3ed97a,#16a34a);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 5px 0 rgba(11,60,93,.3),0 12px 20px rgba(0,80,130,.28)}
+  .quickSkill.whirl{background:linear-gradient(180deg,#35b6f2,#0077b6)}
+  .quickSkill:disabled{background:#9db3a6;opacity:.75;cursor:default}
+  .quickSkill:active:not(:disabled){transform:translateY(3px)}
+  .bubble.b-skill.ready{outline:4px solid #ffd23f;outline-offset:2px}
+  /* Pop-up kỹ năng: thẻ lớn dễ bấm */
+  .skillGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+  .skillPick{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.08rem;line-height:1.2;color:var(--dora-navy);
+    border:3px solid #fff;border-radius:24px;padding:14px 10px 12px;min-height:132px;cursor:pointer;
+    background:linear-gradient(180deg,#ffffff,#eaf8ff);touch-action:manipulation;min-width:0;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.95),inset 0 -7px 0 rgba(0,150,214,.14),
+      0 7px 0 rgba(11,60,93,.22),0 16px 26px rgba(0,90,140,.18);transition:transform .08s,filter .15s}
+  @media (prefers-color-scheme: dark){ .skillPick{background:linear-gradient(180deg,#12486e,#0d3a5c);color:#eaf7ff} }
+  .skillPick .skIcon{font-size:2.2rem;line-height:1.15;filter:drop-shadow(0 4px 4px rgba(0,60,90,.3))}
+  .skillPick small{font-family:"Be Vietnam Pro",sans-serif;font-weight:700;font-size:.82rem;
+    color:var(--muted);line-height:1.4}
+  .skillPick .skState{margin-top:6px;border-radius:999px;padding:2px 14px;font-size:.9rem;
+    background:linear-gradient(180deg,#8ff0b3,#16a34a);color:#fff;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 rgba(11,60,93,.3)}
+  .skillPick:disabled{cursor:default;opacity:.62;filter:grayscale(.45)}
+  .skillPick:disabled .skState{background:#9db3a6}
+  .skillPick:not(:disabled):active{transform:translateY(4px)}
+  @media (hover:hover){ .skillPick:not(:disabled):hover{filter:brightness(1.05)} }
+  @keyframes proSparkle{0%,100%{opacity:.25}50%{opacity:1}}
+  .proSpark{animation:proSparkle 1.6s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){ .proSpark{animation:none} .focusBtn,.skillPick{transition:none} }
+  /* Điện thoại dọc */
+  @media (max-width:600px){
+    .hero{padding:12px 12px 50px;border-radius:26px}
+    .hero .dot{display:none}
+    .chip{flex:1 1 29%;font-size:.86rem;padding:6px 7px;min-height:36px}
+    .levelBar{padding:8px 12px 9px}
+    .levelTop{font-size:.94rem;gap:4px 8px}
+    .weatherGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .outfitGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .seasonRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .styleCard{min-height:0;padding:10px 6px}
+    .stylePreview svg{width:84px;height:104px}
+    .skillGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .skillPick{min-height:124px;font-size:.98rem;padding:12px 7px 10px}
+    .gear{padding:14px 12px}
+    .gearLabel{flex-basis:56px;font-size:.92rem}
+    .island{width:100px;font-size:.88rem;padding:8px 5px 10px}
+    .focusBtn{min-height:32px;padding:3px 8px}
+    body.fishingFocus main{padding-right:62px}
+  }
+  @media (max-width:380px){
+    .chip{flex-basis:44%}
+    .skillGrid{grid-template-columns:minmax(0,1fr)}
+    .stylePreview{flex-direction:column;text-align:center;gap:2px}
+  }
+  /* Màn hình thấp (điện thoại ngang): bong bóng nhỏ, không tràn dọc */
+  @media (max-height:560px){
+    .bubbleDock{gap:4px;right:5px}
+    .bubble{width:40px;height:40px;border-width:2.5px}
+    .bubble .bIcon{font-size:.95rem}
+    .bubble .bLabel{display:none}
+    body.fishingFocus .bubble{width:38px;height:38px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .hero p{display:none}
+    .popup{align-items:flex-start}
+    .skillGrid{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+  }
+  /* ===== Điện thoại: ao câu to như iPad — cảnh chiếm gần hết màn hình ===== */
+  @media (max-width:600px) and (orientation:portrait){
+    main{max-width:none;}
+    .hero{padding:7px 10px 27px;margin:0 0 6px;border-radius:22px;border-width:3px}
+    .hero h1{font-size:1.42rem}
+    .hero::before{bottom:12px;height:8px}
+    .hero::after{bottom:-86px;width:280px}
+    .bell{width:27px;height:27px;bottom:3px;border-width:2px}
+    .bell::before{left:5px;right:5px;top:10px;height:3px}
+    .bell::after{top:15px;width:6px;height:6px}
+    .chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:6px}
+    .chip{flex:none;padding:5px 2px;min-height:32px;font-size:.86rem;gap:3px}
+    .chip b{font-size:.95rem}
+    .cLab{display:none}
+    .levelBar{display:flex;align-items:center;gap:9px;padding:6px 11px;margin-bottom:6px;border-radius:18px}
+    .levelTop{flex:0 1 auto;flex-direction:column;flex-wrap:nowrap;gap:0;line-height:1.18;font-size:.82rem}
+    #levelTitle,#levelNext{white-space:nowrap}
+    #levelNext{font-size:.8rem}
+    .lvTimeline{flex:1;margin:0}
+    .lvLine{top:14px;height:5px}
+    .lvNode{min-height:34px;justify-content:center}
+    .lvDot,body.fishingFocus .lvDot{width:29px;height:29px;font-size:.95rem;border-width:2.5px}
+    .lvNode.current .lvDot,body.fishingFocus .lvNode.current .lvDot{width:34px;height:34px;font-size:1.1rem}
+    .lvName,.lvSub{display:none}
+    .sceneWrap{
+      border-radius:20px;
+      background:linear-gradient(180deg,#8fd8f7 0%,#dff6ff 42%,#57b368 78%,#3d9b4f 100%);
+    }
+    svg.scene{width:100%;height:100%}
+    #status{top:8px;font-size:.95rem;padding:5px 13px;max-width:calc(100% - 20px)}
+    .focusBtns{left:8px;bottom:8px}
+    .controls{margin-top:8px}
+    #actionBtn{min-height:52px;padding:10px 36px;font-size:1.22rem}
+    #hint{margin-top:5px;font-size:.9rem;min-height:0}
+    #hint:empty{display:none}
+    .credit{margin:10px auto 2px;padding:7px 11px;font-size:.84rem;border-radius:18px}
+    .credit .cls,.credit .pub{font-size:.76rem;line-height:1.35}
+    .bubbleDock{right:3px;gap:6px}
+    .bubble{width:44px;height:44px;border-width:2.5px;opacity:.8}
+    .bubble .bIcon{font-size:1.12rem}
+    .bubble .bLabel{display:none}
+    .bubble:active,.bubble:focus-visible{opacity:1}
+    body.fishingFocus .levelBar{padding:6px 11px;margin-bottom:6px}
+    body.fishingFocus .sceneWrap{width:100%;}
+    body.fishingFocus .bubble{width:42px;height:42px}
+    body.fishingFocus #reelBar{left:50%;width:min(400px,72%)}
+  }
+  /* Điện thoại ngang: cảnh lấp đầy chiều cao, cột điều khiển bên phải */
+  @media (orientation:landscape) and (max-height:560px){
+    main{
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr);
+      column-gap:10px;
+      max-width:none;
+      height:100svh;
+      padding:6px 50px 6px 6px;
+    }
+    .sceneWrap,body.fishingFocus .sceneWrap{
+      grid-column:1;
+      grid-row:1/-1;
+      margin:0;
+      height:calc(100svh - 12px);
+      border-radius:20px;
+      background:linear-gradient(180deg,#8fd8f7 0%,#dff6ff 55%,#57b368 100%);
+    }
+    svg.scene{width:100%;height:100%}
+    .hero{grid-column:2;grid-row:1;padding:6px 10px 26px;margin:0 0 6px;border-radius:20px;border-width:3px}
+    .hero h1{font-size:1.28rem}
+    .hero::before{bottom:11px;height:8px}
+    .hero::after{bottom:-88px;width:260px}
+    .bell{width:24px;height:24px;bottom:2px;border-width:2px}
+    .bell::before{left:4px;right:4px;top:9px;height:3px}
+    .bell::after{top:13px;width:5px;height:5px}
+    .chips{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:6px}
+    .chip{flex:none;padding:4px 2px;min-height:30px;font-size:.84rem;gap:3px}
+    .chip b{font-size:.92rem}
+    .cLab{display:none}
+    .levelBar,body.fishingFocus .levelBar{grid-column:2;grid-row:3;display:flex;align-items:center;
+      gap:8px;padding:5px 10px;margin-bottom:6px;border-radius:16px}
+    .levelTop{flex:0 1 auto;flex-direction:column;flex-wrap:nowrap;gap:0;line-height:1.18;font-size:.8rem}
+    #levelTitle,#levelNext{white-space:nowrap}
+    #levelNext{font-size:.78rem}
+    .lvTimeline,body.fishingFocus .lvTimeline{flex:1;margin:0}
+    .lvLine,body.fishingFocus .lvLine{top:13px;height:5px}
+    .lvNode{min-height:32px;justify-content:center}
+    .lvDot,body.fishingFocus .lvDot{width:27px;height:27px;font-size:.9rem;border-width:2.5px}
+    .lvNode.current .lvDot,body.fishingFocus .lvNode.current .lvDot{width:32px;height:32px;font-size:1.05rem}
+    .lvName,.lvSub{display:none}
+    .controls,body.fishingFocus .controls{grid-column:2;grid-row:4;align-self:center;margin-top:0}
+    #actionBtn{min-height:50px;padding:9px 26px;font-size:1.14rem}
+    #hint{margin-top:5px;font-size:.86rem;}
+    #hint:empty{display:none}
+    body.fishingFocus #hint{display:block}
+    body.fishingFocus #hint:empty{display:none}
+    .credit{margin:6px 0 0;padding:6px 10px;font-size:.78rem;border-radius:16px;}
+    .credit .cls{display:none}
+    .credit .pub{font-size:.72rem;line-height:1.35;margin-top:1px}
+    #status{top:8px;font-size:.92rem;padding:5px 13px;max-width:calc(100% - 20px)}
+    .focusBtns{left:8px;bottom:8px}
+    #reelBar,body.fishingFocus #reelBar{left:50%;width:min(400px,72%)}
+    .bubbleDock{right:3px;gap:5px}
+    .bubble,body.fishingFocus .bubble{width:38px;height:38px;border-width:2.5px;opacity:.8}
+    .bubble .bIcon{font-size:1rem}
+    .bubble .bLabel{display:none}
+    .bubble:active,.bubble:focus-visible{opacity:1}
+    body.fishingFocus main{padding:6px 50px 6px 6px}
+  }
+  /* ===== Fit khít ngang/dọc mọi thiết bị: iPad + laptop ===== */
+  @media (min-width:601px) and (min-height:561px){
+    .hero{padding:8px 16px 27px;margin:0 0 7px;border-radius:26px}
+    .hero h1{font-size:clamp(1.7rem,4.2vw,2.35rem)}
+    .hero::before{bottom:14px;height:9px}
+    .hero::after{bottom:-84px}
+    .bell{width:34px;height:34px;bottom:4px;border-width:2.5px}
+    .bell::before{left:6px;right:6px;top:13px;height:3.5px}
+    .bell::after{top:19px;width:7px;height:7px}
+    .chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:7px}
+    .chip{padding:5px 4px;min-height:33px;font-size:.88rem;white-space:nowrap;gap:4px}
+    .levelBar{display:flex;align-items:center;gap:12px;padding:7px 16px;margin-bottom:8px;border-radius:20px}
+    .levelTop{flex:0 1 auto;flex-direction:column;flex-wrap:nowrap;gap:0;line-height:1.2;font-size:.95rem}
+    #levelTitle,#levelNext{white-space:nowrap}
+    .lvTimeline{flex:1;margin:0}
+    .lvLine{top:16px;height:6px}
+    .lvNode{min-height:38px;justify-content:center}
+    .lvDot,body.fishingFocus .lvDot{width:34px;height:34px;font-size:1.05rem}
+    .lvNode.current .lvDot,body.fishingFocus .lvNode.current .lvDot{width:40px;height:40px;font-size:1.25rem}
+    .lvName,.lvSub{display:none}
+    .controls{margin-top:9px}
+    #actionBtn{min-height:52px;padding:10px 36px}
+    #hint{margin-top:5px;min-height:0}
+    #hint:empty{display:none}
+    .credit{margin:10px auto 2px;padding:8px 16px;font-size:.95rem;border-radius:20px}
+    .credit .cls,.credit .pub{display:inline;margin:0 0 0 .45em;font-size:.86rem}
+  }
+  @media (min-width:601px) and (min-height:561px) and (orientation:portrait){
+    main{max-width:900px;}
+    .sceneWrap{
+      border-radius:24px;
+      background:linear-gradient(180deg,#8fd8f7 0%,#dff6ff 45%,#57b368 82%,#3d9b4f 100%);
+    }
+    svg.scene{width:100%;height:100%}
+    body.fishingFocus main{max-width:none;}
+    body.fishingFocus .sceneWrap{
+      width:100%;
+    }
+  }
+  @media (min-width:601px) and (min-height:561px) and (orientation:landscape){
+    main{padding-top:8px;padding-bottom:12px}
+    .sceneWrap{
+      aspect-ratio:800/520;
+      margin:0 auto;
+      border-radius:24px;
+    }
+    svg.scene{width:100%;height:100%}
+  }
+  @media (min-width:1151px) and (orientation:landscape){
+    body.fishingFocus main{padding-right:14px}
+  }
+
+  /* ===== Mượt trên điện thoại + iPad: bớt lắc/giật =====
+     - Bỏ blur nền + drop-shadow trên phần tử chuyển động (vẽ lại mỗi khung hình)
+     - Cố định chiều cao vùng dưới cảnh: gợi ý, nút kỹ năng nhanh, nút chính
+       không còn đẩy thẻ tác giả lên/xuống khi chữ thay đổi
+     - Pop-up: danh sách đồ/sưu tập cuộn nhẹ, cá trong pop-up không đổ bóng hàng loạt */
+  html{scrollbar-gutter:stable}
+  body.popOpen{overflow:hidden}
+  main,.sceneWrap{transition:none}
+  .sceneWrap{will-change:auto;
+    box-shadow:inset 0 0 0 3px rgba(0,150,214,.25),0 8px 0 rgba(11,60,93,.22),0 18px 34px rgba(0,80,130,.28)}
+  svg.scene #kid,svg.scene #rod,svg.scene #bobber{filter:none}
+  #status{background:rgba(255,255,255,.96);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .focusBtn{background:rgba(255,255,255,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
+  #focusExitBtn{background:rgba(255,233,138,.94)}
+  #reelFill{width:100%;transform:scaleX(.35);transform-origin:left center;transition:none}
+  #actionBtn{min-width:min(330px,88vw)}
+  #hint{min-height:1.5em}
+  #hint:empty{display:block}
+  #quickSkills{display:flex;visibility:hidden;min-height:44px}
+  #quickSkills.show{visibility:visible}
+  .chip b{font-variant-numeric:tabular-nums}
+  .credit .pubNum{display:inline-block;min-width:2ch;text-align:center}
+  .popupCard{overscroll-behavior:contain;
+    box-shadow:inset 0 -10px 0 rgba(0,150,214,.10),0 8px 0 rgba(11,60,93,.28),0 22px 44px rgba(0,40,70,.4)}
+  .slot,.styleCard,.skillPick,.boardRow{content-visibility:auto;contain-intrinsic-size:auto 140px}
+  .slot svg,.styleCard svg,.styleCard .sIcon,.skillPick .skIcon{filter:none}
+  /* Pop-up mở: đóng băng animation trang trí phía sau + trong pop-up */
+  body.popOpen .bubble .bIcon,body.popOpen .cloud,
+  body.popOpen .lvNode.current .lvDot,body.popOpen .hero h1 .hook,
+  body.popOpen .bell,body.popOpen .proSpark{animation-play-state:paused}
+  /* Máy yếu / khung hình chậm: tự tắt trang trí chạy liên tục */
+  body.perf-lite .bubble .bIcon{animation:none;filter:none}
+  body.perf-lite .cloud,body.perf-lite .proSpark,
+  body.perf-lite .lvNode.current .lvDot,body.perf-lite .hero h1 .hook,
+  body.perf-lite .bell{animation:none}
+  body.perf-lite .sceneWrap{box-shadow:0 6px 0 rgba(11,60,93,.2),0 12px 24px rgba(0,80,130,.24)}
+  body.perf-lite .popupCard{animation:none}
+  body.perf-balanced .bubble .bIcon{filter:none}
+  @media (max-width:600px){ #hint{height:2.9em;min-height:2.9em;overflow:hidden} }
+  @media (orientation:landscape) and (max-height:560px){
+    #hint{min-height:1.45em}
+    #quickSkills{min-height:42px}
+  }
+
+  /* ===== Chức năng chính thành hàng ngang gọn dưới ao câu =====
+     Bay map · Đồ câu (mồi, cần, trang bị) · Kỹ năng · Trời · Đồ ·
+     Sưu tập hiện ngay bên ngoài; Người chơi / Thành tích / Âm thanh
+     ít dùng gom vào nút Cài đặt. Bong bóng đứng yên, cách đều,
+     nhỏ gọn; bỏ cột bong bóng bên phải nên ao câu rộng thêm. */
+  .bubbleDock{
+    position:static;transform:none;flex-direction:row;flex-wrap:nowrap;
+    justify-content:center;align-items:center;
+    gap:clamp(7px,1.8vw,12px);
+    width:100%;max-width:384px;margin:7px auto 0;
+  }
+  .bubbleDock .bubble,body.fishingFocus .bubbleDock .bubble{
+    flex:1 1 0;width:auto;height:auto;max-width:52px;aspect-ratio:1/1;opacity:1;
+  }
+  .bubbleDock .bubble .bIcon{animation:none;font-size:1.22rem}
+  .bubbleDock .bubble .bLabel{display:block;font-size:.6rem}
+  .b-settings{background:radial-gradient(circle at 32% 26%,#dbe7f3,#5b7a99 58%,#3d5a76)}
+  .controls{margin-top:8px}
+  /* Bảng Cài đặt: ô lớn dễ chọn, chọn xong tự đóng, nút thoát rõ */
+  .settingsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  .settingsGrid .bubble,body.fishingFocus .settingsGrid .bubble{
+    display:flex;width:auto;height:auto;min-height:98px;border-radius:22px;opacity:1;padding:10px 6px;
+  }
+  .settingsGrid .bubble .bIcon{animation:none;font-size:2rem}
+  .settingsGrid .bubble .bLabel{display:block;font-size:.98rem;margin-top:3px}
+  .settingsGrid #soundBtn{width:auto;height:auto;border-radius:22px;color:#fff;
+    background:radial-gradient(circle at 32% 26%,#ffb3c2,#e60012 58%,#b3000e)}
+  .popExit{
+    display:block;width:100%;margin-top:14px;min-height:52px;cursor:pointer;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.12rem;color:#fff;
+    border:3px solid rgba(255,255,255,.9);border-radius:999px;touch-action:manipulation;
+    background:linear-gradient(180deg,#3ed97a,#16a34a);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.16),
+      0 6px 0 rgba(11,60,93,.32),0 14px 24px rgba(22,163,74,.32);
+    transition:transform .07s,box-shadow .07s;
+  }
+  .popExit:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 2px 0 rgba(11,60,93,.32)}
+  /* Không còn cột bong bóng mép phải: trả lại bề ngang cho ao câu */
+  @media (max-width:1150px){ main{padding-right:14px} }
+  @media (max-width:600px){ main{padding-right:10px;padding-left:10px} }
+  body.fishingFocus main{padding-right:10px}
+  @media (max-width:600px) and (orientation:portrait){
+    main{padding:6px 6px 10px}
+    body.fishingFocus main{padding:6px 6px 12px}
+    .sceneWrap{height:min(51svh,calc((100vw - 12px)*1.3))}
+    body.fishingFocus .sceneWrap{height:min(63svh,calc((100vw - 12px)*1.5))}
+  }
+  @media (min-width:601px) and (min-height:561px) and (orientation:portrait){
+    main{padding:10px 12px 14px}
+    body.fishingFocus main{padding:8px 10px 12px}
+    .sceneWrap{height:min(calc(100svh - 450px),860px)}
+    body.fishingFocus .sceneWrap{height:min(calc(100svh - 254px),calc(100vw*.95),880px)}
+  }
+  @media (min-width:601px) and (min-height:561px) and (orientation:landscape){
+    .sceneWrap{width:min(100%,calc((100svh - 356px)*1.538))}
+    body.fishingFocus main{padding:8px 10px 12px}
+    body.fishingFocus .sceneWrap{width:min(100%,calc((100svh - 214px)*1.538))}
+  }
+  /* Điện thoại ngang: hàng chức năng nằm ở cột điều khiển, ao rộng thêm */
+  @media (orientation:landscape) and (max-height:560px){
+    main,body.fishingFocus main{padding:6px}
+    main{grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+    .sceneWrap,body.fishingFocus .sceneWrap{width:min(68vw,calc((100svh - 12px)*1.42))}
+    .bubbleDock{grid-column:2;grid-row:5;margin:0;max-width:none}
+    .bubbleDock .bubble{max-width:46px}
+    .bubbleDock .bubble .bLabel{display:none}
+    .credit{grid-column:2;grid-row:6}
+  }
+
+  /* CSS shell Môi trường (modeSwitch/moduleBar) nằm ở moi-truong.css (nháp, không nạp). */
+
+  /* ===== Bong bóng đặc biệt: Phòng chơi ao 4 người ===== */
+  .bubble.b-room{position:relative;
+    background:radial-gradient(circle at 32% 26%,#ffe3f3,#e04e86 58%,#b31b5e)}
+  .roomBadge{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;padding:0 5px;
+    border-radius:999px;background:#ffd23f;color:#7a4a00;border:2px solid #fff;
+    font-size:.72rem;font-weight:800;line-height:17px;text-align:center;
+    box-shadow:0 3px 8px rgba(0,40,70,.35)}
+
+  /* ===== Cá nhỏ: thả mới có điểm, lấy thì trừ điểm ===== */
+  #smallFishChoice{margin:12px auto 2px;max-width:340px;padding:12px 14px;border-radius:22px;
+    background:rgba(22,163,74,.10);border:3px solid rgba(22,163,74,.45)}
+  .smallFishText{margin:0 0 10px;font-weight:800;line-height:1.45;color:var(--ink)}
+  .smallFishBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .smallFishBtns button{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.08rem;color:#fff;
+    border:3px solid #fff;border-radius:999px;padding:11px 20px;min-height:52px;cursor:pointer;
+    touch-action:manipulation}
+  #releaseFishBtn{background:linear-gradient(180deg,#2fbf5f,#16A34A);
+    box-shadow:0 5px 0 #0d7031,0 12px 22px rgba(22,163,74,.35)}
+  .smallFishBtns button:active{transform:translateY(3px)}
+
+  /* Nút tạo phòng ngay dưới Thả câu: cách một khoảng vừa tay,
+     không dính sát (dễ bấm nhầm) mà cũng không xa (khó với tới) */
+  #roomQuickBtn{display:block;margin:30px auto 4px;padding:13px 26px;min-height:56px;cursor:pointer;
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.12rem;color:#fff;
+    border:3px solid #fff;border-radius:999px;touch-action:manipulation;
+    background:linear-gradient(180deg,#ff7eb0,#e04e86);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 #b31b5e,0 14px 26px rgba(224,78,134,.35)}
+  #roomQuickBtn:active{transform:translateY(3px)}
+  body.fishingFocus #roomQuickBtn{display:none} /* đang câu thì chỉ giữ nút kéo + kỹ năng */
