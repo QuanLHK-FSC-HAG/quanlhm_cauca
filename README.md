@@ -21,7 +21,7 @@ Game câu cá do **Lê Hữu Minh Quân** — Lớp 5A5, Trường Tiểu học 
 ## Bảng xếp hạng và vinh danh
 
 - Thành tích tự gửi lên bảng thống kê chung (Google Apps Script + Google Sheets), tách riêng **người chơi có tên** và **Khách chưa đặt tên**; cùng một người trên hai thiết bị hoặc đổi tên vẫn là hai dòng riêng.
-- Mục **Vinh danh** ghi nhận người chạm mỗi mốc 1.000 lượt chơi; huy hiệu mốc hiện trên áo nhân vật khi vào đúng tên/máy.
+- Mục **Vinh danh** ghi nhận người chạm mỗi mốc 1.000 lượt chơi và 1.000.000 điểm; huy hiệu mốc hiện trên áo nhân vật khi vào đúng tên/máy. Nguyễn Hồng Xuân Khôi được vinh danh mốc 1.000, mốc tổng 2.000 lượt và 1.000.000 điểm, kèm quà kỹ năng VIP **Hào Quang Cầu Vồng VIP** riêng (6 giây kéo khỏe hơn 20%, cá kéo yếu đi 40%, hồi chiêu 35 giây).
 - Bộ đếm **Lượt truy cập** thật qua CountAPI công khai; ở lại trang hơn 5 giây mới tính 1 lượt.
 
 ## Cấu trúc file (tách cho nhẹ máy)

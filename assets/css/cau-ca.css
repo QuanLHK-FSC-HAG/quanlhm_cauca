@@ -127,6 +127,11 @@
   .boardSection.guest .boardRow.me{border-color:var(--orange);background:rgba(242,101,34,.14)}
   .boardSection.guest .bScore{color:var(--blue)}
   .boardSection.honor .boardRow{background:rgba(255,210,63,.16);border-color:rgba(217,154,6,.55)}
+  .boardRow .pBadge{font-size:.74rem;font-weight:800;color:#fff;background:#c2410c;
+    border-radius:999px;padding:3px 10px;line-height:1.25}
+  .boardRow .pBadge.points{background:#15803d}
+  .boardSection.honor .pBadge{background:#b45309}
+  .boardSection.honor .pBadge.points{background:#15803d}
   .honorBadgeInner{transform-box:fill-box;transform-origin:center;animation:honorPulse 1.8s ease-in-out infinite}
   @keyframes honorPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
   @media (prefers-reduced-motion: reduce){ .honorBadgeInner{animation:none} }
@@ -971,7 +976,9 @@
     background:linear-gradient(180deg,#3ed97a,#16a34a);
     box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 5px 0 rgba(11,60,93,.3),0 12px 20px rgba(0,80,130,.28)}
   .quickSkill.whirl{background:linear-gradient(180deg,#35b6f2,#0077b6)}
-  .quickSkill:disabled{background:#9db3a6;opacity:.75;cursor:default}
+  .quickSkill.vip{color:#5c3a00;border-color:#fff3b0;
+    background:linear-gradient(180deg,#ffe066,#f5b301)}
+  .quickSkill:disabled{background:#9db3a6;color:#fff;opacity:.75;cursor:default}
   .quickSkill:active:not(:disabled){transform:translateY(3px)}
   .bubble.b-skill.ready{outline:4px solid #ffd23f;outline-offset:2px}
   /* Pop-up kỹ năng: thẻ lớn dễ bấm */
@@ -983,6 +990,18 @@
     box-shadow:inset 0 3px 0 rgba(255,255,255,.95),inset 0 -7px 0 rgba(0,150,214,.14),
       0 7px 0 rgba(11,60,93,.22),0 16px 26px rgba(0,90,140,.18);transition:transform .08s,filter .15s}
   @media (prefers-color-scheme: dark){ .skillPick{background:linear-gradient(180deg,#12486e,#0d3a5c);color:#eaf7ff} }
+  .skillPick.vipSkill{border-color:#d99a06;color:#5c3a00;
+    background:linear-gradient(180deg,#fff8d6,#ffe9a8);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.95),inset 0 -7px 0 rgba(217,154,6,.22),
+      0 7px 0 rgba(122,74,0,.28),0 16px 26px rgba(122,74,0,.18)}
+  .skillPick.vipSkill small{color:#7a4a00}
+  .skillPick.vipSkill .skState{background:linear-gradient(180deg,#f5b301,#b45309);color:#fff}
+  .skillPick.vipSkill:disabled{opacity:.78;filter:none}
+  .skillPick.vipSkill:disabled .skState{background:#9a6a1f}
+  @media (prefers-color-scheme: dark){
+    .skillPick.vipSkill{background:linear-gradient(180deg,#5c4300,#3d2d00);color:#fff3b0}
+    .skillPick.vipSkill small{color:#ffe9a8}
+  }
   .skillPick .skIcon{font-size:2.2rem;line-height:1.15;filter:drop-shadow(0 4px 4px rgba(0,60,90,.3))}
   .skillPick small{font-family:"Be Vietnam Pro",sans-serif;font-weight:700;font-size:.82rem;
     color:var(--muted);line-height:1.4}

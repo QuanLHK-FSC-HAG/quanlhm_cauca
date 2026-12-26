@@ -28,6 +28,7 @@
       if (pts) { score = Math.max(0, score + pts); $("score").textContent = score; }
       if (goldGain) { gold += goldGain; updateGoldUI(true); }
       if (msg) setStatus(msg);
+      refreshHonorAndSkills();
       saveProgress();
     }
   };
@@ -519,6 +520,7 @@
      chọn và lượt chơi. Không nhập tên thì người chơi tên là "Khách". */
   var SAVE_KEY = "ao-vuon-nha-nguoi-choi-v1";
   var playerName = "Khách";
+  var bestScore = 0; /* điểm cao nhất từng đạt: mốc vinh danh không mất khi tiêu điểm */
   var releasedCount = 0, keptSmallCount = 0; /* cá nhỏ đã thả / đã lấy */
   var saveStore = { current: "khách", profiles: {} };
   var saveOk = true, saveReady = false;
@@ -530,7 +532,7 @@
   }
   function num(v){ v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
   function freshProfile(name){
-    return { name: cleanName(name), score: 0, caught: 0, bestSize: 0, bestName: "", released: 0, keptSmall: 0,
+    return { name: cleanName(name), score: 0, bestScore: 0, caught: 0, bestSize: 0, bestName: "", released: 0, keptSmall: 0,
       counts: {}, unlockedMaps: {ao:true, song:true, rung:true, sen:false, world:false, cloud:false,
         xuan:true, ha:false, thu:false, dong:false, event:false},
       ownedRods: {"ao-tre":true, "sen-hong":true, "world-bien":true, "event-cauvong":true, "cloud-trang":true},
@@ -544,7 +546,9 @@
     var gearIds = {}, chosenRodIds = {};
     GEAR.forEach(function(cat){ gearIds[cat.key] = selected[cat.key].id; });
     Object.keys(RODS_BY_MAP).forEach(function(m){ chosenRodIds[m] = chosenRod[m].id; });
-    return { name: playerName, score: score, caught: caught, level: level, released: releasedCount, keptSmall: keptSmallCount,
+    return { name: playerName, score: score,
+      bestScore: Math.max(num(bestScore), num(score)),
+      caught: caught, level: level, released: releasedCount, keptSmall: keptSmallCount,
       bestSize: bestSize, bestName: bestName, counts: counts,
       unlockedMaps: unlockedMaps, ownedRods: ownedRods,
       chosenRodIds: chosenRodIds, gearIds: gearIds, currentMap: currentMap,
@@ -773,6 +777,8 @@
   }
   function boardMessage(text, kind, showRetry){
     var board = $("globalBoard"); board.innerHTML = "";
+    /* Vinh danh đã duyệt luôn hiện, kể cả khi bảng chung đang tải/lỗi mạng */
+    board.appendChild(taoMucVinhDanhDaDuyet(null).section);
     var p = document.createElement("p");
     p.className = "boardMsg" + (kind ? " " + kind : "");
     p.textContent = text;
@@ -800,20 +806,119 @@
       if (card) card.scrollTop = 0;
     }
   }
-  /* Vinh danh lượt chơi thứ 1.000: Nguyễn Hồng Xuân Khôi.
-     Khi Khôi vào chơi đúng tên này, trên áo nhân vật hiện huy
-     hiệu 1.000. Sau này mốc 2.000, 3.000… cứ thế có hoài: ai tự
-     chơi tới mỗi mốc 1.000 lượt của riêng mình cũng hiện huy
-     hiệu đúng mốc đó trên áo; chưa tới mốc thì huy hiệu ẩn. */
-  var TEN_VINH_DANH_1000 = "Nguyễn Hồng Xuân Khôi";
+  /* Vinh danh đã duyệt cho Nguyễn Hồng Xuân Khôi: giữ mốc lượt
+     thứ 1.000, thêm mốc tổng 2.000 lượt + 1.000.000 điểm và quà
+     kỹ năng VIP riêng. Database chỉ lưu tổng theo máy, không lưu
+     thứ tự từng lượt, nên mốc tổng 2.000 là vinh danh được duyệt
+     chứ không khẳng định truy được chính xác lượt thứ 2.000.
+     Trên bảng chung Khôi đang dùng tên ngắn “Xuân khôi”; nhận cả
+     tên ngắn lẫn họ tên đầy đủ. Huy hiệu/quà VIP chỉ mở khi hồ sơ
+     trên máy này cũng đúng của Khôi (đã có 624 lượt hoặc từng
+     chạm 1.000.000 điểm), tránh bạn khác chỉ gõ trùng tên.
+     Các mốc sau vẫn tiếp tục: ai tự chơi tới mỗi 1.000 lượt hoặc
+     mỗi 1.000.000 điểm cũng hiện huy hiệu đúng mốc đó trên áo. */
+  var TEN_VINH_DANH = "Nguyễn Hồng Xuân Khôi";
+  var TEN_NGAN_VINH_DANH = "Xuân Khôi";
+  var LUOT_MAY_KHOI = 624;
+  function laTenVinhDanh(ten){
+    var key = nameKey(cleanName(ten));
+    return key === nameKey(TEN_VINH_DANH)
+      || key === nameKey(TEN_NGAN_VINH_DANH);
+  }
+  function dungMayKhoi(){
+    return laTenVinhDanh(playerName)
+      && (num(typeof plays === "number" ? plays : 0) >= LUOT_MAY_KHOI
+        || num(typeof score === "number" ? score : 0) >= 1000000
+        || num(bestScore) >= 1000000);
+  }
+  var khoiVipGift = false; /* nhớ sẵn để vòng kéo cá không xử lý tên mỗi khung hình */
+  function hasKhoiVipGift(){ return khoiVipGift; }
+  function vipStatusNote(){ return hasKhoiVipGift() ? " · 👑 VIP sẵn sàng" : ""; }
   function updateHonorBadge(){
+    if (typeof score === "number")
+      bestScore = Math.max(num(bestScore), num(score));
+    khoiVipGift = dungMayKhoi();
+    var khoi = khoiVipGift;
+    var mocLuot = Math.floor(num(typeof plays === "number" ? plays : 0) / 1000) * 1000;
+    if (khoi) mocLuot = Math.max(2000, mocLuot);
+    var mocDiem = Math.floor(num(bestScore) / 1000000) * 1000000;
+    if (khoi) mocDiem = Math.max(1000000, mocDiem);
+
     var badge = $("honorBadge1000");
-    if (!badge) return;
-    var moc = cleanName(playerName) === TEN_VINH_DANH_1000 ? 1000
-      : Math.floor(num(typeof plays === "number" ? plays : 0) / 1000) * 1000;
-    badge.style.display = moc >= 1000 ? "" : "none";
-    var text = $("honorBadgeText");
-    if (text && moc >= 1000) text.textContent = fmtSo(moc);
+    if (badge){
+      badge.style.display = mocLuot >= 1000 ? "" : "none";
+      var text = $("honorBadgeText");
+      if (text && mocLuot >= 1000) text.textContent = fmtSo(mocLuot);
+      var title = $("honorBadgeTitle");
+      if (title && mocLuot >= 1000)
+        title.textContent = "Vinh danh mốc " + fmtSo(mocLuot) + " lượt";
+    }
+    var pointsBadge = $("honorPointsBadge");
+    if (pointsBadge){
+      pointsBadge.style.display = mocDiem >= 1000000 ? "" : "none";
+      var pointsText = $("honorPointsBadgeText");
+      if (pointsText && mocDiem >= 1000000)
+        pointsText.textContent = fmtSo(mocDiem / 1000000) + "M";
+      var pointsTitle = $("honorPointsBadgeTitle");
+      if (pointsTitle && mocDiem >= 1000000)
+        pointsTitle.textContent = "Vinh danh mốc " + fmtSo(mocDiem) + " điểm";
+    }
+  }
+  function refreshHonorAndSkills(){
+    updateHonorBadge();
+    if (typeof state === "string" && typeof counts === "object" && counts){
+      skillRenderKey = "";
+      renderSkills();
+    }
+  }
+  function taoHangVinhDanh(wrap, ten, badges, statsText, diem){
+    var row = document.createElement("div"); row.className = "boardRow";
+    var icon = document.createElement("span"); icon.className = "rank";
+    icon.textContent = "🎉"; row.appendChild(icon);
+    var who = document.createElement("div"); who.className = "who";
+    var nm = document.createElement("div"); nm.className = "bName";
+    var nmText = document.createElement("span");
+    nmText.textContent = ten;
+    nm.appendChild(nmText);
+    (Array.isArray(badges) ? badges : [badges]).forEach(function(badgeText){
+      var badge = document.createElement("span");
+      badge.className = "pBadge"
+        + (String(badgeText).indexOf("điểm") >= 0 ? " points" : "");
+      badge.textContent = badgeText;
+      nm.appendChild(badge);
+    });
+    who.appendChild(nm);
+    var stats = document.createElement("p"); stats.className = "bStats";
+    stats.textContent = statsText;
+    who.appendChild(stats);
+    row.appendChild(who);
+    if (diem != null){
+      var sc = document.createElement("span"); sc.className = "bScore";
+      sc.textContent = "⭐ " + fmtSo(diem);
+      row.appendChild(sc);
+    }
+    wrap.appendChild(row);
+  }
+  function taoMucVinhDanhDaDuyet(khoi){
+    var section = document.createElement("section");
+    section.className = "boardSection honor";
+    var h = document.createElement("h3"); h.className = "boardTitle";
+    h.textContent = "🏅 Vinh danh đặc biệt";
+    section.appendChild(h);
+    var wrap = document.createElement("div"); wrap.className = "boardList";
+    taoHangVinhDanh(wrap, TEN_VINH_DANH, "Lượt chơi thứ 1.000",
+      khoi ? "Đầu bảng xếp hạng · 🎮 " + fmtSo(khoi.luotChoi)
+          + " lượt · 🐟 " + fmtSo(khoi.tongCa) + " cá"
+        : "Đầu bảng xếp hạng",
+      null);
+    taoHangVinhDanh(wrap, TEN_VINH_DANH,
+      ["Mốc tổng 2.000 lượt", "1.000.000 điểm"],
+      khoi ? "Vinh danh đã duyệt · 🎁 Kỹ năng VIP riêng · 🎮 "
+          + fmtSo(khoi.luotChoi) + " lượt · 🐟 " + fmtSo(khoi.tongCa) + " cá"
+        : "Vinh danh đã duyệt · 🎁 Kỹ năng VIP riêng · Đầu bảng xếp hạng",
+      khoi ? khoi.diem : null);
+    section.appendChild(wrap);
+    return { section: section, wrap: wrap };
   }
   /* Khách = chưa đặt tên: "Khách" hoặc "Khách •••123" (số cuối IP).
      Mọi tên khác là người chơi có tên rõ ràng. */
@@ -831,6 +936,11 @@
     var n = num(luot);
     if (n < 1000) return "";
     return "🏅 " + fmtSo(Math.floor(n / 1000) * 1000) + " lượt";
+  }
+  function mocDiemChoi(diem){
+    var n = num(diem);
+    if (n < 1000000) return "";
+    return "⭐ " + fmtSo(Math.floor(n / 1000000) * 1000000) + " điểm";
   }
   function renderGlobalBoard(list, total){
     /* Tổng toàn hệ thống tính từ chính dữ liệu bảng xếp hạng trả về */
@@ -897,6 +1007,12 @@
             mocBadge.className = "pBadge";
             mocBadge.textContent = moc; nm.appendChild(mocBadge);
           }
+          var mocDiem = mocDiemChoi(p.diem);
+          if (mocDiem){
+            var mocDiemBadge = document.createElement("span");
+            mocDiemBadge.className = "pBadge points";
+            mocDiemBadge.textContent = mocDiem; nm.appendChild(mocDiemBadge);
+          }
           who.appendChild(nm);
           var stats = document.createElement("p"); stats.className = "bStats";
           var lv = Math.min(LEVELS.length, Math.max(1, num(p.level)));
@@ -918,69 +1034,41 @@
       }
       board.appendChild(section);
     }
-    /* Vinh danh mốc lượt chơi.
-       Lượt chơi thứ 1.000 của game: database chỉ lưu tổng lượt
-       từng máy, không lưu thứ tự từng lượt nên không truy lại
-       được là của ai — Minh Quân chỉ định vinh danh bạn
-       Nguyễn Hồng Xuân Khôi (tra bảng xếp hạng: đang đầu bảng).
-       Các mốc 2.000, 3.000… của game hiện tiến độ tổng lượt ở
-       dưới; ai tự chơi tới mỗi mốc 1.000 lượt của riêng mình
-       (1.000 rồi 2.000, 3.000…) cũng được vinh danh thêm,
-       nhiều lượt nhất đứng đầu, mỗi dòng riêng không gộp tên. */
+    /* Vinh danh đặc biệt + các mốc tiếp theo.
+       Khôi giữ lượt thứ 1.000 và được duyệt thêm mốc tổng
+       2.000 lượt + 1.000.000 điểm. Database chỉ lưu tổng từng
+       máy, không lưu thứ tự từng lượt, nên không khẳng định
+       truy được chính xác lượt tổng thứ 2.000. Sau này ai tự
+       chơi tới mỗi 1.000 lượt hoặc mỗi 1.000.000 điểm cũng
+       được vinh danh thêm; mỗi dòng máy vẫn riêng, không gộp. */
     (function renderVinhDanh(){
-      var khoi = list.filter(function(p){
-          return cleanName(p.ten) === TEN_VINH_DANH_1000;
-        }).sort(function(a, b){ return num(b.diem) - num(a.diem); })[0];
-      var datMoc = list.filter(function(p){ return num(p.luotChoi) >= 1000; })
+      var khoi = list.filter(function(p){ return laTenVinhDanh(p.ten); })
+        .sort(function(a, b){ return num(b.diem) - num(a.diem); })[0];
+      var muc = taoMucVinhDanhDaDuyet(khoi || null);
+      var datMocLuot = list.filter(function(p){ return num(p.luotChoi) >= 1000; })
         .sort(function(a, b){ return num(b.luotChoi) - num(a.luotChoi); });
-      var section = document.createElement("section");
-      section.className = "boardSection honor";
-      var h = document.createElement("h3"); h.className = "boardTitle";
-      h.textContent = "🏅 Vinh danh mốc lượt chơi";
-      section.appendChild(h);
-      var wrap = document.createElement("div"); wrap.className = "boardList";
-      function honorRow(ten, badgeText, statsText, diem){
-        var row = document.createElement("div"); row.className = "boardRow";
-        var icon = document.createElement("span"); icon.className = "rank";
-        icon.textContent = "🎉"; row.appendChild(icon);
-        var who = document.createElement("div"); who.className = "who";
-        var nm = document.createElement("div"); nm.className = "bName";
-        var nmText = document.createElement("span");
-        nmText.textContent = ten;
-        nm.appendChild(nmText);
-        var badge = document.createElement("span");
-        badge.className = "pBadge"; badge.textContent = badgeText;
-        nm.appendChild(badge);
-        who.appendChild(nm);
-        var stats = document.createElement("p"); stats.className = "bStats";
-        stats.textContent = statsText;
-        who.appendChild(stats);
-        row.appendChild(who);
-        if (diem != null){
-          var sc = document.createElement("span"); sc.className = "bScore";
-          sc.textContent = "⭐ " + fmtSo(diem);
-          row.appendChild(sc);
-        }
-        wrap.appendChild(row);
-      }
-      honorRow(TEN_VINH_DANH_1000, "Lượt chơi thứ 1.000",
-        khoi ? "Đầu bảng xếp hạng · 🎮 " + fmtSo(khoi.luotChoi)
-            + " lượt · 🐟 " + fmtSo(khoi.tongCa) + " cá"
-          : "Đầu bảng xếp hạng",
-        khoi ? khoi.diem : null);
-      datMoc.slice(0, 20).forEach(function(p){
-        honorRow(cleanName(p.ten), mocLuotChoi(p.luotChoi),
+      datMocLuot.slice(0, 20).forEach(function(p){
+        taoHangVinhDanh(muc.wrap, cleanName(p.ten), mocLuotChoi(p.luotChoi),
           "🎮 " + fmtSo(p.luotChoi) + " lượt · 🐟 " + fmtSo(p.tongCa) + " cá",
           p.diem);
       });
-      section.appendChild(wrap);
+      var datMocDiem = list.filter(function(p){ return num(p.diem) >= 1000000; })
+        .sort(function(a, b){ return num(b.diem) - num(a.diem); });
+      datMocDiem.slice(0, 20).forEach(function(p){
+        /* Mốc 1.000.000 của Khôi đã nằm trong hàng vinh danh đã duyệt */
+        if (laTenVinhDanh(p.ten)
+            && Math.floor(num(p.diem) / 1000000) * 1000000 === 1000000) return;
+        taoHangVinhDanh(muc.wrap, cleanName(p.ten), mocDiemChoi(p.diem),
+          "🎮 " + fmtSo(p.luotChoi) + " lượt · 🐟 " + fmtSo(p.tongCa) + " cá",
+          p.diem);
+      });
       var mocTiep = (Math.floor(totalPlays / 1000) + 1) * 1000;
       var progress = document.createElement("p"); progress.className = "boardMsg";
       progress.textContent = "🎮 Tổng " + fmtSo(totalPlays)
-        + " lượt — mốc lượt chơi thứ " + fmtSo(mocTiep)
-        + " đang chờ người tiếp theo 🎣";
-      section.appendChild(progress);
-      board.appendChild(section);
+        + " lượt — mốc tổng " + fmtSo(mocTiep)
+        + " lượt đang chờ 🎣";
+      muc.section.appendChild(progress);
+      board.appendChild(muc.section);
     })();
     renderBang("👤 Người chơi có tên", coTen, false,
       "Chưa có ai đặt tên — đặt tên rồi câu cá nhé! 🎣");
@@ -1053,7 +1141,9 @@
   }
   function applyProfile(p){
     playerName = cleanName(p.name);
-    score = num(p.score); caught = num(p.caught);
+    score = num(p.score);
+    bestScore = Math.max(num(p.bestScore), score);
+    caught = num(p.caught);
     releasedCount = num(p.released); keptSmallCount = num(p.keptSmall);
     bestSize = num(p.bestSize); bestName = String(p.bestName || "");
     plays = num(p.plays);
@@ -1155,16 +1245,16 @@
     applyProfile(saveStore.profiles[key]);
     saveProgress();
     var p = saveStore.profiles[key];
-    setStatus(p.caught > 0
+    setStatus((p.caught > 0
       ? "👋 " + playerName + " · Cấp " + level + " · " + score + "⭐"
-      : "👋 " + playerName + " 🎣");
+      : "👋 " + playerName + " 🎣") + vipStatusNote());
     hint.textContent = goldConvertNote || "";
   }
   function saveNameAndProgress(){
     var typed = cleanName($("playerName").value);
     if (nameKey(typed) === nameKey(playerName)){
-      playerName = typed; updateHonorBadge(); saveProgress();
-      setStatus("💾 " + playerName);
+      playerName = typed; refreshHonorAndSkills(); saveProgress();
+      setStatus("💾 " + playerName + vipStatusNote());
       tone(784, .14, "triangle", .18); tone(1047, .2, "triangle", .18, .11);
       closePopupSoon("popPlayer", 500);
       return;
@@ -1177,10 +1267,10 @@
     /* Tên mới: đổi tên hồ sơ hiện tại, giữ nguyên điểm/cấp/cá đã câu */
     delete saveStore.profiles[nameKey(playerName)];
     playerName = typed;
-    updateHonorBadge();
+    refreshHonorAndSkills();
     saveProgress();
     if (!$("dashboard").hidden) renderDashboard();
-    setStatus("💾 Từ giờ tiến độ này lưu dưới tên " + playerName + " nhé!");
+    setStatus("💾 Từ giờ tiến độ này lưu dưới tên " + playerName + " nhé!" + vipStatusNote());
     tone(784, .14, "triangle", .18); tone(1047, .2, "triangle", .18, .11);
     closePopupSoon("popPlayer", 500);
   }
@@ -1292,10 +1382,10 @@
     saveProgress();
     var p = saveStore.profiles[saveStore.current];
     if (p && num(p.caught) > 0){
-      setStatus("👋 " + playerName + " · Cấp " + level + " · " + score + "⭐");
+      setStatus("👋 " + playerName + " · Cấp " + level + " · " + score + "⭐" + vipStatusNote());
       hint.textContent = goldConvertNote || "";
     } else {
-      setStatus("👋 " + playerName + " 🎣");
+      setStatus("👋 " + playerName + " 🎣" + vipStatusNote());
     }
     $("savePlayerBtn").addEventListener("click", function(){ ac(); saveNameAndProgress(); });
     $("playerName").addEventListener("keydown", function(e){
@@ -1865,7 +1955,7 @@
   function countPlay(){
     plays++;
     $("plays").textContent = plays;
-    updateHonorBadge(); /* vừa chạm mốc 1.000/2.000/3.000… là áo có huy hiệu ngay */
+    refreshHonorAndSkills(); /* chạm mốc lượt là huy hiệu/quà cập nhật ngay */
     saveProgress();
   }
   var bobber = {x:0, y:0, baseY:0};
@@ -1921,7 +2011,8 @@
   var bossStunUntil = 0, bossEnraged = false, weakenUntil = 0, justUnlockedSkill = "";
   /* Kỹ năng người chơi: câu được boss mới mở khóa, càng lên cấp càng mạnh.
      Cá/boss cũng khôn và mạnh dần theo cấp của map và cấp người chơi. */
-  var skillCdUntil = {power:0, whirl:0, storm:0};
+  var skillCdUntil = {power:0, whirl:0, storm:0, vip:0};
+  var vipUntil = 0; /* Hào Quang Cầu Vồng VIP của Khôi đang chạy tới lúc này */
   function fishTier(f){ return MAP_REQ[f.map] || 1; }
   function pullMul(){ return 1 + (level - 1) * .12; }        /* Kéo cấp cao khỏe hơn */
   function jerkMul(){ return 1 + (level - 1) * .1; }         /* Giật cấp cao có thêm thời gian */
@@ -1932,17 +2023,29 @@
   function stormUnlocked(){ return level >= 3; }
   function stormPower(){ return level >= 4 ? 21 : 15; }
   function stormCd(){ return level >= 4 ? 15000 : 18000; }
+  /* Quà VIP riêng của Khôi: 6 giây kéo khỏe hơn 20%, cá kéo yếu
+     đi 40%, hồi 35 giây. Không choáng, không cộng thẳng thanh
+     kéo, không hủy chiêu boss nên mạnh vừa phải, không phá game. */
+  function vipDur(){ return 6000; }
+  function vipCd(){ return 35000; }
+  function vipActive(){ return hasKhoiVipGift() && performance.now() < vipUntil; }
+  function vipLeft(){ return Math.max(0, Math.ceil((vipUntil - performance.now())/1000)); }
   var bossScale = 1, surgeAt = 0; /* boss mạnh thêm theo cấp người chơi */
   var SKILLS = {
     power:{icon:"🌿", short:"Làm Yếu", name:"Làm Yếu Sức Cá", unlockFish:"bossao",
            unlockText:"Thắng BOSS Lóc Chúa Ao Nhà"},
     whirl:{icon:"🌀", short:"Làm Choáng", name:"Làm Choáng Cá", unlockFish:"bosssen",
-           unlockText:"Thắng BOSS Tra Chúa Hồ Sen"}
+           unlockText:"Thắng BOSS Tra Chúa Hồ Sen"},
+    vip:{icon:"👑", short:"VIP Cầu Vồng", name:"Hào Quang Cầu Vồng VIP"}
   };
-  function skillUnlocked(key){ return counts[SKILLS[key].unlockFish] > 0; }
+  function skillUnlocked(key){
+    if (key === "vip") return hasKhoiVipGift();
+    return counts[SKILLS[key].unlockFish] > 0;
+  }
   function skillLeft(key){ return Math.max(0, Math.ceil((skillCdUntil[key] - performance.now())/1000)); }
   function specialReady(){
-    return (skillUnlocked("power") && skillLeft("power") === 0)
+    return (skillUnlocked("vip") && skillLeft("vip") === 0)
+        || (skillUnlocked("power") && skillLeft("power") === 0)
         || (skillUnlocked("whirl") && skillLeft("whirl") === 0)
         || (stormUnlocked() && skillLeft("storm") === 0);
   }
@@ -1953,7 +2056,9 @@
   function renderSkills(){
     var pop = $("popSkills");
     var key = state + "|" + level + "|" + skillUnlocked("power") + skillUnlocked("whirl")
+      + "|" + skillUnlocked("vip")
       + "|" + skillLeft("power") + "|" + skillLeft("whirl") + "|" + skillLeft("storm")
+      + "|" + skillLeft("vip") + "|" + vipLeft()
       + "|" + (currentFish && currentFish.boss ? "boss" : "")
       + "|" + (pop && !pop.hidden ? "pop" : "");
     if (key === skillRenderKey) return;
@@ -1965,11 +2070,16 @@
       var picks = [];
       if (state === "reeling"){
         var order = (currentFish && currentFish.boss)
-          ? ["whirl", "power", "storm"] : ["storm", "whirl", "power"];
-        order.forEach(function(k){
-          var unlocked = k === "storm" ? stormUnlocked() : skillUnlocked(k);
-          if (unlocked && picks.length < 2) picks.push(k);
+          ? ["vip", "whirl", "power", "storm"]
+          : ["vip", "storm", "whirl", "power"];
+        var unlockedSkills = order.filter(function(k){
+          return k === "storm" ? stormUnlocked() : skillUnlocked(k);
         });
+        /* Ưu tiên chiêu đang dùng được; VIP hồi lâu nên khi đang
+           hồi sẽ nhường nút nhanh cho chiêu khác, vẫn giữ tối đa 2 nút. */
+        picks = unlockedSkills.filter(function(k){ return skillLeft(k) === 0; })
+          .concat(unlockedSkills.filter(function(k){ return skillLeft(k) > 0; }))
+          .slice(0, 2);
       }
       bar.innerHTML = "";
       bar.classList.toggle("show", picks.length > 0);
@@ -1979,10 +2089,15 @@
         var left = skillLeft(k);
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "quickSkill" + (k === "power" ? "" : " whirl");
+        b.className = "quickSkill"
+          + (k === "vip" ? " vip" : k === "power" ? "" : " whirl");
         b.disabled = left > 0;
-        b.textContent = meta.icon + " " + meta.short + (left > 0 ? " · " + left + "s" : "");
-        b.setAttribute("aria-label", meta.short + (left > 0 ? ", đang hồi chiêu " + left + " giây" : ""));
+        b.textContent = meta.icon + " " + meta.short
+          + (k === "vip" && vipActive() ? " · đang chạy " + vipLeft() + "s"
+            : left > 0 ? " · " + left + "s" : "");
+        b.setAttribute("aria-label", meta.short
+          + (k === "vip" && vipActive() ? ", đang chạy còn " + vipLeft() + " giây"
+            : left > 0 ? ", đang hồi chiêu " + left + " giây" : ""));
         b.addEventListener("click", function(){ useSkill(k); });
         bar.appendChild(b);
       });
@@ -2043,6 +2158,18 @@
         : "Lên cấp 3 để mở khóa",
       stormSt ? stormSt.text : "🔒 Chưa mở khóa",
       !!(stormSt && stormSt.usable), function(){ useSkill("storm"); }));
+    var vipUnlocked = hasKhoiVipGift();
+    var vipSt = vipActive()
+      ? {text:"🌈 Đang chạy · còn " + vipLeft() + "s", usable:false}
+      : specialState(vipUnlocked, "vip");
+    var vipCard = pick("👑", "Hào Quang Cầu Vồng VIP",
+      vipUnlocked ? "🎁 Quà của Khôi" : "🎁 Quà riêng của Khôi",
+      "thành tích 2.000 lượt + 1.000.000 điểm · kéo +20%, cá kéo yếu đi 40% trong "
+        + (vipDur()/1000) + "s, hồi " + (vipCd()/1000) + "s",
+      vipSt ? vipSt.text : "🔒 Chỉ đúng tên/máy của Khôi",
+      !!(vipSt && vipSt.usable), function(){ useSkill("vip"); });
+    vipCard.classList.add("vipSkill");
+    grid.appendChild(vipCard);
     wrap.innerHTML = "";
     wrap.appendChild(grid);
   }
@@ -2093,6 +2220,18 @@
       tone(330, .55, "sawtooth", .16, 0, 1320); tone(660, .5, "triangle", .14, .12, 1760);
       if (navigator.vibrate) navigator.vibrate([50,40,50]);
       updateReelBar();
+    } else if (k === "vip"){
+      if (!hasKhoiVipGift()) return;
+      skillCdUntil.vip = performance.now() + vipCd();
+      vipUntil = performance.now() + vipDur();
+      setStatus("👑 HÀO QUANG CẦU VỒNG VIP của Khôi! Kéo mau!", "boss");
+      hint.textContent = "🌈 Kéo +20% · cá yếu đi 40% · 6s";
+      splash(.3); ripple(bobber.x, bobber.y+6, true);
+      splashDrops(bobber.x, bobber.y, 18);
+      tone(784, .28, "triangle", .18, 0, 1175);
+      tone(1047, .32, "triangle", .16, .12, 1568);
+      tone(1319, .36, "sine", .14, .24, 2093);
+      if (navigator.vibrate) navigator.vibrate([35,35,35]);
     } else return;
     skillRenderKey = "";
     renderSkills();
@@ -2152,6 +2291,7 @@
           if (score >= rod.price){
             score -= rod.price;
             $("score").textContent = score;
+            refreshHonorAndSkills(); /* tiêu điểm không làm mất mốc/quà VIP */
             ownedRods[rod.id] = true;
             chosenRod[currentMap] = rod;
             selected.rod = rod;
@@ -3626,6 +3766,7 @@
     }
     var drainMul = stunned ? 0 : 1;
     if (now < weakenUntil) drainMul *= .45;
+    if (vipActive()) drainMul *= .6; /* VIP: cá kéo yếu đi 40% trong 6 giây */
     if (bossSkill && BOSS_SKILLS[bossSkill] && !stunned) drainMul *= BOSS_SKILLS[bossSkill].drain;
     var tierNow = fishTier(currentFish);
     drainMul *= 1 + (tierNow - 1) * .09;             /* cá cấp cao kéo khỏe, lặn sâu hơn */
@@ -3761,10 +3902,10 @@
       tone(1568, .12, "triangle", .12, .18); tone(2093, .18, "triangle", .1, .3);
     }
     caught += bunch; counts[f.id] += bunch;
-    renderSkills();
     if (!released && size > bestSize){ bestSize = size; bestName = f.name; }
     $("score").textContent = score;
     $("caughtCount").textContent = caught;
+    refreshHonorAndSkills(); /* chạm mốc điểm là huy hiệu/quà cập nhật ngay */
     var newLevel = Math.max(level, levelFor(caught));
     if (newLevel > level){
       level = newLevel;
@@ -4001,7 +4142,9 @@
     }
     else if (state === "bite") startReel();
     else if (state === "reeling"){
-      reel += selected.rod.gain * pullMul() * bossGainMul() * (selected.hook ? selected.hook.gainMul : 1);
+      reel += selected.rod.gain * pullMul() * bossGainMul()
+        * (selected.hook ? selected.hook.gainMul : 1)
+        * (vipActive() ? 1.2 : 1); /* VIP: kéo khỏe hơn 20% trong 6 giây */
       rodBend = Math.min(1, rodBend + .55); drawRod(); reelSnd();
       if (navigator.vibrate) navigator.vibrate(18);
       updateReelBar();
