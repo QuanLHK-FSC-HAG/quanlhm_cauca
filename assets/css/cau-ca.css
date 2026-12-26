@@ -126,12 +126,9 @@
   .boardSection.guest .boardRow{background:rgba(0,150,214,.07);border-color:rgba(0,150,214,.30)}
   .boardSection.guest .boardRow.me{border-color:var(--orange);background:rgba(242,101,34,.14)}
   .boardSection.guest .bScore{color:var(--blue)}
-  .boardSection.honor .boardRow{background:rgba(255,210,63,.16);border-color:rgba(217,154,6,.55)}
   .boardRow .pBadge{font-size:.74rem;font-weight:800;color:#fff;background:#c2410c;
     border-radius:999px;padding:3px 10px;line-height:1.25}
   .boardRow .pBadge.points{background:#15803d}
-  .boardSection.honor .pBadge{background:#b45309}
-  .boardSection.honor .pBadge.points{background:#15803d}
   .honorBadgeInner{transform-box:fill-box;transform-origin:center;animation:honorPulse 1.8s ease-in-out infinite}
   @keyframes honorPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
   @media (prefers-reduced-motion: reduce){ .honorBadgeInner{animation:none} }

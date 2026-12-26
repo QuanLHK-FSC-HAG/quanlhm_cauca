@@ -95,35 +95,15 @@ document.body.classList.add("noEnv");
     <div id="dashboard" hidden>
       <!-- NOTE BẢNG XẾP HẠNG: tách riêng người chơi có tên và Khách
            chưa đặt tên; không gộp theo tên (cùng tên nhiều lượt/đổi
-           tên/hai thiết bị vẫn mỗi dòng riêng). Vinh danh đã duyệt:
-           Nguyễn Hồng Xuân Khôi giữ mốc lượt thứ 1.000, thêm mốc
-           tổng 2.000 lượt và 1.000.000 điểm; các mốc lượt/điểm sau
-           vẫn tiếp tục hiện trong thống kê. -->
+           tên/hai thiết bị vẫn mỗi dòng riêng). Không có mục chữ
+           vinh danh dài: mốc lượt/mốc điểm chỉ là thẻ nhỏ cạnh tên,
+           huy hiệu trên áo và kỹ năng VIP riêng của Khôi giữ nguyên. -->
       <div class="globalBoardWrap">
         <h2>🏆 Bảng xếp hạng</h2>
         <p class="boardRule">👤 Người chơi có tên · 👋 Khách chưa đặt tên — xếp hai bảng riêng, mỗi máy một dòng</p>
         <div class="dashSummary globalSummary" id="globalSummary" aria-live="polite"></div>
         <div id="globalBoard" aria-live="polite">
-          <section class="boardSection honor">
-            <h3 class="boardTitle">🏅 Vinh danh đặc biệt</h3>
-            <div class="boardList">
-              <div class="boardRow">
-                <span class="rank">🎉</span>
-                <div class="who">
-                  <div class="bName"><span>Nguyễn Hồng Xuân Khôi</span><span class="pBadge">Lượt chơi thứ 1.000</span></div>
-                  <p class="bStats">Đầu bảng xếp hạng</p>
-                </div>
-              </div>
-              <div class="boardRow">
-                <span class="rank">🎉</span>
-                <div class="who">
-                  <div class="bName"><span>Nguyễn Hồng Xuân Khôi</span><span class="pBadge">Mốc tổng 2.000 lượt</span><span class="pBadge points">1.000.000 điểm</span></div>
-                  <p class="bStats">Vinh danh đã duyệt · 🎁 Kỹ năng VIP riêng · Đầu bảng xếp hạng</p>
-                </div>
-              </div>
-            </div>
-            <p class="boardMsg loading">⏳ Đang tải bảng xếp hạng…</p>
-          </section>
+          <p class="boardMsg loading">⏳ Đang tải bảng xếp hạng…</p>
           <section class="boardSection"><h3 class="boardTitle">👤 Người chơi có tên</h3></section>
           <section class="boardSection guest"><h3 class="boardTitle">👋 Khách chưa đặt tên</h3></section>
         </div>

@@ -521,6 +521,8 @@
   var SAVE_KEY = "ao-vuon-nha-nguoi-choi-v1";
   var playerName = "Khách";
   var bestScore = 0; /* điểm cao nhất từng đạt: mốc vinh danh không mất khi tiêu điểm */
+  var mocDiemGiu = 0; /* mốc điểm độc quyền đang giữ (người đầu tiên chạm mốc) */
+  var bangChungSnapshot = null; /* danh sách bảng chung gần nhất, để xét người đầu tiên */
   var releasedCount = 0, keptSmallCount = 0; /* cá nhỏ đã thả / đã lấy */
   var saveStore = { current: "khách", profiles: {} };
   var saveOk = true, saveReady = false;
@@ -532,7 +534,7 @@
   }
   function num(v){ v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
   function freshProfile(name){
-    return { name: cleanName(name), score: 0, bestScore: 0, caught: 0, bestSize: 0, bestName: "", released: 0, keptSmall: 0,
+    return { name: cleanName(name), score: 0, bestScore: 0, mocDiemGiu: 0, caught: 0, bestSize: 0, bestName: "", released: 0, keptSmall: 0,
       counts: {}, unlockedMaps: {ao:true, song:true, rung:true, sen:false, world:false, cloud:false,
         xuan:true, ha:false, thu:false, dong:false, event:false},
       ownedRods: {"ao-tre":true, "sen-hong":true, "world-bien":true, "event-cauvong":true, "cloud-trang":true},
@@ -548,6 +550,7 @@
     Object.keys(RODS_BY_MAP).forEach(function(m){ chosenRodIds[m] = chosenRod[m].id; });
     return { name: playerName, score: score,
       bestScore: Math.max(num(bestScore), num(score)),
+      mocDiemGiu: num(mocDiemGiu),
       caught: caught, level: level, released: releasedCount, keptSmall: keptSmallCount,
       bestSize: bestSize, bestName: bestName, counts: counts,
       unlockedMaps: unlockedMaps, ownedRods: ownedRods,
@@ -642,6 +645,9 @@
         var total = 0;
         (data.nguoiChoi || []).forEach(function(p){ total += num(p.luotChoi); });
         setPubPlays(total);
+        bangChungSnapshot = data.nguoiChoi || [];
+        refreshHonorAndSkills(); /* có bảng chung rồi thì xét mốc độc quyền */
+        ghiNhanCacMocDiem(bangChungSnapshot); /* khóa người chạm mốc đầu tiên */
       })
       .catch(function(){
         pubPlaysRetry++;
@@ -777,8 +783,6 @@
   }
   function boardMessage(text, kind, showRetry){
     var board = $("globalBoard"); board.innerHTML = "";
-    /* Vinh danh đã duyệt luôn hiện, kể cả khi bảng chung đang tải/lỗi mạng */
-    board.appendChild(taoMucVinhDanhDaDuyet(null).section);
     var p = document.createElement("p");
     p.className = "boardMsg" + (kind ? " " + kind : "");
     p.textContent = text;
@@ -806,11 +810,10 @@
       if (card) card.scrollTop = 0;
     }
   }
-  /* Vinh danh đã duyệt cho Nguyễn Hồng Xuân Khôi: giữ mốc lượt
-     thứ 1.000, thêm mốc tổng 2.000 lượt + 1.000.000 điểm và quà
-     kỹ năng VIP riêng. Database chỉ lưu tổng theo máy, không lưu
-     thứ tự từng lượt, nên mốc tổng 2.000 là vinh danh được duyệt
-     chứ không khẳng định truy được chính xác lượt thứ 2.000.
+  /* Nguyễn Hồng Xuân Khôi: mốc tổng 2.000 lượt + 1.000.000 điểm
+     và quà kỹ năng VIP riêng. Không ghi mục chữ vinh danh dài
+     trong Thống kê — chỉ kiểm tra giá trị, đạt mốc nào thì gắn
+     huy hiệu mốc đó trên áo (và thẻ nhỏ cạnh tên trên bảng).
      Trên bảng chung Khôi đang dùng tên ngắn “Xuân khôi”; nhận cả
      tên ngắn lẫn họ tên đầy đủ. Huy hiệu/quà VIP chỉ mở khi hồ sơ
      trên máy này cũng đúng của Khôi (đã có 624 lượt hoặc từng
@@ -834,6 +837,124 @@
   var khoiVipGift = false; /* nhớ sẵn để vòng kéo cá không xử lý tên mỗi khung hình */
   function hasKhoiVipGift(){ return khoiVipGift; }
   function vipStatusNote(){ return hasKhoiVipGift() ? " · 👑 VIP sẵn sàng" : ""; }
+  /* Huy hiệu/thẻ mốc điểm là ĐỘC QUYỀN người đầu tiên chạm mốc:
+     mốc 1.000.000 chỉ Khôi có (người thứ hai đạt 1 triệu không
+     có thẻ 1M); mốc 2.000.000, 3.000.000… ai chạm đầu tiên thì
+     giữ thẻ mốc đó, người thứ hai đạt cùng mốc không có và cũng
+     không làm người đầu tiên mất thẻ. Lên mốc cao hơn mà mình là
+     người đầu tiên thì huy hiệu áo đổi sang mốc mới, bỏ mốc cũ;
+     tiêu điểm xuống dưới mốc vẫn giữ thẻ/huy hiệu đã giữ.
+     Xét "đầu tiên" bằng bảng chung: dòng đạt mốc có capNhatLanCuoi
+     sớm nhất là người chạm trước; thấy rồi thì khóa lại trên máy
+     này (mocDiemDauTien) để người đầu tiên chơi tiếp, cập nhật
+     giờ mới, cũng không bị người thứ hai lấy mất thẻ. */
+  var MOC_DIEM_DAU_TIEN_KEY = "cau-ca-moc-diem-dau-tien-v1";
+  var mocDiemDauTien = (function(){
+    try {
+      var raw = localStorage.getItem(MOC_DIEM_DAU_TIEN_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      return data && typeof data === "object" ? data : {};
+    } catch(e){ return {}; }
+  })();
+  function luuMocDiemDauTien(){
+    try { localStorage.setItem(MOC_DIEM_DAU_TIEN_KEY,
+      JSON.stringify(mocDiemDauTien)); } catch(e){}
+  }
+  function ghiNhanMocDiem(moc, p){
+    if (moc < 2000000 || mocDiemDauTien[moc] || !p) return;
+    mocDiemDauTien[moc] = { ten: cleanName(p.ten),
+      tongCa: num(p.tongCa), luotChoi: num(p.luotChoi) };
+    luuMocDiemDauTien();
+  }
+  function thoiGianCapNhat(p){
+    var t = Date.parse(p && p.capNhatLanCuoi || "");
+    return isFinite(t) ? t : Infinity;
+  }
+  function soSanhChamMocTruoc(a, b){
+    return thoiGianCapNhat(a) - thoiGianCapNhat(b)
+      || num(b.diem) - num(a.diem)
+      || num(b.tongCa) - num(a.tongCa)
+      || num(b.luotChoi) - num(a.luotChoi);
+  }
+  /* Dòng giữ thẻ của một mốc (2M trở lên) trong danh sách bảng
+     chung; null nếu chưa ai đạt mốc. Đã khóa người đầu tiên thì
+     trả đúng dòng của người đó kể cả khi họ đã tiêu điểm xuống
+     dưới mốc; chưa khóa thì người đạt mốc cập nhật sớm nhất
+     thắng và được khóa ngay. */
+  function dongThangMocDiem(moc, list){
+    if (!Array.isArray(list)) return null;
+    var rec = mocDiemDauTien[moc];
+    if (rec){
+      var cungTen = list.filter(function(p){
+        return nameKey(cleanName(p.ten)) === nameKey(rec.ten);
+      });
+      if (cungTen.length){
+        var khop = cungTen.filter(function(p){
+          return num(p.tongCa) >= num(rec.tongCa)
+            && num(p.luotChoi) >= num(rec.luotChoi);
+        }).sort(function(a, b){
+          return (num(a.tongCa) - num(rec.tongCa))
+              + (num(a.luotChoi) - num(rec.luotChoi))
+            - ((num(b.tongCa) - num(rec.tongCa))
+              + (num(b.luotChoi) - num(rec.luotChoi)))
+            || soSanhChamMocTruoc(a, b);
+        });
+        return khop[0] || cungTen.slice().sort(soSanhChamMocTruoc)[0];
+      }
+    }
+    var datMoc = list.filter(function(p){ return num(p.diem) >= moc; });
+    if (!datMoc.length) return null;
+    var thang = datMoc.slice().sort(soSanhChamMocTruoc)[0];
+    mocDiemDauTien[moc] = { ten: cleanName(thang.ten),
+      tongCa: num(thang.tongCa), luotChoi: num(thang.luotChoi) };
+    luuMocDiemDauTien();
+    return thang;
+  }
+  function ghiNhanCacMocDiem(list){
+    if (!Array.isArray(list)) return;
+    var maxMoc = 0;
+    list.forEach(function(p){
+      maxMoc = Math.max(maxMoc,
+        Math.floor(num(p.diem) / 1000000) * 1000000);
+    });
+    for (var moc = 2000000; moc <= maxMoc; moc += 1000000)
+      dongThangMocDiem(moc, list);
+  }
+  function laDongCuaMinh(p){
+    return nameKey(cleanName(p.ten)) === nameKey(tenHienThi(playerName))
+      && num(p.tongCa) <= num(typeof caught === "number" ? caught : 0)
+      && num(p.luotChoi) <= num(typeof plays === "number" ? plays : 0);
+  }
+  function xetMocDiemDocQuyen(khoi){
+    if (khoi) mocDiemGiu = Math.max(mocDiemGiu, 1000000);
+    var ungVien = Math.floor(num(bestScore) / 1000000) * 1000000;
+    if (ungVien > mocDiemGiu && ungVien >= 2000000
+        && Array.isArray(bangChungSnapshot)){
+      var rec = mocDiemDauTien[ungVien];
+      var datMoc = bangChungSnapshot.filter(function(p){
+        return num(p.diem) >= ungVien;
+      });
+      var somNhat = datMoc.slice().sort(soSanhChamMocTruoc)[0];
+      var nguoiKhacDatMoc = datMoc.some(function(p){
+        return !laDongCuaMinh(p);
+      });
+      /* Chưa ai khác đạt mốc, hoặc dòng của mình chạm mốc sớm
+         nhất, hoặc đã khóa sẵn tên mình cho mốc này: mình là
+         người đầu tiên. Người thứ hai chạm cùng mốc sau đó
+         không lấy được thẻ này nữa. */
+      if (!nguoiKhacDatMoc
+          || (somNhat && laDongCuaMinh(somNhat))
+          || (rec && nameKey(rec.ten) === nameKey(tenHienThi(playerName)))){
+        mocDiemGiu = ungVien;
+        ghiNhanMocDiem(ungVien, { ten: tenHienThi(playerName),
+          tongCa: num(typeof caught === "number" ? caught : 0),
+          luotChoi: num(typeof plays === "number" ? plays : 0) });
+      }
+    }
+    /* Thẻ vừa giữ được lưu cùng lần lưu tiến độ kế tiếp (câu cá,
+       rời trang…) — không lưu ngay tại đây để tránh ghi đè hồ sơ
+       đang nạp dở trong applyProfile. */
+  }
   function updateHonorBadge(){
     if (typeof score === "number")
       bestScore = Math.max(num(bestScore), num(score));
@@ -841,8 +962,8 @@
     var khoi = khoiVipGift;
     var mocLuot = Math.floor(num(typeof plays === "number" ? plays : 0) / 1000) * 1000;
     if (khoi) mocLuot = Math.max(2000, mocLuot);
-    var mocDiem = Math.floor(num(bestScore) / 1000000) * 1000000;
-    if (khoi) mocDiem = Math.max(1000000, mocDiem);
+    xetMocDiemDocQuyen(khoi);
+    var mocDiem = num(mocDiemGiu);
 
     var badge = $("honorBadge1000");
     if (badge){
@@ -871,55 +992,6 @@
       renderSkills();
     }
   }
-  function taoHangVinhDanh(wrap, ten, badges, statsText, diem){
-    var row = document.createElement("div"); row.className = "boardRow";
-    var icon = document.createElement("span"); icon.className = "rank";
-    icon.textContent = "🎉"; row.appendChild(icon);
-    var who = document.createElement("div"); who.className = "who";
-    var nm = document.createElement("div"); nm.className = "bName";
-    var nmText = document.createElement("span");
-    nmText.textContent = ten;
-    nm.appendChild(nmText);
-    (Array.isArray(badges) ? badges : [badges]).forEach(function(badgeText){
-      var badge = document.createElement("span");
-      badge.className = "pBadge"
-        + (String(badgeText).indexOf("điểm") >= 0 ? " points" : "");
-      badge.textContent = badgeText;
-      nm.appendChild(badge);
-    });
-    who.appendChild(nm);
-    var stats = document.createElement("p"); stats.className = "bStats";
-    stats.textContent = statsText;
-    who.appendChild(stats);
-    row.appendChild(who);
-    if (diem != null){
-      var sc = document.createElement("span"); sc.className = "bScore";
-      sc.textContent = "⭐ " + fmtSo(diem);
-      row.appendChild(sc);
-    }
-    wrap.appendChild(row);
-  }
-  function taoMucVinhDanhDaDuyet(khoi){
-    var section = document.createElement("section");
-    section.className = "boardSection honor";
-    var h = document.createElement("h3"); h.className = "boardTitle";
-    h.textContent = "🏅 Vinh danh đặc biệt";
-    section.appendChild(h);
-    var wrap = document.createElement("div"); wrap.className = "boardList";
-    taoHangVinhDanh(wrap, TEN_VINH_DANH, "Lượt chơi thứ 1.000",
-      khoi ? "Đầu bảng xếp hạng · 🎮 " + fmtSo(khoi.luotChoi)
-          + " lượt · 🐟 " + fmtSo(khoi.tongCa) + " cá"
-        : "Đầu bảng xếp hạng",
-      null);
-    taoHangVinhDanh(wrap, TEN_VINH_DANH,
-      ["Mốc tổng 2.000 lượt", "1.000.000 điểm"],
-      khoi ? "Vinh danh đã duyệt · 🎁 Kỹ năng VIP riêng · 🎮 "
-          + fmtSo(khoi.luotChoi) + " lượt · 🐟 " + fmtSo(khoi.tongCa) + " cá"
-        : "Vinh danh đã duyệt · 🎁 Kỹ năng VIP riêng · Đầu bảng xếp hạng",
-      khoi ? khoi.diem : null);
-    section.appendChild(wrap);
-    return { section: section, wrap: wrap };
-  }
   /* Khách = chưa đặt tên: "Khách" hoặc "Khách •••123" (số cuối IP).
      Mọi tên khác là người chơi có tên rõ ràng. */
   function laKhach(ten){
@@ -937,12 +1009,36 @@
     if (n < 1000) return "";
     return "🏅 " + fmtSo(Math.floor(n / 1000) * 1000) + " lượt";
   }
-  function mocDiemChoi(diem){
-    var n = num(diem);
-    if (n < 1000000) return "";
-    return "⭐ " + fmtSo(Math.floor(n / 1000000) * 1000000) + " điểm";
+  /* Thẻ mốc điểm trên bảng chung: chỉ người đầu tiên chạm mốc
+     mới có thẻ. Mốc 1.000.000 chỉ dòng của Khôi (Khôi lên mốc
+     cao hơn mà không phải người đầu tiên ở mốc đó thì vẫn giữ
+     thẻ 1M). Từ 2.000.000 trở lên thẻ thuộc về dongThangMocDiem:
+     người thứ hai chạm cùng mốc không có thẻ, người đầu tiên
+     không mất thẻ — kể cả khi đã tiêu điểm xuống dưới mốc. */
+  function mocDiemChoi(p, list){
+    if (!p || !Array.isArray(list)) return "";
+    var mocs = {}, moc;
+    Object.keys(mocDiemDauTien).forEach(function(k){
+      moc = num(k);
+      if (moc >= 2000000) mocs[moc] = true;
+    });
+    for (moc = 2000000;
+         moc <= Math.floor(num(p.diem) / 1000000) * 1000000;
+         moc += 1000000)
+      mocs[moc] = true;
+    var ds = Object.keys(mocs).map(Number)
+      .sort(function(a, b){ return b - a; });
+    for (var i = 0; i < ds.length; i++)
+      if (dongThangMocDiem(ds[i], list) === p)
+        return "⭐ " + fmtSo(ds[i]) + " điểm";
+    if (laTenVinhDanh(p.ten) && num(p.diem) >= 1000000)
+      return "⭐ " + fmtSo(1000000) + " điểm";
+    return "";
   }
   function renderGlobalBoard(list, total){
+    bangChungSnapshot = list;
+    refreshHonorAndSkills(); /* xét huy hiệu áo với bảng mới nhất */
+    ghiNhanCacMocDiem(list); /* khóa người chạm mốc điểm đầu tiên */
     /* Tổng toàn hệ thống tính từ chính dữ liệu bảng xếp hạng trả về */
     var totalPlays = 0, totalFish = 0;
     list.forEach(function(p){ totalPlays += num(p.luotChoi); totalFish += num(p.tongCa); });
@@ -1007,7 +1103,7 @@
             mocBadge.className = "pBadge";
             mocBadge.textContent = moc; nm.appendChild(mocBadge);
           }
-          var mocDiem = mocDiemChoi(p.diem);
+          var mocDiem = mocDiemChoi(p, list);
           if (mocDiem){
             var mocDiemBadge = document.createElement("span");
             mocDiemBadge.className = "pBadge points";
@@ -1034,42 +1130,6 @@
       }
       board.appendChild(section);
     }
-    /* Vinh danh đặc biệt + các mốc tiếp theo.
-       Khôi giữ lượt thứ 1.000 và được duyệt thêm mốc tổng
-       2.000 lượt + 1.000.000 điểm. Database chỉ lưu tổng từng
-       máy, không lưu thứ tự từng lượt, nên không khẳng định
-       truy được chính xác lượt tổng thứ 2.000. Sau này ai tự
-       chơi tới mỗi 1.000 lượt hoặc mỗi 1.000.000 điểm cũng
-       được vinh danh thêm; mỗi dòng máy vẫn riêng, không gộp. */
-    (function renderVinhDanh(){
-      var khoi = list.filter(function(p){ return laTenVinhDanh(p.ten); })
-        .sort(function(a, b){ return num(b.diem) - num(a.diem); })[0];
-      var muc = taoMucVinhDanhDaDuyet(khoi || null);
-      var datMocLuot = list.filter(function(p){ return num(p.luotChoi) >= 1000; })
-        .sort(function(a, b){ return num(b.luotChoi) - num(a.luotChoi); });
-      datMocLuot.slice(0, 20).forEach(function(p){
-        taoHangVinhDanh(muc.wrap, cleanName(p.ten), mocLuotChoi(p.luotChoi),
-          "🎮 " + fmtSo(p.luotChoi) + " lượt · 🐟 " + fmtSo(p.tongCa) + " cá",
-          p.diem);
-      });
-      var datMocDiem = list.filter(function(p){ return num(p.diem) >= 1000000; })
-        .sort(function(a, b){ return num(b.diem) - num(a.diem); });
-      datMocDiem.slice(0, 20).forEach(function(p){
-        /* Mốc 1.000.000 của Khôi đã nằm trong hàng vinh danh đã duyệt */
-        if (laTenVinhDanh(p.ten)
-            && Math.floor(num(p.diem) / 1000000) * 1000000 === 1000000) return;
-        taoHangVinhDanh(muc.wrap, cleanName(p.ten), mocDiemChoi(p.diem),
-          "🎮 " + fmtSo(p.luotChoi) + " lượt · 🐟 " + fmtSo(p.tongCa) + " cá",
-          p.diem);
-      });
-      var mocTiep = (Math.floor(totalPlays / 1000) + 1) * 1000;
-      var progress = document.createElement("p"); progress.className = "boardMsg";
-      progress.textContent = "🎮 Tổng " + fmtSo(totalPlays)
-        + " lượt — mốc tổng " + fmtSo(mocTiep)
-        + " lượt đang chờ 🎣";
-      muc.section.appendChild(progress);
-      board.appendChild(muc.section);
-    })();
     renderBang("👤 Người chơi có tên", coTen, false,
       "Chưa có ai đặt tên — đặt tên rồi câu cá nhé! 🎣");
     renderBang("👋 Khách chưa đặt tên", khach, true,
@@ -1143,6 +1203,7 @@
     playerName = cleanName(p.name);
     score = num(p.score);
     bestScore = Math.max(num(p.bestScore), score);
+    mocDiemGiu = num(p.mocDiemGiu);
     caught = num(p.caught);
     releasedCount = num(p.released); keptSmallCount = num(p.keptSmall);
     bestSize = num(p.bestSize); bestName = String(p.bestName || "");
