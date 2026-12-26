@@ -1127,6 +1127,7 @@
     document.querySelector(".sceneWrap").appendChild(panel);
     panel.querySelector("#sharedPullBtn").addEventListener("click", function () {
       if (!shared) return;
+      if (window.__fishGame && window.__fishGame.nameLocked) return;
       if (room && room.host) sharedTap(1);
       else {
         shared.pendingTaps = (shared.pendingTaps || 0) + 1;
@@ -1218,6 +1219,10 @@
   }
   function startShared() {
     if (!room) return;
+    if (window.__fishGame && window.__fishGame.nameLocked) {
+      msg("👤 Nhập tên để câu tiếp");
+      return;
+    }
     if (!room.host) {
       msg("🐊 Chỉ người giữ phòng mới gọi Cá Sấu Hỏa Tiễn được. Nhờ bạn 👑 bấm nút này nhé!");
       return;

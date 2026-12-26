@@ -21,6 +21,7 @@
     get score(){ return score; },
     get level(){ return level; },
     get map(){ return currentMap; },
+    get nameLocked(){ return khachBiKhoaTen(); },
     /* Phòng chơi cộng điểm cá câu chung qua móc này (lưu + bảng chung như thường) */
     addScore: function(pts, goldGain, msg){
       pts = Math.round(Number(pts) || 0);
@@ -647,6 +648,7 @@
         setPubPlays(total);
         bangChungSnapshot = data.nguoiChoi || [];
         refreshHonorAndSkills(); /* có bảng chung rồi thì xét mốc độc quyền */
+        capNhatKhoaTenKhach();
         ghiNhanCacMocDiem(bangChungSnapshot); /* khóa người chạm mốc đầu tiên */
       })
       .catch(function(){
@@ -961,19 +963,26 @@
     khoiVipGift = dungMayKhoi();
     var khoi = khoiVipGift;
     var mocLuot = Math.floor(num(typeof plays === "number" ? plays : 0) / 1000) * 1000;
-    if (khoi) mocLuot = Math.max(2000, mocLuot);
+    /* Khôi giữ CẢ HAI mốc tổng 1.000 + 2.000 lượt (không xét lượt
+       cá nhân 624 của Khôi); người khác tự chơi tới mốc nào thì
+       hiện mốc đó và mốc ngay trước. */
+    var mocLuotAo = khoi ? [1000, 2000]
+      : mocLuot >= 2000 ? [mocLuot - 1000, mocLuot]
+      : mocLuot >= 1000 ? [1000] : [];
     xetMocDiemDocQuyen(khoi);
     var mocDiem = num(mocDiemGiu);
 
-    var badge = $("honorBadge1000");
-    if (badge){
-      badge.style.display = mocLuot >= 1000 ? "" : "none";
-      var text = $("honorBadgeText");
-      if (text && mocLuot >= 1000) text.textContent = fmtSo(mocLuot);
-      var title = $("honorBadgeTitle");
-      if (title && mocLuot >= 1000)
-        title.textContent = "Vinh danh mốc " + fmtSo(mocLuot) + " lượt";
-    }
+    [1, 2].forEach(function(i){
+      var moc = mocLuotAo[i - 1];
+      var badge = $("honorPlayBadge" + i);
+      if (!badge) return;
+      badge.style.display = moc ? "" : "none";
+      if (!moc) return;
+      var text = $("honorPlayBadge" + i + "Text");
+      if (text) text.textContent = fmtSo(moc);
+      var title = $("honorPlayBadge" + i + "Title");
+      if (title) title.textContent = "🎮 " + fmtSo(moc) + " lượt";
+    });
     var pointsBadge = $("honorPointsBadge");
     if (pointsBadge){
       pointsBadge.style.display = mocDiem >= 1000000 ? "" : "none";
@@ -999,15 +1008,60 @@
     return n === "Khách" || /^Khách\s*•••/.test(n);
   }
   function fmtSo(n){ return num(n).toLocaleString("vi-VN"); }
-  /* Mốc lượt chơi của từng dòng: cứ mỗi 1.000 lượt là một mốc
-     (1.000 rồi 2.000, 3.000…) thì gắn huy hiệu cạnh tên để biết
-     ai đã tới mốc nào. Database chỉ lưu tổng lượt của từng máy,
-     không lưu thứ tự từng lượt, nên vinh danh theo mốc mỗi người
-     đạt được, không truy lại lượt thứ 1.000 của toàn game. */
-  function mocLuotChoi(luot){
-    var n = num(luot);
-    if (n < 1000) return "";
-    return "🏅 " + fmtSo(Math.floor(n / 1000) * 1000) + " lượt";
+  /* Thẻ mốc lượt cạnh tên: Khôi giữ cả hai mốc TỔNG 1.000 và
+     2.000 lượt của game (lượt cá nhân của Khôi là 624 nên không
+     xét theo dòng) — gắn lại đủ hai thẻ nhỏ, không chữ dài.
+     Người khác tự chơi tới mỗi 1.000 lượt thì có thẻ mốc đó. */
+  function theMocLuot(p){
+    if (laTenVinhDanh(p.ten))
+      return ["🎮 " + fmtSo(1000) + " lượt",
+              "🎮 " + fmtSo(2000) + " lượt"];
+    var n = num(p.luotChoi);
+    if (n < 1000) return [];
+    return ["🎮 " + fmtSo(Math.floor(n / 1000) * 1000) + " lượt"];
+  }
+  /* Khách đủ điểm vào Top 10 (từ điểm hạng 10 bảng có tên trở
+     lên, theo bảng chung thật) thì phải nhập tên mới câu tiếp.
+     Chưa tải được bảng chung thì chưa khóa. */
+  function diemVaoTop10(){
+    if (!Array.isArray(bangChungSnapshot)) return null;
+    var coTen = bangChungSnapshot.filter(function(p){ return !laKhach(p.ten); })
+      .sort(function(a, b){ return num(b.diem) - num(a.diem); });
+    if (coTen.length < 10) return 1;
+    return Math.max(1, num(coTen[9].diem));
+  }
+  function khachBiKhoaTen(){
+    if (playerName !== "Khách" || num(score) <= 0) return false;
+    var moc = diemVaoTop10();
+    return moc !== null && num(score) >= moc;
+  }
+  var khoaTenDangHien = false;
+  function capNhatKhoaTenKhach(){
+    var khoa = khachBiKhoaTen();
+    if (typeof btn !== "undefined" && btn && typeof state !== "undefined"){
+      if (khoa && state === "idle"){
+        btn.disabled = false;
+        btn.className = "nameLocked";
+        btn.textContent = "👤 Nhập tên để câu tiếp";
+        setStatus("🏆 Top 10 · 👤 Nhập tên");
+        hint.textContent = "";
+      } else if (!khoa && khoaTenDangHien && state === "idle"){
+        btn.disabled = false;
+        btn.className = "";
+        btn.textContent = "🎣 Thả câu!";
+      }
+    }
+    khoaTenDangHien = khoa;
+    return khoa;
+  }
+  function moNhapTenKhach(){
+    capNhatKhoaTenKhach();
+    openPopup("popPlayer");
+    setDashboardOpen(false);
+    setTimeout(function(){
+      var input = $("playerName");
+      if (input){ input.focus(); input.select(); }
+    }, 60);
   }
   /* Thẻ mốc điểm trên bảng chung: chỉ người đầu tiên chạm mốc
      mới có thẻ. Mốc 1.000.000 chỉ dòng của Khôi (Khôi lên mốc
@@ -1038,6 +1092,7 @@
   function renderGlobalBoard(list, total){
     bangChungSnapshot = list;
     refreshHonorAndSkills(); /* xét huy hiệu áo với bảng mới nhất */
+    capNhatKhoaTenKhach();
     ghiNhanCacMocDiem(list); /* khóa người chạm mốc điểm đầu tiên */
     /* Tổng toàn hệ thống tính từ chính dữ liệu bảng xếp hạng trả về */
     var totalPlays = 0, totalFish = 0;
@@ -1067,11 +1122,11 @@
     });
     var board = $("globalBoard"); board.innerHTML = "";
     var medals = ["🥇", "🥈", "🥉"], meMarked = false;
-    function renderBang(title, rows, guest, emptyText){
+    function renderBang(title, rows, guest, emptyText, topN){
       var section = document.createElement("section");
       section.className = "boardSection" + (guest ? " guest" : "");
       var h = document.createElement("h3"); h.className = "boardTitle";
-      h.textContent = title + " · " + fmtSo(rows.length);
+      h.textContent = title + " · Top " + topN;
       section.appendChild(h);
       if (!rows.length){
         var empty = document.createElement("p"); empty.className = "boardMsg";
@@ -1079,12 +1134,13 @@
         section.appendChild(empty);
       } else {
         var wrap = document.createElement("div"); wrap.className = "boardList";
-        rows.slice(0, 50).forEach(function(p, idx){
+        rows.forEach(function(p, idx){
           var isMe = !meMarked && cleanName(p.ten) === tenHienThi(playerName)
             && num(p.diem) === num(score) && num(p.tongCa) === num(caught);
           if (isMe) meMarked = true;
           var row = document.createElement("div");
           row.className = "boardRow" + (isMe ? " me" : "");
+          if (idx >= topN) row.hidden = true; /* ngoài Top: bấm Hiện thêm mới thấy */
           var rank = document.createElement("span"); rank.className = "rank";
           rank.textContent = medals[idx] || ("#" + (idx + 1));
           row.appendChild(rank);
@@ -1097,12 +1153,11 @@
             var badge = document.createElement("span"); badge.className = "pBadge";
             badge.textContent = "BẠN"; nm.appendChild(badge);
           }
-          var moc = mocLuotChoi(p.luotChoi);
-          if (moc){
+          theMocLuot(p).forEach(function(moc){
             var mocBadge = document.createElement("span");
             mocBadge.className = "pBadge";
             mocBadge.textContent = moc; nm.appendChild(mocBadge);
-          }
+          });
           var mocDiem = mocDiemChoi(p, list);
           if (mocDiem){
             var mocDiemBadge = document.createElement("span");
@@ -1122,37 +1177,39 @@
           wrap.appendChild(row);
         });
         section.appendChild(wrap);
-        if (rows.length > 50){
-          var more = document.createElement("p"); more.className = "boardMsg";
-          more.textContent = "… +" + fmtSo(rows.length - 50) + " 👥";
-          section.appendChild(more);
+        if (rows.length > topN){
+          /* Mặc định chỉ Top; bấm Hiện thêm mới mở phần còn lại */
+          var moreBtn = document.createElement("button");
+          moreBtn.type = "button";
+          moreBtn.className = "miniBtn boardMoreBtn";
+          moreBtn.setAttribute("aria-expanded", "false");
+          var moreLabel = "Hiện thêm +" + fmtSo(rows.length - topN) + " 👥";
+          moreBtn.textContent = moreLabel;
+          moreBtn.addEventListener("click", function(){
+            var open = moreBtn.getAttribute("aria-expanded") !== "true";
+            moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            moreBtn.textContent = open ? "Thu gọn" : moreLabel;
+            wrap.querySelectorAll(".boardRow").forEach(function(r, i){
+              if (i >= topN) r.hidden = !open;
+            });
+          });
+          section.appendChild(moreBtn);
         }
       }
       board.appendChild(section);
     }
-    renderBang("👤 Người chơi có tên", coTen, false,
-      "Chưa có ai đặt tên — đặt tên rồi câu cá nhé! 🎣");
-    renderBang("👋 Khách chưa đặt tên", khach, true,
-      "Chưa có khách nào — câu cá đầu tiên nhé! 🎣");
-    var note = $("boardNote"), t = new Date();
-    if (note) note.textContent = "🌐 "
-      + ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2)
-      + ":" + ("0" + t.getSeconds()).slice(-2);
+    renderBang("👤 Người chơi có tên", coTen, false, "—", 10);
+    renderBang("👋 Khách chưa đặt tên", khach, true, "—", 5);
   }
   function loadGlobalBoard(){
     if (!window.fetch){
-      boardMessage("📡 Chưa tải được bảng xếp hạng — không phải chỉ 1 máy.", "error", false);
+      boardMessage("📡 Chưa tải được", "error", false);
       return;
     }
     if (boardLoading){ boardReloadQueued = true; return; }
     if (boardRetryTimer){ clearTimeout(boardRetryTimer); boardRetryTimer = null; }
     boardLoading = true;
-    if (boardLoaded){
-      var note0 = $("boardNote");
-      if (note0) note0.textContent = "⏳ Đang tải lại…";
-    } else {
-      boardMessage("⏳ Đang tải bảng xếp hạng…", "loading", false);
-    }
+    if (!boardLoaded) boardMessage("⏳ Đang tải…", "loading", false);
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
     /* Thêm mốc thời gian để không bị trả bản bảng cũ trong bộ nhớ đệm */
@@ -1172,16 +1229,7 @@
       })
       .catch(function(){
         boardRetryCount++;
-        var retryText = boardRetryCount <= 8
-          ? " Đang tự thử lại… (" + boardRetryCount + ")"
-          : " Bấm 🔄 thử lại nhé.";
-        if (boardLoaded){
-          var note = $("boardNote");
-          if (note) note.textContent = "📡 Chưa tải lại được bảng xếp hạng." + retryText;
-        } else {
-          boardMessage("📡 Chưa tải được bảng xếp hạng — không phải chỉ 1 máy."
-            + retryText, "error", true);
-        }
+        if (!boardLoaded) boardMessage("📡 Chưa tải được", "error", true);
         /* Tự thử lại khi pop-up còn mở; đóng pop-up thì lần mở sau tự tải lại */
         if (boardRetryCount <= 8 && boardVisible()){
           boardRetryTimer = setTimeout(function(){
@@ -1295,6 +1343,7 @@
     currentMap = "__nap-ho-so__"; /* ép switchMap vẽ lại cảnh của map đã lưu */
     switchMap(map, true);
     renderMapTabs(); renderSkills(); renderLevelProgress(); renderCollectionLocks();
+    capNhatKhoaTenKhach();
     if (!$("dashboard").hidden) renderDashboard();
   }
   function switchToPlayer(name){
@@ -1313,6 +1362,10 @@
   }
   function saveNameAndProgress(){
     var typed = cleanName($("playerName").value);
+    if (typed === "Khách" && khachBiKhoaTen()){
+      moNhapTenKhach();
+      return;
+    }
     if (nameKey(typed) === nameKey(playerName)){
       playerName = typed; refreshHonorAndSkills(); saveProgress();
       setStatus("💾 " + playerName + vipStatusNote());
@@ -1329,6 +1382,7 @@
     delete saveStore.profiles[nameKey(playerName)];
     playerName = typed;
     refreshHonorAndSkills();
+    capNhatKhoaTenKhach(); /* có tên rồi: mở khóa câu ngay, điểm giữ nguyên */
     saveProgress();
     if (!$("dashboard").hidden) renderDashboard();
     setStatus("💾 Từ giờ tiến độ này lưu dưới tên " + playerName + " nhé!" + vipStatusNote());
@@ -3093,7 +3147,7 @@
     $("collectionTitle").textContent = look.title;
     setStatus(look.status);
     hint.textContent = SEASON_REWARD[map] ? "👑 Boss · " + SEASON_REWARD[map] + "⭐" : "";
-    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!";
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!"; capNhatKhoaTenKhach();
     placeFlyKid(map);
     if (!silent){
       tone(587, .12, "triangle", .15); tone(880, .16, "triangle", .15, .1);
@@ -3576,6 +3630,7 @@
 
   /* ---------- Luồng chơi ---------- */
   function cast(){
+    if (khachBiKhoaTen()){ moNhapTenKhach(); return; }
     state = "casting"; clearTimers(); countPlay();
     fishEvent("cast", { map: currentMap });
     enterFishingFocus(); /* quăng câu là cảnh tự mở rộng toàn khung */
@@ -3657,7 +3712,7 @@
     setStatus("🥀 Mồi hỏng rồi!" + (loss ? " −" + loss + "🪙" : ""));
     hint.textContent = "";
     hideTackle(); renderSkills();
-    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!";
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!"; capNhatKhoaTenKhach();
   }
   /* Thu mồi kịp lúc vòng sắp hết: mồi còn sống, không mất gold */
   function retrieveBait(){
@@ -3669,7 +3724,7 @@
     setStatus("🎣 Thu mồi kịp · mồi còn sống");
     hint.textContent = "";
     hideTackle(); renderSkills();
-    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!";
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!"; capNhatKhoaTenKhach();
   }
 
   function bite(){
@@ -3719,7 +3774,7 @@
     setStatus(msg);
     hint.textContent = "";
     hideTackle();
-    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!";
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu lại!"; capNhatKhoaTenKhach();
   }
 
   function hideTackle(){
@@ -4143,7 +4198,7 @@
     pendingLevelUp = null;
     $("reveal").classList.remove("show");
     state = "idle"; renderSkills();
-    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!";
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!"; capNhatKhoaTenKhach();
     /* Mở bản đồ rồi đội chong chóng tre bay thật tới map mới */
     openPopup("popMap");
     setTimeout(function(){ tryEnterMap(target); }, 450);
@@ -4161,7 +4216,7 @@
       setStatus(MAPS[currentMap].icon + " " + MAPS[currentMap].name);
       hint.textContent = "";
     }
-    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!";
+    btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!"; capNhatKhoaTenKhach();
   });
 
   function confetti(){

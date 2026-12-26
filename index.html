@@ -67,7 +67,6 @@ document.body.classList.add("noEnv");
     <span class="chip blue">🐟 <span class="cLab">Đã câu</span> <b id="caughtCount">0</b></span>
     <span class="chip green">🏆 <span class="cLab">Cá to nhất</span> <b id="best">—</b></span>
     <span class="chip">🎮 <span class="cLab">Lượt chơi</span> <b id="plays">0</b></span>
-    <span class="chip green">👀 <span class="cLab">Lượt truy cập</span> <b id="visitCount">…</b></span>
     <span class="chip blue">🏅 <span class="cLab">Cấp</span> <b id="level">1</b></span>
     <span class="chip" id="goldChip" title="Gold đổi từ cá câu được">🪙 <b id="gold">0</b></span>
   </div>
@@ -93,23 +92,16 @@ document.body.classList.add("noEnv");
     <p id="saveNote" aria-live="polite"></p>
     <p id="syncNote" aria-live="polite"></p>
     <div id="dashboard" hidden>
-      <!-- NOTE BẢNG XẾP HẠNG: tách riêng người chơi có tên và Khách
-           chưa đặt tên; không gộp theo tên (cùng tên nhiều lượt/đổi
-           tên/hai thiết bị vẫn mỗi dòng riêng). Không có mục chữ
-           vinh danh dài: mốc lượt/mốc điểm chỉ là thẻ nhỏ cạnh tên,
-           huy hiệu trên áo và kỹ năng VIP riêng của Khôi giữ nguyên. -->
       <div class="globalBoardWrap">
         <h2>🏆 Bảng xếp hạng</h2>
-        <p class="boardRule">👤 Người chơi có tên · 👋 Khách chưa đặt tên — xếp hai bảng riêng, mỗi máy một dòng</p>
         <div class="dashSummary globalSummary" id="globalSummary" aria-live="polite"></div>
         <div id="globalBoard" aria-live="polite">
-          <p class="boardMsg loading">⏳ Đang tải bảng xếp hạng…</p>
-          <section class="boardSection"><h3 class="boardTitle">👤 Người chơi có tên</h3></section>
-          <section class="boardSection guest"><h3 class="boardTitle">👋 Khách chưa đặt tên</h3></section>
+          <p class="boardMsg loading">⏳ Đang tải…</p>
+          <section class="boardSection"><h3 class="boardTitle">👤 Người chơi có tên · Top 10</h3></section>
+          <section class="boardSection guest"><h3 class="boardTitle">👋 Khách chưa đặt tên · Top 5</h3></section>
         </div>
         <div class="dashFoot">
           <button class="miniBtn" id="boardRefreshBtn">🔄 Tải lại</button>
-          <span id="boardNote" aria-live="polite"></span>
         </div>
       </div>
       <details class="localBoardWrap" id="localBoardWrap">
@@ -329,23 +321,29 @@ document.body.classList.add("noEnv");
         <path d="M176 282 q26 8 40 -4" stroke="#f2b183" stroke-width="13" fill="none" stroke-linecap="round"/>
         <path d="M132 286 q-14 16 -8 34" stroke="#eaa271" stroke-width="12" fill="none" stroke-linecap="round"/>
         <g id="outfitDetails"></g>
-        <!-- Huy hiệu vinh danh trên áo: Nguyễn Hồng Xuân Khôi giữ
-             mốc 1.000, được duyệt thêm mốc tổng 2.000 lượt +
-             1.000.000 điểm và quà kỹ năng VIP khi vào đúng
-             tên/máy. Sau này ai tự chơi tới mỗi mốc 1.000 lượt
-             hoặc 1.000.000 điểm cũng hiện huy hiệu mốc đó. -->
-        <g id="honorBadge1000" transform="translate(140,284)" style="display:none">
-          <title id="honorBadgeTitle">Vinh danh mốc lượt chơi</title>
+        <!-- Huy hiệu trên áo: Khôi giữ cả hai mốc tổng 1.000 và
+             2.000 lượt (hai huy hiệu nhỏ xếp dọc bên trái) cùng
+             mốc 1.000.000 điểm và quà kỹ năng VIP khi vào đúng
+             tên/máy. Chỉ số mốc, không chữ vinh danh dài. -->
+        <g id="honorPlayBadge1" transform="translate(134,275)" style="display:none">
+          <title id="honorPlayBadge1Title">🎮 1.000 lượt</title>
           <g class="honorBadgeInner">
-            <path d="M-9 12 L-14 30 L-4 24 L2 31 L3 13 Z" fill="#e60012"/>
-            <path d="M9 12 L14 30 L4 24 L-2 31 L-3 13 Z" fill="#0066B3"/>
-            <circle r="18" fill="#ffd23f" stroke="#d99a06" stroke-width="3"/>
-            <circle r="13.5" fill="none" stroke="#fff7e6" stroke-width="2" stroke-dasharray="3 3"/>
-            <text id="honorBadgeText" y="-1" text-anchor="middle" font-family="Baloo 2, Be Vietnam Pro, sans-serif" font-weight="800" font-size="11" fill="#7a4a00">2.000</text>
-            <text y="10" text-anchor="middle" font-size="8" font-weight="800" fill="#7a4a00">LƯỢT</text>
+            <circle r="12.5" fill="#ffd23f" stroke="#d99a06" stroke-width="2.6"/>
+            <circle r="9.5" fill="none" stroke="#fff7e6" stroke-width="1.8" stroke-dasharray="2.6 2.6"/>
+            <text id="honorPlayBadge1Text" y="0" text-anchor="middle" font-family="Baloo 2, Be Vietnam Pro, sans-serif" font-weight="800" font-size="8" fill="#7a4a00">1.000</text>
+            <text y="8" text-anchor="middle" font-size="6" font-weight="800" fill="#7a4a00">LƯỢT</text>
           </g>
         </g>
-        <g id="honorPointsBadge" transform="translate(174,284)" style="display:none">
+        <g id="honorPlayBadge2" transform="translate(134,301)" style="display:none">
+          <title id="honorPlayBadge2Title">🎮 2.000 lượt</title>
+          <g class="honorBadgeInner">
+            <circle r="12.5" fill="#ffd23f" stroke="#d99a06" stroke-width="2.6"/>
+            <circle r="9.5" fill="none" stroke="#fff7e6" stroke-width="1.8" stroke-dasharray="2.6 2.6"/>
+            <text id="honorPlayBadge2Text" y="0" text-anchor="middle" font-family="Baloo 2, Be Vietnam Pro, sans-serif" font-weight="800" font-size="8" fill="#7a4a00">2.000</text>
+            <text y="8" text-anchor="middle" font-size="6" font-weight="800" fill="#7a4a00">LƯỢT</text>
+          </g>
+        </g>
+        <g id="honorPointsBadge" transform="translate(171,288)" style="display:none">
           <title id="honorPointsBadgeTitle">Vinh danh mốc điểm</title>
           <g class="honorBadgeInner">
             <path d="M-8 11 L-12 27 L-3 22 L2 28 L3 12 Z" fill="#16A34A"/>
@@ -561,38 +559,5 @@ document.body.classList.add("noEnv");
 </div>
 
 
-
-<script>
-/* Bộ đếm lượt truy cập thật: đếm chung mọi khách vào trang qua CountAPI công khai (không khóa bí mật).
-   Quy tắc thầy chốt 18/12/2026: ở lại hơn 5 giây mới tính 1 lượt — mở trang chỉ đọc số hiện tại
-   để hiển thị, sau 5,1 giây mới ghi 1 lượt; rời trang trước đó thì không đếm.
-   Nếu dịch vụ đếm không gọi được, giữ số đã đọc hoặc hiện dấu gạch, game vẫn chơi bình thường. */
-(function(){
-  var el = document.getElementById("visitCount");
-  if (!el || !window.fetch) { if (el) el.textContent = "—"; return; }
-  var KEY = "quanlhm-cauca-luot-truy-cap-2026";
-  var BASE = "https://countapi.mileshilliard.com/api/v1/";
-  var shown = false, counted = false, timer = null;
-  function show(d){
-    if (d && typeof d.value === "number") { el.textContent = d.value.toLocaleString("vi-VN"); shown = true; }
-    else if (!shown) el.textContent = "—";
-  }
-  fetch(BASE + "get/" + KEY)
-    .then(function(r){ if (!r.ok) throw new Error("counter"); return r.json(); })
-    .then(show)
-    .catch(function(){ if (!shown) el.textContent = "—"; });
-  timer = setTimeout(function(){
-    if (counted) return;
-    counted = true;
-    fetch(BASE + "hit/" + KEY)
-      .then(function(r){ if (!r.ok) throw new Error("counter"); return r.json(); })
-      .then(show)
-      .catch(function(){ if (!shown) el.textContent = "—"; });
-  }, 5100);
-  function cancel(){ if (timer !== null) { clearTimeout(timer); timer = null; } }
-  window.addEventListener("pagehide", cancel);
-  window.addEventListener("beforeunload", cancel);
-})();
-</script>
 </body>
 </html>
