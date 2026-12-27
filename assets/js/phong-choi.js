@@ -309,6 +309,7 @@
     }
     if (lobby) lobby.hidden = true;
     if (inside) inside.hidden = false;
+    try { window.dispatchEvent(new CustomEvent("fish-room-entered")); } catch (e) {}
     $("roomTitle").textContent = "🏡 " + room.name + " · " +
       room.members.length + "/" + MAX_SEATS + " bạn";
     $("roomCodeText").textContent = room.code;

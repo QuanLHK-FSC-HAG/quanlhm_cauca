@@ -130,6 +130,41 @@
   .boardRow .pBadge.points{background:#15803d}
   .boardRow[hidden]{display:none}
   .boardMoreBtn{margin-top:10px}
+  .boardRow .pBadge.soft{background:#0e7490}
+  .boardTabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+  .boardTab{
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1rem;
+    cursor:pointer;border-radius:999px;padding:8px 18px;min-height:42px;
+    touch-action:manipulation;border:2px solid var(--blue);
+    background:var(--chip);color:var(--blue);
+  }
+  .boardTab.on{background:var(--blue);color:#fff}
+  #weekRange{font-weight:700;color:var(--muted);font-size:.95rem}
+  #myRank{margin:4px 2px 0;font-weight:800;color:var(--orange);min-height:1.2em}
+  #myRank:empty{display:none}
+  #questBox{
+    display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0 2px;
+    border:2px dashed rgba(22,163,74,.5);border-radius:16px;padding:9px 12px;
+    background:rgba(22,163,74,.07);font-weight:700;
+  }
+  #questBox.done{border-style:solid;padding:6px 12px}
+  .questTick{
+    border-radius:999px;padding:4px 9px;background:var(--chip);
+    border:2px solid rgba(0,102,179,.3);font-size:.88rem;white-space:nowrap;
+  }
+  .questTick.done{border-color:var(--green);color:var(--green)}
+  #welcomeCard{
+    position:absolute;left:50%;top:54px;transform:translateX(-50%);z-index:25;
+    max-width:calc(100% - 24px);width:max-content;text-align:center;cursor:pointer;
+    background:rgba(255,255,255,.96);color:#0b3c5d;border:3px solid #ffd23f;
+    border-radius:18px;padding:9px 16px;box-shadow:0 10px 26px rgba(11,60,93,.3);
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;
+    font-size:1rem;line-height:1.45;overflow-wrap:break-word;
+    transition:opacity .6s ease;
+  }
+  #welcomeCard .wSub{font-size:.92rem;color:#0077b6}
+  #welcomeCard.fade{opacity:0;pointer-events:none}
+  @media (prefers-reduced-motion: reduce){ #welcomeCard{transition:none} }
   #actionBtn.nameLocked{filter:grayscale(.45) brightness(.92)}
   .honorBadgeInner{transform-box:fill-box;transform-origin:center;animation:honorPulse 1.8s ease-in-out infinite}
   @keyframes honorPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}

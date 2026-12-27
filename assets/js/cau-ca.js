@@ -26,7 +26,12 @@
     addScore: function(pts, goldGain, msg){
       pts = Math.round(Number(pts) || 0);
       goldGain = Math.max(0, Math.round(Number(goldGain) || 0));
+      var prevBest = Math.max(num(bestScore), num(score));
       if (pts) { score = Math.max(0, score + pts); $("score").textContent = score; }
+      if (pts > 0){ ensureWeek(); diemTuan += pts; }
+      var chamMoc = vuaChamMoc(prevBest, Math.max(num(bestScore), num(score)), MOC_DIEM_VS);
+      if (chamMoc && !laTenVinhDanh(playerName) && !laTenAn(playerName))
+        showToast(["⭐ Đạt " + fmtSo(chamMoc)], 4000);
       if (goldGain) { gold += goldGain; updateGoldUI(true); }
       if (msg) setStatus(msg);
       refreshHonorAndSkills();
@@ -525,6 +530,8 @@
   var mocDiemGiu = 0; /* mốc điểm độc quyền đang giữ (người đầu tiên chạm mốc) */
   var bangChungSnapshot = null; /* danh sách bảng chung gần nhất, để xét người đầu tiên */
   var releasedCount = 0, keptSmallCount = 0; /* cá nhỏ đã thả / đã lấy */
+  var tuanKey = "", diemTuan = 0, caTuan = 0, luotTuan = 0; /* số liệu tuần */
+  var questRoom = false, questRewarded = false; /* nhiệm vụ đầu */
   var saveStore = { current: "khách", profiles: {} };
   var saveOk = true, saveReady = false;
 
@@ -536,6 +543,7 @@
   function num(v){ v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
   function freshProfile(name){
     return { name: cleanName(name), score: 0, bestScore: 0, mocDiemGiu: 0, caught: 0, bestSize: 0, bestName: "", released: 0, keptSmall: 0,
+      tuanKey: "", diemTuan: 0, caTuan: 0, luotTuan: 0, questRoom: false, questRewarded: false,
       counts: {}, unlockedMaps: {ao:true, song:true, rung:true, sen:false, world:false, cloud:false,
         xuan:true, ha:false, thu:false, dong:false, event:false},
       ownedRods: {"ao-tre":true, "sen-hong":true, "world-bien":true, "event-cauvong":true, "cloud-trang":true},
@@ -552,6 +560,8 @@
     return { name: playerName, score: score,
       bestScore: Math.max(num(bestScore), num(score)),
       mocDiemGiu: num(mocDiemGiu),
+      tuanKey: tuanKey, diemTuan: num(diemTuan), caTuan: num(caTuan),
+      luotTuan: num(luotTuan), questRoom: !!questRoom, questRewarded: !!questRewarded,
       caught: caught, level: level, released: releasedCount, keptSmall: keptSmallCount,
       bestSize: bestSize, bestName: bestName, counts: counts,
       unlockedMaps: unlockedMaps, ownedRods: ownedRods,
@@ -723,9 +733,13 @@
     return guestIpPromise;
   }
   function statsPayload(){
+    ensureWeek();
     return { secret: STATS_SECRET, maMay: layMaMay(),
       ten: tenHienThi(playerName), level: level,
-      diem: num(score), tongCa: num(caught), luotChoi: num(plays) };
+      diem: num(score), tongCa: num(caught), luotChoi: num(plays),
+      tuan: tuanKey, diemTuan: num(diemTuan), caTuan: num(caTuan),
+      luotTuan: num(luotTuan),
+      diemCaoNhat: Math.max(num(bestScore), num(score)) };
   }
   var lastSentKey = "", lastSendAt = 0, sendTimer = null, retryTimer = null;
   function queueSendStats(flushNow){
@@ -807,6 +821,7 @@
     btn.textContent = open ? "📊 Ẩn" : "📊 Thống kê";
     if (open){
       boardRetryCount = 0;
+      renderBoardTab(); /* nhãn tuần + nhiệm vụ hiện ngay, kể cả khi bảng chưa tải */
       saveProgress(true); renderDashboard(); loadGlobalBoard();
       var card = $("popPlayer").querySelector(".popupCard");
       if (card) card.scrollTop = 0;
@@ -1008,6 +1023,209 @@
     return n === "Khách" || /^Khách\s*•••/.test(n);
   }
   function fmtSo(n){ return num(n).toLocaleString("vi-VN"); }
+  /* ---------- Số liệu tuần (Thứ Hai–Chủ Nhật, giờ Việt Nam) ---------- */
+  function weekInfo(){
+    var vn = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    var d = new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate()));
+    var dow = (d.getUTCDay() + 6) % 7; /* Thứ Hai = 0 */
+    var mon = new Date(d.getTime() - dow * 86400000);
+    var sun = new Date(mon.getTime() + 6 * 86400000);
+    function dm(x){
+      return ("0" + x.getUTCDate()).slice(-2) + "/" + ("0" + (x.getUTCMonth() + 1)).slice(-2);
+    }
+    return { key: mon.getUTCFullYear() + "-" + ("0" + (mon.getUTCMonth() + 1)).slice(-2)
+        + "-" + ("0" + mon.getUTCDate()).slice(-2),
+      label: dm(mon) + "–" + dm(sun) };
+  }
+  function ensureWeek(){
+    var w = weekInfo();
+    if (tuanKey !== w.key){
+      tuanKey = w.key; diemTuan = 0; caTuan = 0; luotTuan = 0;
+    }
+    return w;
+  }
+  /* Lọc tên hiển thị trên bảng: so khớp nguyên tên sau khi bỏ
+     dấu, khoảng trắng và chữ hoa/thường. */
+  function laTenAn(ten){
+    var k = String(ten || "").normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+      .toLowerCase().replace(/[^a-z0-9]/g, "");
+    return k === "quanlhm" || k === "quanlhk";
+  }
+  /* Thẻ mốc nhỏ cạnh tên: mỗi loại chỉ hiện mốc cao nhất đạt được. */
+  var MOC_DIEM_VS = [10000, 50000, 100000, 200000, 500000];
+  var MOC_CA_VS = [50, 100, 200];
+  var MOC_LUOT_VS = [100, 300, 500];
+  function mocCaoNhat(arr, val){
+    var m = 0;
+    arr.forEach(function(x){ if (num(val) >= x) m = x; });
+    return m;
+  }
+  function mocKeTiep(arr, val){
+    for (var i = 0; i < arr.length; i++) if (num(val) < arr[i]) return arr[i];
+    return 0;
+  }
+  function theMocVuaSuc(p){
+    if (!p || laTenVinhDanh(p.ten) || laTenAn(p.ten)) return [];
+    var out = [], m;
+    m = mocCaoNhat(MOC_DIEM_VS, Math.max(num(p.diemCaoNhat), num(p.diem)));
+    if (m) out.push("⭐ " + fmtSo(m));
+    m = mocCaoNhat(MOC_CA_VS, p.tongCa);
+    if (m) out.push("🐟 " + fmtSo(m));
+    m = mocCaoNhat(MOC_LUOT_VS, p.luotChoi);
+    if (m) out.push("🎮 " + fmtSo(m));
+    return out;
+  }
+  function vuaChamMoc(prev, now, arr){
+    for (var i = 0; i < arr.length; i++)
+      if (num(prev) < arr[i] && num(now) >= arr[i]) return arr[i];
+    return 0;
+  }
+  /* ---------- Nhiệm vụ đầu: 3 bước, đủ tặng 200 gold một lần ---------- */
+  function questDone(){
+    return playerName !== "Khách"
+      && num(typeof caught === "number" ? caught : 0) >= 5 && questRoom;
+  }
+  function checkQuestReward(toast){
+    if (!questRewarded && questDone()){
+      questRewarded = true;
+      gold += 200; updateGoldUI(true);
+      if (toast) showToast(["✅ 🎁 +200 🪙"], 4000);
+    }
+  }
+  function renderQuest(){
+    var box = $("questBox"); if (!box) return;
+    box.innerHTML = "";
+    if (questRewarded && questDone()){
+      box.className = "done";
+      box.textContent = "✅ 🎁 +200 🪙";
+      return;
+    }
+    box.className = "";
+    var ca = num(typeof caught === "number" ? caught : 0);
+    [["👤 Nhập tên", playerName !== "Khách"],
+     ["🐟 Câu 5 cá (" + Math.min(ca, 5) + "/5)", ca >= 5],
+     ["👥 Vào phòng với bạn", questRoom]].forEach(function(step){
+      var s = document.createElement("span");
+      s.className = "questTick" + (step[1] ? " done" : "");
+      s.textContent = (step[1] ? "✅ " : "⬜ ") + step[0];
+      box.appendChild(s);
+    });
+  }
+  /* ---------- Thẻ thông báo ngắn trên ao ---------- */
+  var toastTimer = null, toastFadeTimer = null, welcomeShown = false;
+  function hideToast(){
+    var card = $("welcomeCard"); if (!card) return;
+    if (toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+    card.classList.add("fade");
+    if (toastFadeTimer) clearTimeout(toastFadeTimer);
+    toastFadeTimer = setTimeout(function(){
+      card.hidden = true; card.classList.remove("fade");
+    }, 650);
+  }
+  function showToast(lines, ms){
+    var card = $("welcomeCard"); if (!card) return;
+    if (toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+    if (toastFadeTimer){ clearTimeout(toastFadeTimer); toastFadeTimer = null; }
+    card.innerHTML = "";
+    lines.forEach(function(line, i){
+      var d = document.createElement("div");
+      if (i > 0) d.className = "wSub";
+      d.textContent = line;
+      card.appendChild(d);
+    });
+    card.hidden = false;
+    card.classList.remove("fade");
+    if (!card.dataset.bound){
+      card.dataset.bound = "1";
+      card.addEventListener("click", hideToast);
+    }
+    toastTimer = setTimeout(hideToast, ms || 6000);
+  }
+  function myWeeklyInfo(){
+    if (!Array.isArray(bangChungSnapshot)) return null;
+    ensureWeek();
+    var guest = playerName === "Khách";
+    var rows = bangChungSnapshot.filter(function(p){
+      return !laTenAn(p.ten) && String(p.tuan || "") === tuanKey
+        && laKhach(p.ten) === guest;
+    }).sort(function(a, b){
+      return num(b.diemTuan) - num(a.diemTuan)
+        || num(b.caTuan) - num(a.caTuan) || num(b.luotTuan) - num(a.luotTuan);
+    });
+    for (var i = 0; i < rows.length; i++){
+      var p = rows[i];
+      if (cleanName(p.ten) === tenHienThi(playerName)
+          && num(p.tongCa) <= num(typeof caught === "number" ? caught : 0)
+          && num(p.luotChoi) <= num(typeof plays === "number" ? plays : 0)){
+        if (i === 0) return { rank: 1, diff: 0 };
+        var mine = Math.max(num(p.diemTuan), num(diemTuan));
+        return { rank: i + 1,
+          diff: Math.max(1, num(rows[i - 1].diemTuan) - mine + 1) };
+      }
+    }
+    return null;
+  }
+  /* Thẻ chào một lần mỗi phiên: tên + 1–2 ý gần nhất. */
+  function showWelcome(force){
+    if (welcomeShown || !saveReady) return;
+    if (!force){
+      var pops = document.querySelectorAll(".popup");
+      for (var i = 0; i < pops.length; i++)
+        if (!pops[i].hidden) return; /* chờ lần thả câu đầu */
+    }
+    welcomeShown = true;
+    var w = ensureWeek();
+    var ca = num(typeof caught === "number" ? caught : 0);
+    var luot = num(typeof plays === "number" ? plays : 0);
+    var named = playerName !== "Khách";
+    var greeting = named
+      ? "👋 Chào" + (ca > 0 || luot > 0 ? " lại " : " ") + playerName + "!"
+      : "👋 Chào bạn!";
+    var goals = [];
+    if (level < LEVELS.length){
+      var need = LEVELS[level].need, remLv = need - ca;
+      if (remLv > 0) goals.push({ ratio: remLv / Math.max(1, need - LEVELS[level - 1].need),
+        text: "🎯 Câu " + remLv + " cá nữa lên Cấp " + (level + 1) });
+    }
+    var best = Math.max(num(bestScore), num(typeof score === "number" ? score : 0));
+    var mDiem = mocKeTiep(MOC_DIEM_VS, best);
+    if (mDiem && !laTenVinhDanh(playerName) && !laTenAn(playerName))
+      goals.push({ ratio: (mDiem - best) / mDiem,
+        text: "⭐ Còn " + fmtSo(mDiem - best) + " nữa đạt " + fmtSo(mDiem) });
+    var mCa = mocKeTiep(MOC_CA_VS, ca);
+    if (mCa) goals.push({ ratio: (mCa - ca) / mCa,
+      text: "🐟 Còn " + (mCa - ca) + " cá nữa đạt " + mCa });
+    var mLuot = mocKeTiep(MOC_LUOT_VS, luot);
+    if (mLuot) goals.push({ ratio: (mLuot - luot) / mLuot,
+      text: "🎮 Còn " + (mLuot - luot) + " lượt nữa đạt " + mLuot });
+    var wk = myWeeklyInfo();
+    if (wk && wk.rank > 1)
+      goals.push({ ratio: wk.diff / Math.max(1, num(diemTuan) + wk.diff),
+        text: "📅 Còn " + fmtSo(wk.diff) + " ⭐ nữa qua bạn trên" });
+    goals.sort(function(a, b){ return a.ratio - b.ratio; });
+    var seasonNames = { xuan: "Hội xuân", ha: "Hội cầu vồng",
+      thu: "Hội lá vàng", dong: "Hội mùa đông" };
+    var season = "";
+    ["dong", "thu", "ha", "xuan"].forEach(function(m){
+      if (!season && mapUnlocked(m))
+        season = MAPS[m].icon + " " + seasonNames[m]
+          + " · 👑 " + fmtSo(SEASON_REWARD[m]) + "⭐";
+    });
+    var items = [];
+    if (!questDone()){
+      var parts = [];
+      if (!named) parts.push("👤 Nhập tên");
+      if (ca < 5) parts.push("🐟 Câu 5 cá (" + ca + "/5)");
+      if (!questRoom && parts.length < 2) parts.push("👥 Vào phòng với bạn");
+      items.push(parts.join(" · "));
+      items.push(goals.length ? goals[0].text : season);
+    } else {
+      items.push("📅 Tuần " + w.label);
+      items.push(goals.length ? goals[0].text : season);
+    }
+    showToast([greeting, items.filter(Boolean).join(" · ")], 6000);
+  }
   /* Thẻ mốc lượt cạnh tên: Khôi giữ cả hai mốc TỔNG 1.000 và
      2.000 lượt của game (lượt cá nhân của Khôi là 624 nên không
      xét theo dòng) — gắn lại đủ hai thẻ nhỏ, không chữ dài.
@@ -1025,7 +1243,9 @@
      Chưa tải được bảng chung thì chưa khóa. */
   function diemVaoTop10(){
     if (!Array.isArray(bangChungSnapshot)) return null;
-    var coTen = bangChungSnapshot.filter(function(p){ return !laKhach(p.ten); })
+    var coTen = bangChungSnapshot.filter(function(p){
+      return !laKhach(p.ten) && !laTenAn(p.ten);
+    })
       .sort(function(a, b){ return num(b.diem) - num(a.diem); });
     if (coTen.length < 10) return 1;
     return Math.max(1, num(coTen[9].diem));
@@ -1089,8 +1309,10 @@
       return "⭐ " + fmtSo(1000000) + " điểm";
     return "";
   }
+  var boardCache = null, boardTab = "week";
   function renderGlobalBoard(list, total){
     bangChungSnapshot = list;
+    boardCache = list;
     refreshHonorAndSkills(); /* xét huy hiệu áo với bảng mới nhất */
     capNhatKhoaTenKhach();
     ghiNhanCacMocDiem(list); /* khóa người chạm mốc điểm đầu tiên */
@@ -1108,35 +1330,118 @@
       var b = document.createElement("b"); b.textContent = fmtSo(pair[1]);
       chip.appendChild(b); sum.appendChild(chip);
     });
-    /* Tách hai bảng riêng: có tên và Khách. KHÔNG gộp theo tên —
-       cùng một tên chơi nhiều lượt, đổi tên, hay dùng hai thiết bị
-       thì mỗi dòng trong database vẫn là một dòng riêng trên bảng. */
-    var coTen = [], khach = [];
-    list.forEach(function(p){ (laKhach(p.ten) ? khach : coTen).push(p); });
-    [coTen, khach].forEach(function(rows){
+    renderBoardTab();
+  }
+  function renderBoardTab(){
+    var week = boardTab === "week";
+    var tabWeek = $("tabWeek"), tabAll = $("tabAll"), range = $("weekRange");
+    if (tabWeek){ tabWeek.classList.toggle("on", week);
+      tabWeek.setAttribute("aria-selected", week ? "true" : "false"); }
+    if (tabAll){ tabAll.classList.toggle("on", !week);
+      tabAll.setAttribute("aria-selected", !week ? "true" : "false"); }
+    var w = ensureWeek();
+    if (range) range.textContent = week ? w.label : "";
+    renderQuest();
+    var board = $("globalBoard");
+    if (!board || !boardCache) return;
+    var list = boardCache;
+    list.forEach(function(p){ delete p._me; });
+    /* Lọc tên hiển thị; tổng toàn hệ thống ở trên vẫn giữ số thật.
+       Không gộp theo tên: mỗi dòng trong database là một dòng riêng. */
+    var visible = list.filter(function(p){ return !laTenAn(p.ten); });
+    var rows, waiting = false;
+    if (week){
+      var hasWeekField = visible.some(function(p){ return !!p.tuan; });
+      waiting = !hasWeekField;
+      rows = visible.filter(function(p){ return String(p.tuan || "") === tuanKey; });
+      if (!laTenAn(playerName)){
+        var mine = null;
+        rows.forEach(function(p){
+          if (cleanName(p.ten) === tenHienThi(playerName)
+              && num(p.tongCa) <= num(typeof caught === "number" ? caught : 0)
+              && num(p.luotChoi) <= num(typeof plays === "number" ? plays : 0)
+              && (!mine || num(p.diemTuan) > num(mine.diemTuan))) mine = p;
+        });
+        if (mine){
+          mine._me = true;
+          mine.diemTuan = Math.max(num(mine.diemTuan), num(diemTuan));
+          mine.caTuan = Math.max(num(mine.caTuan), num(caTuan));
+          mine.luotTuan = Math.max(num(mine.luotTuan), num(luotTuan));
+          mine.diemCaoNhat = Math.max(num(mine.diemCaoNhat), num(mine.diem),
+            num(bestScore), num(typeof score === "number" ? score : 0));
+        } else if (num(diemTuan) > 0 || num(caTuan) > 0 || num(luotTuan) > 0
+            || num(typeof caught === "number" ? caught : 0) > 0
+            || num(typeof plays === "number" ? plays : 0) > 0){
+          /* Dòng của chính mình từ số tuần trên máy */
+          rows.push({ _me: true, ten: tenHienThi(playerName), level: level,
+            diem: num(typeof score === "number" ? score : 0),
+            tongCa: num(typeof caught === "number" ? caught : 0),
+            luotChoi: num(typeof plays === "number" ? plays : 0),
+            tuan: tuanKey, diemTuan: num(diemTuan), caTuan: num(caTuan),
+            luotTuan: num(luotTuan),
+            diemCaoNhat: Math.max(num(bestScore),
+              num(typeof score === "number" ? score : 0)) });
+        }
+      }
       rows.sort(function(a, b){
+        return num(b.diemTuan) - num(a.diemTuan)
+          || num(b.caTuan) - num(a.caTuan)
+          || num(b.luotTuan) - num(a.luotTuan);
+      });
+    } else {
+      rows = visible.slice().sort(function(a, b){
         return num(b.diem) - num(a.diem)
           || num(b.tongCa) - num(a.tongCa)
           || num(b.luotChoi) - num(a.luotChoi);
       });
-    });
-    var board = $("globalBoard"); board.innerHTML = "";
+    }
+    var coTen = rows.filter(function(p){ return !laKhach(p.ten); });
+    var khach = rows.filter(function(p){ return laKhach(p.ten); });
+    function isMeRow(p){
+      if (week) return !!p._me;
+      return cleanName(p.ten) === tenHienThi(playerName)
+        && num(p.diem) === num(typeof score === "number" ? score : 0)
+        && num(p.tongCa) === num(typeof caught === "number" ? caught : 0);
+    }
+    /* Hạng của mình + còn bao nhiêu điểm nữa qua bạn ngay trên */
+    var myRank = $("myRank");
+    if (myRank){
+      var myGroup = playerName === "Khách" ? khach : coTen;
+      var myIdx = -1;
+      myGroup.forEach(function(p, i){ if (myIdx < 0 && isMeRow(p)) myIdx = i; });
+      if (myIdx < 0) myRank.textContent = "";
+      else if (myIdx === 0)
+        myRank.textContent = (week ? "📅" : "🏆") + " #1 👑";
+      else {
+        var metric = week ? "diemTuan" : "diem";
+        var diff = Math.max(1,
+          num(myGroup[myIdx - 1][metric]) - num(myGroup[myIdx][metric]) + 1);
+        myRank.textContent = (week ? "📅" : "🏆") + " #" + (myIdx + 1)
+          + " · còn " + fmtSo(diff) + " ⭐ qua bạn trên";
+      }
+    }
+    board.innerHTML = "";
+    if (week && waiting){
+      var waitMsg = document.createElement("p");
+      waitMsg.className = "boardMsg";
+      waitMsg.textContent = "⏳ Chờ cập nhật";
+      board.appendChild(waitMsg);
+    }
     var medals = ["🥇", "🥈", "🥉"], meMarked = false;
-    function renderBang(title, rows, guest, emptyText, topN){
+    function renderBang(title, bangRows, guest, topN){
       var section = document.createElement("section");
       section.className = "boardSection" + (guest ? " guest" : "");
       var h = document.createElement("h3"); h.className = "boardTitle";
       h.textContent = title + " · Top " + topN;
       section.appendChild(h);
-      if (!rows.length){
+      if (!bangRows.length){
         var empty = document.createElement("p"); empty.className = "boardMsg";
-        empty.textContent = emptyText;
+        empty.textContent = "—";
         section.appendChild(empty);
       } else {
         var wrap = document.createElement("div"); wrap.className = "boardList";
-        rows.forEach(function(p, idx){
-          var isMe = !meMarked && cleanName(p.ten) === tenHienThi(playerName)
-            && num(p.diem) === num(score) && num(p.tongCa) === num(caught);
+        bangRows.forEach(function(p, idx){
+          var isMe = !meMarked && isMeRow(p);
           if (isMe) meMarked = true;
           var row = document.createElement("div");
           row.className = "boardRow" + (isMe ? " me" : "");
@@ -1164,26 +1469,34 @@
             mocDiemBadge.className = "pBadge points";
             mocDiemBadge.textContent = mocDiem; nm.appendChild(mocDiemBadge);
           }
+          theMocVuaSuc(p).forEach(function(moc){
+            var softBadge = document.createElement("span");
+            softBadge.className = "pBadge soft";
+            softBadge.textContent = moc; nm.appendChild(softBadge);
+          });
           who.appendChild(nm);
           var stats = document.createElement("p"); stats.className = "bStats";
           var lv = Math.min(LEVELS.length, Math.max(1, num(p.level)));
-          stats.textContent = "🏅 " + lv + " · 🐟 " + fmtSo(p.tongCa)
-            + " · 🎮 " + fmtSo(p.luotChoi) + " lượt";
+          stats.textContent = week
+            ? "🏅 " + lv + " · 🐟 " + fmtSo(p.caTuan)
+              + " · 🎮 " + fmtSo(p.luotTuan) + " lượt"
+            : "🏅 " + lv + " · 🐟 " + fmtSo(p.tongCa)
+              + " · 🎮 " + fmtSo(p.luotChoi) + " lượt";
           who.appendChild(stats);
           row.appendChild(who);
           var sc = document.createElement("span"); sc.className = "bScore";
-          sc.textContent = "⭐ " + fmtSo(p.diem);
+          sc.textContent = "⭐ " + fmtSo(week ? p.diemTuan : p.diem);
           row.appendChild(sc);
           wrap.appendChild(row);
         });
         section.appendChild(wrap);
-        if (rows.length > topN){
+        if (bangRows.length > topN){
           /* Mặc định chỉ Top; bấm Hiện thêm mới mở phần còn lại */
           var moreBtn = document.createElement("button");
           moreBtn.type = "button";
           moreBtn.className = "miniBtn boardMoreBtn";
           moreBtn.setAttribute("aria-expanded", "false");
-          var moreLabel = "Hiện thêm +" + fmtSo(rows.length - topN) + " 👥";
+          var moreLabel = "Hiện thêm +" + fmtSo(bangRows.length - topN) + " 👥";
           moreBtn.textContent = moreLabel;
           moreBtn.addEventListener("click", function(){
             var open = moreBtn.getAttribute("aria-expanded") !== "true";
@@ -1198,8 +1511,8 @@
       }
       board.appendChild(section);
     }
-    renderBang("👤 Người chơi có tên", coTen, false, "—", 10);
-    renderBang("👋 Khách chưa đặt tên", khach, true, "—", 5);
+    renderBang("👤 Người chơi có tên", coTen, false, 10);
+    renderBang("👋 Khách chưa đặt tên", khach, true, 5);
   }
   function loadGlobalBoard(){
     if (!window.fetch){
@@ -1252,6 +1565,10 @@
     score = num(p.score);
     bestScore = Math.max(num(p.bestScore), score);
     mocDiemGiu = num(p.mocDiemGiu);
+    tuanKey = String(p.tuanKey || "");
+    diemTuan = num(p.diemTuan); caTuan = num(p.caTuan); luotTuan = num(p.luotTuan);
+    questRoom = !!p.questRoom; questRewarded = !!p.questRewarded;
+    ensureWeek(); /* sang tuần mới: số liệu tuần về 0 */
     caught = num(p.caught);
     releasedCount = num(p.released); keptSmallCount = num(p.keptSmall);
     bestSize = num(p.bestSize); bestName = String(p.bestName || "");
@@ -1344,6 +1661,7 @@
     switchMap(map, true);
     renderMapTabs(); renderSkills(); renderLevelProgress(); renderCollectionLocks();
     capNhatKhoaTenKhach();
+    checkQuestReward(false); renderQuest();
     if (!$("dashboard").hidden) renderDashboard();
   }
   function switchToPlayer(name){
@@ -1367,7 +1685,8 @@
       return;
     }
     if (nameKey(typed) === nameKey(playerName)){
-      playerName = typed; refreshHonorAndSkills(); saveProgress();
+      playerName = typed; refreshHonorAndSkills();
+      checkQuestReward(true); renderQuest(); saveProgress();
       setStatus("💾 " + playerName + vipStatusNote());
       tone(784, .14, "triangle", .18); tone(1047, .2, "triangle", .18, .11);
       closePopupSoon("popPlayer", 500);
@@ -1383,6 +1702,7 @@
     playerName = typed;
     refreshHonorAndSkills();
     capNhatKhoaTenKhach(); /* có tên rồi: mở khóa câu ngay, điểm giữ nguyên */
+    checkQuestReward(true); renderQuest();
     saveProgress();
     if (!$("dashboard").hidden) renderDashboard();
     setStatus("💾 Từ giờ tiến độ này lưu dưới tên " + playerName + " nhé!" + vipStatusNote());
@@ -1511,6 +1831,19 @@
     });
     $("boardRefreshBtn").addEventListener("click", function(){
       ac(); boardRetryCount = 0; saveProgress(true); loadGlobalBoard();
+    });
+    $("tabWeek").addEventListener("click", function(){
+      ac(); boardTab = "week"; renderBoardTab();
+      if (!boardCache) loadGlobalBoard();
+    });
+    $("tabAll").addEventListener("click", function(){
+      ac(); boardTab = "all"; renderBoardTab();
+      if (!boardCache) loadGlobalBoard();
+    });
+    window.addEventListener("fish-room-entered", function(){
+      if (!saveReady || questRoom) return;
+      questRoom = true;
+      checkQuestReward(true); renderQuest(); saveProgress();
     });
     var resetBtn = $("resetBtn");
     resetBtn.addEventListener("click", function(){
@@ -2069,6 +2402,10 @@
   var plays = 0;
   function countPlay(){
     plays++;
+    ensureWeek(); luotTuan++;
+    var chamLuot = vuaChamMoc(plays - 1, plays, MOC_LUOT_VS);
+    if (chamLuot && !laTenVinhDanh(playerName) && !laTenAn(playerName))
+      showToast(["🎮 Đạt " + fmtSo(chamLuot) + " lượt"], 4000);
     $("plays").textContent = plays;
     refreshHonorAndSkills(); /* chạm mốc lượt là huy hiệu/quà cập nhật ngay */
     saveProgress();
@@ -3631,7 +3968,7 @@
   /* ---------- Luồng chơi ---------- */
   function cast(){
     if (khachBiKhoaTen()){ moNhapTenKhach(); return; }
-    state = "casting"; clearTimers(); countPlay();
+    state = "casting"; clearTimers(); showWelcome(true); countPlay();
     fishEvent("cast", { map: currentMap });
     enterFishingFocus(); /* quăng câu là cảnh tự mở rộng toàn khung */
     btn.disabled = true; btn.className = "wait"; btn.textContent = "Đang thả câu…";
@@ -3997,6 +4334,8 @@
     pc.decided = true;
     var f = pc.f, size = pc.size, pts = pc.pts, bunch = pc.bunch;
     var released = pc.small && choice === "release";
+    var prevBest = Math.max(num(bestScore), num(score)), prevCaught = num(caught);
+    var earned = released ? pc.releasePts : pc.small ? 0 : Math.max(0, pts);
     if (released){
       releasedCount += bunch;
       lastGoldGain = 5 * bunch;
@@ -4018,6 +4357,15 @@
       tone(1568, .12, "triangle", .12, .18); tone(2093, .18, "triangle", .1, .3);
     }
     caught += bunch; counts[f.id] += bunch;
+    ensureWeek(); caTuan += bunch; diemTuan += earned;
+    if (!laTenVinhDanh(playerName) && !laTenAn(playerName)){
+      var chamDiem = vuaChamMoc(prevBest,
+        Math.max(num(bestScore), num(score)), MOC_DIEM_VS);
+      var chamCa = vuaChamMoc(prevCaught, caught, MOC_CA_VS);
+      if (chamDiem) showToast(["⭐ Đạt " + fmtSo(chamDiem)], 4000);
+      else if (chamCa) showToast(["🐟 Đạt " + fmtSo(chamCa) + " cá"], 4000);
+    }
+    checkQuestReward(true); renderQuest();
     if (!released && size > bestSize){ bestSize = size; bestName = f.name; }
     $("score").textContent = score;
     $("caughtCount").textContent = caught;
@@ -4246,6 +4594,7 @@
   renderSkills();
   initSaveSystem(); /* nạp hồ sơ người chơi đã lưu trên trình duyệt này */
   loadPubPlays(); /* bộ đếm ngày + lượt chơi ở phần tác giả */
+  setTimeout(function(){ showWelcome(false); }, 1800); /* thẻ chào một lần mỗi phiên */
   setInterval(renderPubDays, 60000); /* qua nửa đêm thì số ngày tự nhảy */
 
   /* ---------- Nút chính ---------- */

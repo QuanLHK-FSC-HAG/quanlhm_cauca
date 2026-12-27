@@ -94,6 +94,13 @@ document.body.classList.add("noEnv");
     <div id="dashboard" hidden>
       <div class="globalBoardWrap">
         <h2>🏆 Bảng xếp hạng</h2>
+        <div id="questBox" aria-label="Nhiệm vụ đầu"></div>
+        <div class="boardTabs" role="tablist" aria-label="Chọn bảng xếp hạng">
+          <button type="button" class="boardTab on" id="tabWeek" role="tab" aria-selected="true">📅 Tuần này</button>
+          <button type="button" class="boardTab" id="tabAll" role="tab" aria-selected="false">🏆 Mọi lúc</button>
+          <span id="weekRange"></span>
+        </div>
+        <p id="myRank" aria-live="polite"></p>
         <div class="dashSummary globalSummary" id="globalSummary" aria-live="polite"></div>
         <div id="globalBoard" aria-live="polite">
           <p class="boardMsg loading">⏳ Đang tải…</p>
@@ -399,6 +406,7 @@ document.body.classList.add("noEnv");
       <g><circle cx="30" cy="500" r="6" fill="#ff9ec4"/><circle cx="52" cy="508" r="5" fill="#ffd23f"/><circle cx="756" cy="492" r="6" fill="#ff9ec4"/></g>
     </svg>
     <div id="status" role="status" aria-live="polite">🏡 Ao vườn nhà</div>
+    <div id="welcomeCard" hidden role="status" aria-live="polite" title="Chạm để đóng"></div>
     <!-- Phòng chơi: 4 chỗ ngồi riêng quanh ao, chỉ hiện khi đã vào phòng -->
     <div id="roomSeats" hidden aria-label="Bốn chỗ ngồi quanh ao của phòng chơi"></div>
     <div id="roomFeed" hidden aria-live="polite"></div>
