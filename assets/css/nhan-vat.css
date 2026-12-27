@@ -2,7 +2,7 @@
    File riêng, nạp cùng CSS lõi vì nhân vật hiện ngay ở ao;
    ảnh nhân vật là file riêng, chỉ ảnh đang chọn nạp ngay,
    thu nhỏ trong tủ đồ và ghế phòng nạp lười. */
-#kid>*:not(#kidImg):not(#nightLamp):not(#honorPlayBadge1):not(#honorPlayBadge2):not(#honorPointsBadge){display:none}
+#kid>*:not(#kidBody):not(#kidShadow):not(#kidNameTag):not(#nightLamp){display:none}
 .characterGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(104px,100%),1fr))}
 .characterGrid .charThumb{display:block;margin:0 auto 2px;width:84px;height:118px;object-fit:contain}
 .stylePreview .spImg{flex:0 0 auto;width:104px;height:140px;object-fit:contain}
@@ -12,3 +12,145 @@
   .characterGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .seatSpot .spotChar{width:48px;height:64px}
 }
+
+/* Chuyển động nhân vật: chỉ transform/opacity, một khối #kidBody
+   chứa ảnh + huy hiệu áo nên huy hiệu đi theo người. */
+#kidBody{transform-box:fill-box;transform-origin:50% 100%;will-change:transform;
+  animation:kidSong 7.3s ease-in-out infinite}
+#kidShadow{transform-box:fill-box;transform-origin:50% 50%;
+  animation:kidBong 7.3s ease-in-out infinite}
+@keyframes kidSong{
+  0%,100%{transform:translateY(0) rotate(-.7deg) scaleY(1)}
+  18%{transform:translateY(-3px) rotate(.4deg) scaleY(1.008)}
+  37%{transform:translateY(-1px) rotate(1.1deg) scaleY(1.004)}
+  55%{transform:translateY(-4px) rotate(.2deg) scaleY(1.01)}
+  74%{transform:translateY(-1.5px) rotate(-1.2deg) scaleY(1.003)}
+  88%{transform:translateY(-3px) rotate(-.2deg) scaleY(1.007)}}
+@keyframes kidBong{
+  0%,100%{transform:scaleX(1);opacity:.28}
+  18%{transform:scaleX(.94);opacity:.24}
+  37%{transform:scaleX(.97);opacity:.26}
+  55%{transform:scaleX(.92);opacity:.22}
+  74%{transform:scaleX(.96);opacity:.25}
+  88%{transform:scaleX(.94);opacity:.24}}
+/* Chờ cá: đung đưa nhẹ hơn, lâu lâu nhún một cái */
+#kid.nvCho #kidBody{animation:kidCho 9.1s ease-in-out infinite}
+#kid.nvCho #kidShadow{animation:kidBong 9.1s ease-in-out infinite}
+@keyframes kidCho{
+  0%,100%{transform:translateY(0) rotate(-.4deg)}
+  22%{transform:translateY(-2px) rotate(.5deg)}
+  45%{transform:translateY(-.5px) rotate(.9deg)}
+  68%{transform:translateY(-2.5px) rotate(-.2deg)}
+  80%{transform:translateY(-7px) rotate(.6deg)}
+  86%{transform:translateY(0) rotate(0)}
+  92%{transform:translateY(-2px) rotate(-.6deg)}}
+/* Thả câu: chồm theo hướng ném rồi về */
+#kid.nvNem #kidBody{animation:kidNem .72s cubic-bezier(.3,.7,.4,1) 1}
+@keyframes kidNem{
+  0%{transform:translate(0,0) rotate(0)}
+  30%{transform:translate(-7px,2px) rotate(-4deg)}
+  58%{transform:translate(11px,-6px) rotate(5.5deg)}
+  82%{transform:translate(4px,1px) rotate(1.6deg)}
+  100%{transform:translate(0,0) rotate(0)}}
+/* Cá cắn: giật mình chồm tới */
+#kid.nvCan #kidBody{animation:kidCan .55s ease-out 1}
+@keyframes kidCan{
+  0%{transform:translate(0,0) rotate(0)}
+  35%{transform:translate(8px,-5px) rotate(4.5deg)}
+  70%{transform:translate(3px,-1px) rotate(1.5deg)}
+  100%{transform:translate(2px,0) rotate(1deg)}}
+/* Kéo cá: nghiêng ra sau ghì cần, rung theo lực --keo (JS cập nhật) */
+#kid.nvKeo #kidBody{animation:kidKeo .34s ease-in-out infinite}
+@keyframes kidKeo{
+  0%,100%{transform:translate(calc(var(--keo,1)*-3px),1px) rotate(calc(var(--keo,1)*-3.4deg))}
+  30%{transform:translate(calc(var(--keo,1)*-5px),-1px) rotate(calc(var(--keo,1)*-4.6deg))}
+  55%{transform:translate(calc(var(--keo,1)*-2px),2px) rotate(calc(var(--keo,1)*-2.6deg))}
+  80%{transform:translate(calc(var(--keo,1)*-6px),0) rotate(calc(var(--keo,1)*-5deg))}}
+#kid.nvKeo #kidShadow{animation:none;transform:scaleX(.95);opacity:.25}
+/* Câu được: nhảy mừng + nghiêng vui */
+#kid.nvMung #kidBody{animation:kidMung .95s cubic-bezier(.3,.8,.4,1) 1}
+#kid.nvMung #kidShadow{animation:kidBongMung .95s ease-out 1}
+@keyframes kidMung{
+  0%{transform:translateY(0) rotate(0) scaleY(1)}
+  22%{transform:translateY(3px) rotate(-1.5deg) scaleY(.97)}
+  48%{transform:translateY(-22px) rotate(3.5deg) scaleY(1.02)}
+  72%{transform:translateY(0) rotate(-2deg) scaleY(.98)}
+  88%{transform:translateY(-7px) rotate(1.2deg)}
+  100%{transform:translateY(0) rotate(0)}}
+@keyframes kidBongMung{
+  0%,100%{transform:scaleX(1);opacity:.28}
+  48%{transform:scaleX(.72);opacity:.16}
+  72%{transform:scaleX(1.05);opacity:.3}}
+/* Cá thoát: xụ xuống ngắn */
+#kid.nvXu #kidBody{animation:kidXu 1.15s ease-in-out 1}
+@keyframes kidXu{
+  0%{transform:translateY(0) rotate(0) scaleY(1)}
+  30%{transform:translateY(5px) rotate(-2.4deg) scaleY(.965)}
+  65%{transform:translateY(5px) rotate(-2deg) scaleY(.97)}
+  100%{transform:translateY(0) rotate(0) scaleY(1)}}
+/* Ghế phòng chờ: nhún thở nhẹ, lệch pha từng ghế */
+.seatSpot .spotChar,.roomSeatCard .seatChar{transform-origin:50% 100%;
+  animation:gheTho 3.6s ease-in-out infinite}
+.seatSpot.seat1 .spotChar{animation-delay:-.9s;animation-duration:3.9s}
+.seatSpot.seat2 .spotChar{animation-delay:-1.8s;animation-duration:3.3s}
+.seatSpot.seat3 .spotChar{animation-delay:-2.6s;animation-duration:4.2s}
+@keyframes gheTho{
+  0%,100%{transform:translateY(0) rotate(-1deg)}
+  50%{transform:translateY(-3px) rotate(1deg)}}
+.seatSpot.nvMung .spotChar{animation:gheMung .9s cubic-bezier(.3,.8,.4,1) 1}
+@keyframes gheMung{
+  0%{transform:translateY(0) rotate(0)}
+  40%{transform:translateY(-13px) rotate(4deg)}
+  70%{transform:translateY(0) rotate(-3deg)}
+  100%{transform:translateY(0) rotate(0)}}
+.seatSpot.nvCan .spotChar{animation:gheCan .5s ease-out 1}
+@keyframes gheCan{
+  0%{transform:translate(0,0) rotate(0)}
+  40%{transform:translate(3px,-4px) rotate(5deg)}
+  100%{transform:translate(0,0) rotate(0)}}
+/* Pop-up mở: dừng chuyển động nền, giữ phản ứng ngắn đang chạy */
+body.popOpen #kid:not(.nvMung):not(.nvXu):not(.nvNem) #kidBody,
+body.popOpen #kidShadow,body.popOpen .seatSpot .spotChar,
+body.popOpen .roomSeatCard .seatChar{animation-play-state:paused}
+body.popOpen #kidBody{will-change:auto}
+/* Máy yếu / giảm chuyển động: bỏ nhịp phụ, giữ phản ứng chính tối thiểu */
+body.perf-lite #kidBody{animation-duration:10s}
+body.perf-lite .seatSpot .spotChar,body.perf-lite .roomSeatCard .seatChar{animation:none}
+@media (prefers-reduced-motion:reduce){
+  #kidBody,#kidShadow,.seatSpot .spotChar,.roomSeatCard .seatChar{animation:none!important}
+  #kid.nvMung #kidBody{animation:kidMungNhe .6s ease-out 1!important}
+  @keyframes kidMungNhe{0%,100%{transform:none}50%{transform:translateY(-6px)}}}
+
+/* Thẻ tên trên đầu: đi theo nhân vật, biên độ nhỏ hơn thân để đọc rõ */
+#kidNameTag{animation:kidTenSong 7.3s ease-in-out infinite}
+@keyframes kidTenSong{
+  0%,100%{transform:translate(152px,122px)}
+  18%,88%{transform:translate(152px,119.5px)}
+  37%,74%{transform:translate(152px,121px)}
+  55%{transform:translate(152px,118.5px)}}
+#kid.nvCho #kidNameTag{animation-duration:9.1s}
+#kid.nvNem #kidNameTag{animation:kidTenNem .72s cubic-bezier(.3,.7,.4,1) 1}
+@keyframes kidTenNem{
+  0%,100%{transform:translate(152px,122px)}
+  30%{transform:translate(147px,123px)}
+  58%{transform:translate(160px,117px)}}
+#kid.nvCan #kidNameTag{animation:kidTenCan .55s ease-out 1}
+@keyframes kidTenCan{
+  0%{transform:translate(152px,122px)}
+  40%{transform:translate(158px,118px)}
+  100%{transform:translate(154px,121px)}}
+#kid.nvKeo #kidNameTag{animation:kidTenKeo 1.4s ease-in-out infinite}
+@keyframes kidTenKeo{
+  0%,100%{transform:translate(148px,122px)}
+  50%{transform:translate(146px,121px)}}
+#kid.nvMung #kidNameTag{animation:kidTenMung .95s cubic-bezier(.3,.8,.4,1) 1}
+@keyframes kidTenMung{
+  0%,100%{transform:translate(152px,122px)}
+  48%{transform:translate(152px,106px)}
+  72%{transform:translate(152px,123px)}}
+#kid.nvXu #kidNameTag{animation:kidTenXu 1.15s ease-in-out 1}
+@keyframes kidTenXu{
+  0%,100%{transform:translate(152px,122px)}
+  35%,65%{transform:translate(150px,126px)}}
+body.popOpen #kid:not(.nvMung):not(.nvXu):not(.nvNem) #kidNameTag{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#kidNameTag{animation:none!important}}

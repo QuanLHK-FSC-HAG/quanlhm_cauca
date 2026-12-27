@@ -2021,7 +2021,7 @@
       });
   }
   function applyProfile(p){
-    playerName = cleanName(p.name);
+    playerName = cleanName(p.name); capNhatTheTen();
     score = num(p.score);
     bestScore = Math.max(num(p.bestScore), score);
     mocDiemGiu = num(p.mocDiemGiu);
@@ -2149,7 +2149,7 @@
       return;
     }
     if (nameKey(typed) === nameKey(playerName)){
-      playerName = typed; refreshHonorAndSkills();
+      playerName = typed; capNhatTheTen(); refreshHonorAndSkills();
       checkQuestReward(true); renderQuest(); saveProgress();
       setStatus("💾 " + playerName + vipStatusNote());
       tone(784, .14, "triangle", .18); tone(1047, .2, "triangle", .18, .11);
@@ -2163,7 +2163,7 @@
     }
     /* Tên mới: đổi tên hồ sơ hiện tại, giữ nguyên điểm/cấp/cá đã câu */
     delete saveStore.profiles[nameKey(playerName)];
-    playerName = typed;
+    playerName = typed; capNhatTheTen();
     refreshHonorAndSkills();
     capNhatKhoaTenKhach(); /* có tên rồi: mở khóa câu ngay, điểm giữ nguyên */
     checkQuestReward(true); renderQuest();
@@ -2904,6 +2904,28 @@
 
   /* ---------- Trạng thái game ---------- */
   var state = "idle"; // idle | casting | waiting | bite | reeling | reveal
+  /* Chuyển động nhân vật theo trạng thái câu: chỉ gắn/gỡ class,
+     CSS lo phần biến đổi. Thẻ tên trên đầu cập nhật theo tên hồ sơ. */
+  var kidEl = null, kidMotionTimer = 0, kidKeoShown = -1;
+  function setKidMotion(cls, ms){
+    if (!kidEl) kidEl = $("kid");
+    if (!kidEl) return;
+    kidEl.classList.remove("nvCho","nvNem","nvCan","nvKeo","nvMung","nvXu");
+    if (cls) kidEl.classList.add(cls);
+    clearTimeout(kidMotionTimer);
+    if (cls && ms) kidMotionTimer = setTimeout(function(){
+      kidEl.classList.remove(cls);
+    }, ms);
+  }
+  function capNhatTheTen(){
+    var t = $("kidNameText"), bg = $("kidNameBg");
+    if (!t || !bg) return;
+    var name = playerName || "Khách";
+    if (name.length > 16) name = name.slice(0, 15) + "…";
+    t.textContent = name;
+    var w = Math.max(52, Math.min(138, name.length * 7.4 + 22));
+    bg.setAttribute("x", -w/2); bg.setAttribute("width", w);
+  }
   var score = 0, caught = 0, bestSize = 0, bestName = "";
   /* Lượt chơi nằm trong hồ sơ người chơi, tự lưu trên trình duyệt */
   var plays = 0;
@@ -4511,7 +4533,7 @@
   /* ---------- Luồng chơi ---------- */
   function cast(){
     if (khachBiKhoaTen()){ moNhapTenKhach(); return; }
-    state = "casting"; clearTimers(); showWelcome(true); countPlay();
+    state = "casting"; clearTimers(); showWelcome(true); countPlay(); setKidMotion("nvNem", 760);
     fishEvent("cast", { map: currentMap });
     enterFishingFocus(); /* quăng câu là cảnh tự mở rộng toàn khung */
     btn.disabled = true; btn.className = "wait"; btn.textContent = "Đang thả câu…";
@@ -4533,7 +4555,7 @@
   }
 
   function waitForFish(){
-    state = "waiting"; renderSkills();
+    state = "waiting"; renderSkills(); setKidMotion("nvCho");
     currentFish = pickFish();
     btn.disabled = false; btn.className = "wait"; btn.textContent = "Giật cần!";
     setStatus(weatherDef().icon + " Chờ cá… 🐟");
@@ -4580,7 +4602,7 @@
   /* Mồi chờ lâu quá bị hỏng/chết: mất mồi + ít gold, quăng lại mồi mới */
   function baitSpoiled(){
     if (state !== "waiting") return;
-    clearTimers(); state = "idle"; baitLifeMs = 0;
+    clearTimers(); state = "idle"; baitLifeMs = 0; setKidMotion("nvXu", 900);
     exitFishingFocus(false);
     if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
     var loss = Math.min(gold, selected.bait.cost || 2);
@@ -4596,7 +4618,7 @@
   }
   /* Thu mồi kịp lúc vòng sắp hết: mồi còn sống, không mất gold */
   function retrieveBait(){
-    clearTimers(); state = "idle"; baitLifeMs = 0;
+    clearTimers(); state = "idle"; baitLifeMs = 0; setKidMotion("");
     exitFishingFocus(false);
     if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
     ripple(bobber.x, bobber.y+4, false);
@@ -4609,7 +4631,7 @@
 
   function bite(){
     if (state !== "waiting") return;
-    state = "bite"; baitLifeMs = 0; renderSkills();
+    state = "bite"; baitLifeMs = 0; renderSkills(); setKidMotion("nvCan", 600);
     btn.className = "bite"; btn.textContent = "GIẬT CẦN NGAY! ⚡";
     if (currentFish.boss){
       setStatus(currentFish.eventBoss
@@ -4642,6 +4664,7 @@
   }
 
   function escape(msg){
+    setKidMotion("nvXu", 1200);
     fishEvent("escape", {});
     clearTimers(); state = "idle"; baitLifeMs = 0;
     exitFishingFocus(false); /* cá thoát: về bố cục thường */
@@ -4663,7 +4686,7 @@
   }
 
   function startReel(){
-    clearTimers(); state = "reeling";
+    clearTimers(); state = "reeling"; setKidMotion("nvKeo"); kidKeoShown = -1;
     bossScale = currentFish.boss
       ? 1 + Math.max(0, level - fishTier(currentFish)) * .22 : 1;
     surgeAt = performance.now() + 2400 + Math.random()*2000;
@@ -4781,6 +4804,13 @@
       if (navigator.vibrate) navigator.vibrate(45);
     }
     reel -= (4.5 + currentFish.strength*3.4) * selected.line.drain * drainMul * dt;
+    var keoLuc = Math.max(.5, Math.min(2.1,
+      .55 + currentFish.strength * .28 * drainMul + (currentFish.boss ? .45 : 0)));
+    if (Math.abs(keoLuc - kidKeoShown) > .07){
+      kidKeoShown = keoLuc;
+      if (!kidEl) kidEl = $("kid");
+      if (kidEl) kidEl.style.setProperty("--keo", keoLuc.toFixed(2));
+    }
     if (selected.rod.auto) reel += selected.rod.auto * dt; /* cần câu máy tự quay hỗ trợ */
     // cá/boss kéo phao theo chiêu đang xài
     var move = (!stunned && bossSkill && BOSS_SKILLS[bossSkill]) ? BOSS_SKILLS[bossSkill].move : "";
@@ -4959,7 +4989,7 @@
   }
 
   function landFish(){
-    clearTimers(); state = "reveal";
+    clearTimers(); state = "reveal"; setKidMotion("nvMung", 1000);
     hideBoss(); renderSkills();
     if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
     $("reelBar").style.display = "none";

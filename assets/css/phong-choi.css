@@ -92,9 +92,9 @@
   transform:translate(-50%,-50%);text-align:center;max-width:30%}
 .seatSpot .spotFace{font-size:clamp(1.5rem,5.2vw,2.3rem);line-height:1;
   filter:drop-shadow(0 3px 4px rgba(0,40,70,.45))}
-.seatSpot .spotName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:clamp(.68rem,2.4vw,.88rem);
+.seatSpot .spotName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:clamp(.6rem,2vw,.74rem);
   color:#fff;background:rgba(6,45,75,.62);border:2px solid rgba(255,255,255,.85);
-  border-radius:999px;padding:1px 9px;white-space:nowrap;max-width:100%;
+  border-radius:999px;padding:0 7px;white-space:nowrap;max-width:min(110px,100%);
   overflow:hidden;text-overflow:ellipsis}
 .seatSpot.me .spotName{background:rgba(13,112,49,.78)}
 .seatSpot.empty{opacity:.62}

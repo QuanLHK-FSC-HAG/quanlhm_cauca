@@ -421,10 +421,13 @@
       var sHtml = "";
       for (var s2 = 0; s2 < MAX_SEATS; s2++) {
         var mm = seatMember(s2);
-        sHtml += "<div class='seatSpot seat" + s2 +
+        var stCls = mm && mm.status
+          ? (/🎉|🐟 câu được|💚/.test(mm.status) ? " nvMung"
+            : /⚡|⚠️/.test(mm.status) ? " nvCan" : "") : "";
+        sHtml += "<div class='seatSpot seat" + s2 + stCls +
           (mm ? (mm.id === myId ? " me" : "") : " empty") + "'>" +
-          "<span class='spotFace'>" + (mm ? charImg(mm.character, "spotChar") : "🪑") + "</span>" +
           "<span class='spotName'>" + (mm ? esc(mm.name) + (mm.id === myId ? " ⭐" : "") : "Chỗ trống") + "</span>" +
+          "<span class='spotFace'>" + (mm ? charImg(mm.character, "spotChar") : "🪑") + "</span>" +
           (mm && mm.status ? "<span class='spotStatus'>" + esc(mm.status) + "</span>" : "") +
           "</div>";
       }
