@@ -18,6 +18,7 @@
   }
   window.__fishGame = {
     get name(){ return playerName; },
+    get character(){ return currentCharacter; },
     get score(){ return score; },
     get level(){ return level; },
     get map(){ return currentMap; },
@@ -586,6 +587,33 @@
   var gold = 0, goldConvertNote = "", styleNoteText = "", lastGoldGain = 0;
   var currentWeather = "ngay";
   var unlockedWeather = {ngay:true, hoanghon:true, mua:false, dem:false};
+  /* Nhân vật chọn tự do: mỗi nhân vật một file ảnh riêng trong
+     assets/nhan-vat/, chỉ nạp ảnh đang chọn; lưới chọn nạp lười
+     khi mở tủ đồ. Trang phục gold giữ nguyên cơ chế riêng. */
+  var CHARACTERS = [
+    {id:"nv01", name:"Mũ xanh", file:"nv01-mu-xanh.svg"},
+    {id:"nv02", name:"Hoodie cam", file:"nv02-hoodie-cam.svg"},
+    {id:"nv03", name:"Kính mát", file:"nv03-kinh-mat.svg"},
+    {id:"nv04", name:"Áo xanh lá", file:"nv04-ao-xanh-la.svg"},
+    {id:"nv05", name:"Khăn đỏ", file:"nv05-khan-do.svg"},
+    {id:"nv06", name:"Mũ bucket", file:"nv06-mu-bucket.svg"},
+    {id:"nv07", name:"Tóc bạc", file:"nv07-toc-bac.svg"},
+    {id:"nv08", name:"Tóc đỏ", file:"nv08-toc-do.svg"},
+    {id:"nv09", name:"Áo cầu vồng", file:"nv09-ao-cau-vong.svg"},
+    {id:"nv10", name:"Vest nâu", file:"nv10-vest-nau.svg"},
+    {id:"nv11", name:"Băng đô xanh", file:"nv11-bang-do-xanh.svg"},
+    {id:"nv12", name:"Sơ mi xanh", file:"nv12-so-mi-xanh.svg"}
+  ];
+  var currentCharacter = "nv01";
+  function characterDef(id){
+    return CHARACTERS.filter(function(c){ return c.id === (id || currentCharacter); })[0] || CHARACTERS[0];
+  }
+  function characterSrc(id){ return "assets/nhan-vat/" + characterDef(id).file; }
+  function applyCharacter(){
+    var src = characterSrc();
+    var img = $("kidImg"); if (img) img.setAttribute("href", src);
+    var fly = $("flyKidImg"); if (fly) fly.setAttribute("href", src);
+  }
   var currentOutfit = "co-ban";
   var ownedOutfits = {"co-ban":true};
   function weatherDef(){
@@ -647,7 +675,7 @@
       chosenRodIds: {}, gearIds: {}, currentMap: "ao", plays: 0, soundOn: true,
       gold: 0, weather: "ngay",
       unlockedWeather: {ngay:true, hoanghon:true, mua:false, dem:false},
-      outfit: "co-ban", ownedOutfits: {"co-ban":true}, ownedBaits: {},
+      outfit: "co-ban", ownedOutfits: {"co-ban":true}, ownedBaits: {}, character: "nv01",
       updatedAt: Date.now() };
   }
   function snapshotProfile(){
@@ -665,16 +693,34 @@
       chosenRodIds: chosenRodIds, gearIds: gearIds, currentMap: currentMap,
       plays: plays, soundOn: soundOn, gold: gold, weather: currentWeather,
       unlockedWeather: unlockedWeather, outfit: currentOutfit,
-      ownedOutfits: ownedOutfits, ownedBaits: ownedBaits, updatedAt: Date.now() };
+      ownedOutfits: ownedOutfits, ownedBaits: ownedBaits, character: currentCharacter,
+      updatedAt: Date.now() };
   }
+  var persistTimer = null;
   function persistStore(){
+    if (persistTimer){ clearTimeout(persistTimer); persistTimer = null; }
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveStore)); saveOk = true; }
     catch(e){ saveOk = false; }
+  }
+  /* Ghi localStorage gộp: nhiều lần lưu liên tiếp chỉ ghi một lần
+     sau 500ms; rời trang/chuyển tab thì saveProgress(true) ghi ngay. */
+  function schedulePersist(){
+    if (persistTimer) return;
+    persistTimer = setTimeout(function(){ persistTimer = null; persistStore(); }, 500);
   }
   function loadStore(){
     try {
       var raw = localStorage.getItem(SAVE_KEY);
       if (raw){
+        /* Sao lưu hồ sơ cũ một lần trước khi bản mới ghi thêm
+           trường nhân vật, để khôi phục nếu có lỗi. Chỉ sao lưu,
+           không reset/không ghi đè hồ sơ đang chơi. */
+        try {
+          var backupKey = SAVE_KEY + "-sao-luu-truoc-nhan-vat";
+          if (!localStorage.getItem(backupKey)
+              && raw.indexOf('"character"') < 0)
+            localStorage.setItem(backupKey, raw);
+        } catch(e){}
         var data = JSON.parse(raw);
         if (data && data.profiles && typeof data.profiles === "object"){
           saveStore = data;
@@ -694,7 +740,7 @@
     if (!saveReady) return;
     saveStore.current = nameKey(playerName);
     saveStore.profiles[saveStore.current] = snapshotProfile();
-    persistStore();
+    if (flushNow === true) persistStore(); else schedulePersist();
     var note = $("saveNote");
     if (note){
       var t = new Date();
@@ -884,7 +930,7 @@
       if (note) note.textContent = "🌐 Đã ghi lên bảng xếp hạng "
         + ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2);
       /* Đang mở dashboard thì tải lại bảng chung cho thấy thành tích mới */
-      if (!$("dashboard").hidden) loadGlobalBoard();
+      if (!$("dashboard").hidden) loadGlobalBoard(true);
     }).catch(function(){
       var note = $("syncNote");
       if (note) note.textContent = "📡 Chưa ghi được — sẽ tự gửi lại";
@@ -908,7 +954,7 @@
       var btn = document.createElement("button");
       btn.className = "miniBtn"; btn.textContent = "🔄 Thử lại";
       btn.addEventListener("click", function(){
-        boardRetryCount = 0; saveProgress(true); loadGlobalBoard();
+        boardRetryCount = 0; saveProgress(true); loadGlobalBoard(true);
       });
       p.appendChild(btn);
     }
@@ -1621,10 +1667,10 @@
       return "⭐ " + fmtSo(1000000) + " điểm";
     return "";
   }
-  var boardCache = null, boardTab = "week";
+  var boardCache = null, boardCacheAt = 0, boardTab = "week";
   function renderGlobalBoard(list, total){
     bangChungSnapshot = list;
-    boardCache = list;
+    boardCache = list; boardCacheAt = Date.now();
     refreshHonorAndSkills(); /* xét huy hiệu áo với bảng mới nhất */
     capNhatKhoaTenKhach();
     ghiNhanCacMocDiem(list); /* khóa người chạm mốc điểm đầu tiên */
@@ -1916,7 +1962,11 @@
       renderBang("👋 Khách chưa đặt tên", khach, true, 5);
     }
   }
-  function loadGlobalBoard(){
+  function loadGlobalBoard(force){
+    /* Bảng vừa tải trong 30 giây thì dùng lại, không tải lặp */
+    if (!force && boardCache && Date.now() - boardCacheAt < 30000){
+      renderBoardTab(); return;
+    }
     if (!window.fetch){
       if (boardTab === "friends") renderBoardTab();
       else boardMessage("📡 Chưa tải được", "error", false);
@@ -1957,7 +2007,7 @@
         if (boardRetryCount <= 8 && boardVisible()){
           boardRetryTimer = setTimeout(function(){
             boardRetryTimer = null;
-            if (boardVisible()) loadGlobalBoard();
+            if (boardVisible()) loadGlobalBoard(true);
           }, 6000);
         }
       })
@@ -1966,7 +2016,7 @@
         if (timer) clearTimeout(timer);
         if (boardReloadQueued){
           boardReloadQueued = false;
-          if (!$("dashboard").hidden) loadGlobalBoard();
+          if (!$("dashboard").hidden) loadGlobalBoard(true);
         }
       });
   }
@@ -2035,13 +2085,14 @@
     });
     if (!p.outfit && p.gold !== undefined && p.gold !== null) ownedOutfits["ao-nha"] = true;
     currentOutfit = ownedOutfits[p.outfit] ? p.outfit : "co-ban";
+    currentCharacter = characterDef(p.character).id;
     ownedBaits = {};
     if (p.ownedBaits) Object.keys(p.ownedBaits).forEach(function(id){
       if (p.ownedBaits[id]) ownedBaits[id] = true;
     });
     if (typeof refreshGearLabels === "function") refreshGearLabels();
     if (goldConvertNote) styleNoteText = goldConvertNote;
-    updateGoldUI(); applyOutfit(); renderStylePopup();
+    updateGoldUI(); applyOutfit(); applyCharacter(); renderStylePopup();
     soundOn = p.soundOn !== false;
     $("soundIcon").textContent = soundOn ? "🔊" : "🔇";
     var savedMap = p.currentMap === "event" ? "ha"
@@ -2243,7 +2294,7 @@
       setDashboardOpen($("dashboard").hidden);
     });
     $("boardRefreshBtn").addEventListener("click", function(){
-      ac(); boardRetryCount = 0; saveProgress(true); loadGlobalBoard();
+      ac(); boardRetryCount = 0; saveProgress(true); loadGlobalBoard(true);
     });
     $("tabWeek").addEventListener("click", function(){
       ac(); boardTab = "week"; renderBoardTab();
@@ -3583,8 +3634,8 @@
     previewOutfitId = o.id;
     var stars = "";
     for (var i = 0; i < 7; i++) stars += i < (o.stage || 0) ? "⭐" : "☆";
-    box.innerHTML = outfitPreview(o, true)
-      + '<div><div class="spName">' + o.name + '</div>'
+    box.innerHTML = '<img class="spImg" src="' + characterSrc() + '" alt="" decoding="async" width="104" height="140">'
+      + '<div><div class="spName">' + characterDef().name + '</div>'
       + '<div class="spStars" aria-hidden="true">' + stars + '</div>' + '</div>';
   }
 
@@ -3624,11 +3675,29 @@
     tone(330, .2, "sine", .14, 0, 220);
   }
   function renderStylePopup(){
-    var wg = $("weatherGrid"), og = $("outfitGrid");
+    var wg = $("weatherGrid"), og = $("outfitGrid"), cg = $("characterGrid");
     if (!wg || !og) return;
     updateGoldUI(false);
     renderStylePreview(outfitDef());
     wg.innerHTML = ""; og.innerHTML = "";
+    if (cg){
+      cg.innerHTML = "";
+      CHARACTERS.forEach(function(c){
+        var on = currentCharacter === c.id;
+        cg.appendChild(styleCard(
+          '<img class="charThumb" src="' + characterSrc(c.id) + '" alt="" loading="lazy" decoding="async" width="84" height="118">'
+          + c.name
+          + (on ? '<span class="price free">✓ Đang chọn</span>' : '<span class="price free">Chọn ngay</span>'),
+          on, false, "Nhân vật " + c.name, function(){
+            ac(); tone(740, .1, "triangle", .14);
+            currentCharacter = c.id;
+            applyCharacter(); renderStylePopup(); saveProgress();
+            fishEvent("character", { character: c.id });
+            if (state === "idle"){ setStatus("🧑 " + c.name); hint.textContent = ""; }
+            closePopupSoon("popStyle", 650);
+          }));
+      });
+    }
     WEATHERS.forEach(function(w){
       var locked = !unlockedWeather[w.id], on = currentWeather === w.id;
       var price = on ? '<span class="price free">✓ Đang câu</span>'
@@ -3685,6 +3754,7 @@
       || "";
   }
   applyOutfit();
+  applyCharacter();
   renderStylePopup();
 
   /* ---------- Câu cá mở rộng toàn khung game ----------

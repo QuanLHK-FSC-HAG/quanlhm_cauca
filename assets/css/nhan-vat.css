@@ -1,0 +1,14 @@
+/* Nhân vật: ảnh ở ao, lưới chọn trong tủ đồ, ghế phòng chờ.
+   File riêng, nạp cùng CSS lõi vì nhân vật hiện ngay ở ao;
+   ảnh nhân vật là file riêng, chỉ ảnh đang chọn nạp ngay,
+   thu nhỏ trong tủ đồ và ghế phòng nạp lười. */
+#kid>*:not(#kidImg):not(#nightLamp):not(#honorPlayBadge1):not(#honorPlayBadge2):not(#honorPointsBadge){display:none}
+.characterGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(104px,100%),1fr))}
+.characterGrid .charThumb{display:block;margin:0 auto 2px;width:84px;height:118px;object-fit:contain}
+.stylePreview .spImg{flex:0 0 auto;width:104px;height:140px;object-fit:contain}
+.roomSeatCard .seatChar{width:44px;height:58px;object-fit:contain;display:block}
+.seatSpot .spotChar{width:64px;height:84px;object-fit:contain;display:block}
+@media (max-width:560px){
+  .characterGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .seatSpot .spotChar{width:48px;height:64px}
+}

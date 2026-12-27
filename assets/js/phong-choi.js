@@ -28,6 +28,16 @@
   var $ = function (id) { return document.getElementById(id); };
   var MAX_SEATS = 4;
   var FACES = ["🧒", "👧", "👦", "🧑"];
+  /* Ảnh nhân vật theo mã gửi kèm presence; mã lạ/thiếu thì mặc định nv01 */
+  var CHAR_FILES = ["nv01-mu-xanh.svg","nv02-hoodie-cam.svg","nv03-kinh-mat.svg",
+    "nv04-ao-xanh-la.svg","nv05-khan-do.svg","nv06-mu-bucket.svg","nv07-toc-bac.svg",
+    "nv08-toc-do.svg","nv09-ao-cau-vong.svg","nv10-vest-nau.svg",
+    "nv11-bang-do-xanh.svg","nv12-so-mi-xanh.svg"];
+  function charImg(id, cls) {
+    var n = /^nv(0[1-9]|1[0-2])$/.test(String(id || "")) ? Number(id.slice(2)) : 1;
+    return "<img class='" + cls + "' src='assets/nhan-vat/" + CHAR_FILES[n - 1] +
+      "' alt='' loading='lazy' decoding='async' width='64' height='84'>";
+  }
   var SHARED_REWARD = [10, 20, 250, 500]; /* tăng dần theo số người, giới hạn 500 */
   var SHARED_NEED = [160, 300, 430, 500];       /* sức kéo cần, giới hạn 500 */
   var SHARED_TAP = [5, 4, 3, 3]; /* mỗi nhịp kéo: ít người thì mỗi bạn kéo khỏe hơn */
@@ -56,6 +66,7 @@
       id: myId, name: myName(),
       level: (window.__fishGame && window.__fishGame.level) || 1,
       score: (window.__fishGame && window.__fishGame.score) || 0,
+      character: (window.__fishGame && window.__fishGame.character) || "nv01",
       status: "🎣"
     };
   }
@@ -385,7 +396,7 @@
         } else {
           var me = m.id === myId;
           html += "<div class='roomSeatCard" + (me ? " me" : "") + "'>" +
-            "<span class='seatFace'>" + FACES[seat] + "</span><span>" +
+            "<span class='seatFace'>" + charImg(m.character, "seatChar") + "</span><span>" +
             esc(m.name) + (me ? " (bạn)" : "") + (m.host ? " 👑" : "") +
             "<span class='seatMeta'>Chỗ " + (seat + 1) + " · Cấp " + (m.level || 1) +
             " · " + (m.score || 0) + "⭐ " + esc(m.status || "") + "</span></span>" +
@@ -412,7 +423,7 @@
         var mm = seatMember(s2);
         sHtml += "<div class='seatSpot seat" + s2 +
           (mm ? (mm.id === myId ? " me" : "") : " empty") + "'>" +
-          "<span class='spotFace'>" + (mm ? FACES[s2] + "🎣" : "🪑") + "</span>" +
+          "<span class='spotFace'>" + (mm ? charImg(mm.character, "spotChar") : "🪑") + "</span>" +
           "<span class='spotName'>" + (mm ? esc(mm.name) + (mm.id === myId ? " ⭐" : "") : "Chỗ trống") + "</span>" +
           (mm && mm.status ? "<span class='spotStatus'>" + esc(mm.status) + "</span>" : "") +
           "</div>";
@@ -460,6 +471,7 @@
     renderRoom();
     send({ t: "state", status: status,
       level: (window.__fishGame && window.__fishGame.level) || 1,
+      character: (window.__fishGame && window.__fishGame.character) || "nv01",
       score: (window.__fishGame && window.__fishGame.score) || 0 });
   }
 
@@ -488,6 +500,7 @@
         room.members.push({
           id: payload.from, name: String(payload.name || "Bạn nhỏ").slice(0, 24),
           level: payload.level || 1, score: payload.score || 0,
+          character: payload.character || "nv01",
           status: "🎣", seat: seat, host: false, seen: Date.now()
         });
         transport.sendTo(payload.from, welcomePayload(payload.from));
@@ -502,6 +515,7 @@
         sender.status = payload.status || sender.status;
         sender.level = payload.level || sender.level;
         sender.score = payload.score != null ? payload.score : sender.score;
+        if (payload.character) sender.character = payload.character;
         syncMembers();
       } else if (payload.t === "feed") {
         feed(payload.text);
@@ -731,7 +745,7 @@
             });
             var info = myInfo();
             hostConn.send({ t: "hello", from: myId, name: info.name,
-              level: info.level, score: info.score,
+              level: info.level, score: info.score, character: info.character,
               prevSeat: pendingJoin.prevSeat, waiting: pendingJoin.waiting });
           });
           hostConn.on("data", function (data) { onMessage(data); });
@@ -784,7 +798,7 @@
     if (!isHost) {
       var info = myInfo();
       post({ t: "hello", from: myId, name: info.name, level: info.level,
-        score: info.score, prevSeat: pendingJoin.prevSeat,
+        score: info.score, character: info.character, prevSeat: pendingJoin.prevSeat,
         waiting: pendingJoin.waiting });
     }
   }
@@ -808,6 +822,7 @@
       name: String(name).slice(0, 28), code: code, host: true, seat: seat,
       waiting: !!opts.waiting,
       members: [{ id: myId, name: me.name, level: me.level, score: me.score,
+        character: me.character,
         status: "🎣", seat: seat, host: true, seen: Date.now() }]
     };
     if (room.waiting) saveWaiting({ name: room.name, code: code });
@@ -1311,7 +1326,16 @@
   window.addEventListener("fish-event", function (e) {
     if (!room || room.seat < 0) return;
     var d = e.detail || {};
-    if (d.type === "cast") setMyStatus("🎣 đang câu");
+    if (d.type === "character") {
+      var me2 = memberById(myId);
+      if (me2) me2.character = d.character || "nv01";
+      renderRoom();
+      send({ t: "state", status: (me2 && me2.status) || "🎣",
+        character: d.character || "nv01",
+        level: (window.__fishGame && window.__fishGame.level) || 1,
+        score: (window.__fishGame && window.__fishGame.score) || 0 });
+    }
+    else if (d.type === "cast") setMyStatus("🎣 đang câu");
     else if (d.type === "bite") setMyStatus(d.boss ? "⚠️ BOSS cắn câu!" : "⚡ cá cắn câu!");
     else if (d.type === "escape") setMyStatus("💦 cá thoát mất");
     else if (d.type === "caught") {

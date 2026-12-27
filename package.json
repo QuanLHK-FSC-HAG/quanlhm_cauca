@@ -1,0 +1,10 @@
+{
+  "name": "quanlhm-cauca",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Game Câu cá — trang tĩnh, công cụ Node chỉ để kiểm tra/tối ưu file",
+  "scripts": {
+    "check": "node tools/kiem-tra-nhanh.mjs",
+    "nhan-vat": "node tools/nhan-vat.mjs"
+  }
+}

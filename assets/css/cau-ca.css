@@ -1421,3 +1421,4 @@
     box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 #b31b5e,0 14px 26px rgba(224,78,134,.35)}
   #roomQuickBtn:active{transform:translateY(3px)}
   body.fishingFocus #roomQuickBtn{display:none} /* đang câu thì chỉ giữ nút kéo + kỹ năng */
+
