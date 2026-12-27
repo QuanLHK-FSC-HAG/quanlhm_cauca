@@ -22,16 +22,48 @@
     get level(){ return level; },
     get map(){ return currentMap; },
     get nameLocked(){ return khachBiKhoaTen(); },
+    checks: {
+      weekendEvent: function(at){ return weekendEventInfo(at); },
+      setEventClock: function(at){
+        eventClockOffset = at == null ? 0 : Number(at) - Date.now();
+        return weekendEventInfo();
+      },
+      eventLine: function(at){ return weekendEventLine(at); },
+      eventRewardMul: function(map, isBoss, at){
+        return weekendRewardMul(map, isBoss, at);
+      },
+      pityMul: function(streak){ return pityMultiplier(streak); },
+      pityStreaks: function(){ return pityStreaks; },
+      setPity: function(map, n){ pityStreaks[map] = num(n); },
+      notePity: function(map, fishId){
+        var f = FISH.filter(function(x){ return x.id === fishId; })[0];
+        if (f) notePityPick(map, f);
+        return pityStreaks[map] || 0;
+      }
+    },
     /* Phòng chơi cộng điểm cá câu chung qua móc này (lưu + bảng chung như thường) */
     addScore: function(pts, goldGain, msg){
       pts = Math.round(Number(pts) || 0);
       goldGain = Math.max(0, Math.round(Number(goldGain) || 0));
       var prevBest = Math.max(num(bestScore), num(score));
       if (pts) { score = Math.max(0, score + pts); $("score").textContent = score; }
-      if (pts > 0){ ensureWeek(); diemTuan += pts; }
-      var chamMoc = vuaChamMoc(prevBest, Math.max(num(bestScore), num(score)), MOC_DIEM_VS);
-      if (chamMoc && !laTenVinhDanh(playerName) && !laTenAn(playerName))
-        showToast(["⭐ Đạt " + fmtSo(chamMoc)], 4000);
+      var prevDiemTuan = 0;
+      if (pts > 0){ ensureWeek(); prevDiemTuan = diemTuan; diemTuan += pts; }
+      var nowBest = Math.max(num(bestScore), num(score));
+      var lines = [];
+      var chamMoc = vuaChamMoc(prevBest, nowBest, MOC_DIEM_VS);
+      if (chamMoc && !laTenVinhDanh(playerName))
+        lines.push("⭐ Đạt " + fmtSo(chamMoc));
+      var chamDocQuyen = mocDocQuyenVuaCham(prevBest, nowBest,
+        1000000, TRAN_MOC_DIEM);
+      if (chamDocQuyen)
+        lines.push("⭐ " + fmtSo(chamDocQuyen) + " điểm");
+      if (pts > 0){
+        var chamTuan = vuaChamMoc(prevDiemTuan, diemTuan, MOC_DIEM_TUAN);
+        if (chamTuan)
+          lines.push("📅 ⭐ Đạt " + fmtSo(chamTuan) + " tuần này");
+      }
+      if (lines.length) celebrate(lines);
       if (goldGain) { gold += goldGain; updateGoldUI(true); }
       if (msg) setStatus(msg);
       refreshHonorAndSkills();
@@ -288,6 +320,60 @@
     dong:  {name:"Hội băng tuyết mùa đông", icon:"❄️"}
   };
 
+  /* ---------- Boss cuối tuần: Thứ Bảy 19:00–19:30 giờ Việt Nam ----------
+     Bốn khu mùa xoay vòng theo tuần. Trong khung giờ, khu của tuần
+     mở cho mọi cấp và boss ở khu đó thưởng gấp đôi; ngoài khung giờ
+     giữ nguyên khóa cấp và thưởng thường. */
+  var WEEKEND_SEASONS = ["xuan", "ha", "thu", "dong"];
+  var eventClockOffset = 0;
+  function weekendEventInfo(at){
+    var now = at == null ? Date.now() + eventClockOffset : Number(at);
+    var vn = new Date(now + 7 * 60 * 60 * 1000);
+    var daysToSat = (6 - vn.getUTCDay() + 7) % 7;
+    var sat = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(),
+      vn.getUTCDate() + daysToSat);
+    var start = sat + 12 * 60 * 60 * 1000; /* 19:00 VN = 12:00 UTC */
+    var end = start + 30 * 60 * 1000;
+    if (now >= end){
+      sat += 7 * 86400000;
+      start += 7 * 86400000;
+      end += 7 * 86400000;
+    }
+    var monday = sat - 5 * 86400000;
+    var weekIndex = Math.floor(monday / (7 * 86400000));
+    var season = WEEKEND_SEASONS[((weekIndex % 4) + 4) % 4];
+    return {
+      season: season,
+      active: now >= start && now < end,
+      startsAt: start,
+      endsAt: end,
+      minutesToStart: Math.max(0, Math.ceil((start - now) / 60000)),
+      minutesLeft: Math.max(0, Math.ceil((end - now) / 60000))
+    };
+  }
+  function weekendEventLine(at){
+    var ev = weekendEventInfo(at);
+    var icon = MAPS[ev.season].icon;
+    if (ev.active)
+      return icon + " 🎉 Boss cuối tuần · còn " + ev.minutesLeft + " phút · x2";
+    if (ev.minutesToStart <= 24 * 60){
+      var wait = ev.minutesToStart >= 60
+        ? Math.ceil(ev.minutesToStart / 60) + " giờ"
+        : ev.minutesToStart + " phút";
+      return icon + " 🎉 Boss cuối tuần · Thứ 7 19:00 · còn " + wait;
+    }
+    return "";
+  }
+  function mapEnterable(m, at){
+    if (mapUnlocked(m)) return true;
+    var ev = weekendEventInfo(at);
+    return ev.active && m === ev.season;
+  }
+  function weekendRewardMul(map, isBoss, at){
+    var ev = weekendEventInfo(at);
+    return isBoss && ev.active && map === ev.season ? 2 : 1;
+  }
+
   /* ---------- Đồ câu: mồi ăn, cần, dây, chì, phao ---------- */
   var GEAR = [
     {key:"bait", label:"🍽️ Mồi ăn", items:[
@@ -529,9 +615,20 @@
   var bestScore = 0; /* điểm cao nhất từng đạt: mốc vinh danh không mất khi tiêu điểm */
   var mocDiemGiu = 0; /* mốc điểm độc quyền đang giữ (người đầu tiên chạm mốc) */
   var bangChungSnapshot = null; /* danh sách bảng chung gần nhất, để xét người đầu tiên */
+  /* Mốc độc quyền người đầu tiên, một hệ chung: lượt mỗi 1.000 từ
+     3.000 đến trần 10.000 (tiếp nối 1.000/2.000 đã có), điểm mỗi
+     1.000.000 từ 2.000.000 đến trần 10.000.000.000 (tiếp nối
+     1.000.000 đã có).
+     null = cổng chưa trả trường mới (dùng cách xét cũ);
+     mảng = mốc máy này đã được dữ liệu chung xác nhận giữ. */
+  var TRAN_MOC_LUOT = 10000;
+  var TRAN_MOC_DIEM = 10000000000;
+  var mocDiemGiuTuMayChu = null;
+  var mocLuotGiuTuMayChu = null;
   var releasedCount = 0, keptSmallCount = 0; /* cá nhỏ đã thả / đã lấy */
   var tuanKey = "", diemTuan = 0, caTuan = 0, luotTuan = 0; /* số liệu tuần */
   var questRoom = false, questRewarded = false; /* nhiệm vụ đầu */
+  var pityStreaks = {}; /* lượt liên tiếp chưa gặp cá hiếm theo khu */
   var saveStore = { current: "khách", profiles: {} };
   var saveOk = true, saveReady = false;
 
@@ -544,7 +641,7 @@
   function freshProfile(name){
     return { name: cleanName(name), score: 0, bestScore: 0, mocDiemGiu: 0, caught: 0, bestSize: 0, bestName: "", released: 0, keptSmall: 0,
       tuanKey: "", diemTuan: 0, caTuan: 0, luotTuan: 0, questRoom: false, questRewarded: false,
-      counts: {}, unlockedMaps: {ao:true, song:true, rung:true, sen:false, world:false, cloud:false,
+      pity: {}, counts: {}, unlockedMaps: {ao:true, song:true, rung:true, sen:false, world:false, cloud:false,
         xuan:true, ha:false, thu:false, dong:false, event:false},
       ownedRods: {"ao-tre":true, "sen-hong":true, "world-bien":true, "event-cauvong":true, "cloud-trang":true},
       chosenRodIds: {}, gearIds: {}, currentMap: "ao", plays: 0, soundOn: true,
@@ -562,7 +659,7 @@
       mocDiemGiu: num(mocDiemGiu),
       tuanKey: tuanKey, diemTuan: num(diemTuan), caTuan: num(caTuan),
       luotTuan: num(luotTuan), questRoom: !!questRoom, questRewarded: !!questRewarded,
-      caught: caught, level: level, released: releasedCount, keptSmall: keptSmallCount,
+      pity: pityStreaks, caught: caught, level: level, released: releasedCount, keptSmall: keptSmallCount,
       bestSize: bestSize, bestName: bestName, counts: counts,
       unlockedMaps: unlockedMaps, ownedRods: ownedRods,
       chosenRodIds: chosenRodIds, gearIds: gearIds, currentMap: currentMap,
@@ -645,6 +742,7 @@
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
     fetch(STATS_URL + "?secret=" + encodeURIComponent(STATS_SECRET)
+        + "&maMay=" + encodeURIComponent(layMaMay())
         + "&_=" + Date.now(),
         ctrl ? { signal: ctrl.signal } : undefined)
       .then(function(res){
@@ -657,6 +755,10 @@
         (data.nguoiChoi || []).forEach(function(p){ total += num(p.luotChoi); });
         setPubPlays(total);
         bangChungSnapshot = data.nguoiChoi || [];
+        if (Array.isArray(data.mocDiemGiuCuaMay))
+          mocDiemGiuTuMayChu = data.mocDiemGiuCuaMay;
+        if (Array.isArray(data.mocLuotGiuCuaMay))
+          mocLuotGiuTuMayChu = data.mocLuotGiuCuaMay;
         refreshHonorAndSkills(); /* có bảng chung rồi thì xét mốc độc quyền */
         capNhatKhoaTenKhach();
         ghiNhanCacMocDiem(bangChungSnapshot); /* khóa người chạm mốc đầu tiên */
@@ -919,7 +1021,9 @@
         return khop[0] || cungTen.slice().sort(soSanhChamMocTruoc)[0];
       }
     }
-    var datMoc = list.filter(function(p){ return num(p.diem) >= moc; });
+    var datMoc = list.filter(function(p){
+      return num(p.diem) >= moc && !laTenAn(p.ten);
+    });
     if (!datMoc.length) return null;
     var thang = datMoc.slice().sort(soSanhChamMocTruoc)[0];
     mocDiemDauTien[moc] = { ten: cleanName(thang.ten),
@@ -929,13 +1033,19 @@
   }
   function ghiNhanCacMocDiem(list){
     if (!Array.isArray(list)) return;
-    var maxMoc = 0;
+    if (list.some(function(p){ return Array.isArray(p.mocDiemGiu); }))
+      return; /* dữ liệu chung đã ghi người đầu tiên cho từng mốc */
+    /* Chỉ khóa mốc cao nhất mỗi người đang chạm tới (tối đa một
+       mốc mỗi dòng), không quét cả dãy mốc. */
+    var seen = {};
     list.forEach(function(p){
-      maxMoc = Math.max(maxMoc,
+      var moc = Math.min(TRAN_MOC_DIEM,
         Math.floor(num(p.diem) / 1000000) * 1000000);
+      if (moc >= 2000000 && !seen[moc]){
+        seen[moc] = true;
+        dongThangMocDiem(moc, list);
+      }
     });
-    for (var moc = 2000000; moc <= maxMoc; moc += 1000000)
-      dongThangMocDiem(moc, list);
   }
   function laDongCuaMinh(p){
     return nameKey(cleanName(p.ten)) === nameKey(tenHienThi(playerName))
@@ -943,8 +1053,20 @@
       && num(p.luotChoi) <= num(typeof plays === "number" ? plays : 0);
   }
   function xetMocDiemDocQuyen(khoi){
+    if (laTenAn(playerName)){ mocDiemGiu = 0; return; }
+    if (Array.isArray(mocDiemGiuTuMayChu)){
+      /* Mốc cao nhất đã xác nhận giữ; tiêu điểm không mất.
+         Mốc 1.000.000 đầu dãy giữ nguyên như hiện tại. */
+      mocDiemGiu = khoi ? 1000000 : 0;
+      mocDiemGiuTuMayChu.forEach(function(moc){
+        mocDiemGiu = Math.max(mocDiemGiu,
+          Math.min(num(moc), TRAN_MOC_DIEM));
+      });
+      return;
+    }
     if (khoi) mocDiemGiu = Math.max(mocDiemGiu, 1000000);
-    var ungVien = Math.floor(num(bestScore) / 1000000) * 1000000;
+    var ungVien = Math.min(TRAN_MOC_DIEM,
+      Math.floor(num(bestScore) / 1000000) * 1000000);
     if (ungVien > mocDiemGiu && ungVien >= 2000000
         && Array.isArray(bangChungSnapshot)){
       var rec = mocDiemDauTien[ungVien];
@@ -977,13 +1099,29 @@
       bestScore = Math.max(num(bestScore), num(score));
     khoiVipGift = dungMayKhoi();
     var khoi = khoiVipGift;
-    var mocLuot = Math.floor(num(typeof plays === "number" ? plays : 0) / 1000) * 1000;
+    var mocLuot = Math.min(TRAN_MOC_LUOT,
+      Math.floor(num(typeof plays === "number" ? plays : 0) / 1000) * 1000);
     /* Khôi giữ CẢ HAI mốc tổng 1.000 + 2.000 lượt (không xét lượt
        cá nhân 624 của Khôi); người khác tự chơi tới mốc nào thì
        hiện mốc đó và mốc ngay trước. */
-    var mocLuotAo = khoi ? [1000, 2000]
-      : mocLuot >= 2000 ? [mocLuot - 1000, mocLuot]
-      : mocLuot >= 1000 ? [1000] : [];
+    var mocLuotAo;
+    if (laTenAn(playerName)){
+      mocLuotAo = [];
+    } else if (Array.isArray(mocLuotGiuTuMayChu)){
+      var mocLuotChung = Math.min(TRAN_MOC_LUOT,
+        mocLuotGiuTuMayChu.reduce(function(max, moc){
+          return Math.max(max, num(moc));
+        }, 0));
+      /* Hai mốc đầu dãy 1.000/2.000 giữ nguyên; từ 3.000 trở lên
+         huy hiệu đổi theo mốc cao nhất đã xác nhận giữ. */
+      mocLuotAo = khoi
+        ? (mocLuotChung >= 3000 ? [2000, mocLuotChung] : [1000, 2000])
+        : (mocLuotChung >= 3000 ? [mocLuotChung] : []);
+    } else {
+      mocLuotAo = khoi ? [1000, 2000]
+        : mocLuot >= 2000 ? [mocLuot - 1000, mocLuot]
+        : mocLuot >= 1000 ? [1000] : [];
+    }
     xetMocDiemDocQuyen(khoi);
     var mocDiem = num(mocDiemGiu);
 
@@ -1003,7 +1141,9 @@
       pointsBadge.style.display = mocDiem >= 1000000 ? "" : "none";
       var pointsText = $("honorPointsBadgeText");
       if (pointsText && mocDiem >= 1000000)
-        pointsText.textContent = fmtSo(mocDiem / 1000000) + "M";
+        pointsText.textContent = mocDiem >= 1000000000
+          ? fmtSo(mocDiem / 1000000000) + "B"
+          : fmtSo(mocDiem / 1000000) + "M";
       var pointsTitle = $("honorPointsBadgeTitle");
       if (pointsTitle && mocDiem >= 1000000)
         pointsTitle.textContent = "Vinh danh mốc " + fmtSo(mocDiem) + " điểm";
@@ -1056,6 +1196,11 @@
   var MOC_DIEM_VS = [10000, 50000, 100000, 200000, 500000];
   var MOC_CA_VS = [50, 100, 200];
   var MOC_LUOT_VS = [100, 300, 500];
+  /* Mốc tuần cá nhân (ai đạt cũng có, sang tuần mới tính lại):
+     mốc đầu vừa sức người mới chạm trong vài lượt câu. */
+  var MOC_DIEM_TUAN = [500, 2000, 5000, 10000, 25000, 50000, 100000];
+  var MOC_CA_TUAN = [5, 10, 25, 50, 100];
+  var MOC_LUOT_TUAN = [10, 20, 50, 100, 200];
   function mocCaoNhat(arr, val){
     var m = 0;
     arr.forEach(function(x){ if (num(val) >= x) m = x; });
@@ -1065,15 +1210,33 @@
     for (var i = 0; i < arr.length; i++) if (num(val) < arr[i]) return arr[i];
     return 0;
   }
-  function theMocVuaSuc(p){
+  function theMocVuaSuc(p, che){
     if (!p || laTenVinhDanh(p.ten) || laTenAn(p.ten)) return [];
+    che = che || {};
     var out = [], m;
-    m = mocCaoNhat(MOC_DIEM_VS, Math.max(num(p.diemCaoNhat), num(p.diem)));
-    if (m) out.push("⭐ " + fmtSo(m));
+    if (!che.diem){
+      m = mocCaoNhat(MOC_DIEM_VS, Math.max(num(p.diemCaoNhat), num(p.diem)));
+      if (m) out.push("⭐ " + fmtSo(m));
+    }
     m = mocCaoNhat(MOC_CA_VS, p.tongCa);
     if (m) out.push("🐟 " + fmtSo(m));
-    m = mocCaoNhat(MOC_LUOT_VS, p.luotChoi);
-    if (m) out.push("🎮 " + fmtSo(m));
+    if (!che.luot){
+      m = mocCaoNhat(MOC_LUOT_VS, p.luotChoi);
+      if (m) out.push("🎮 " + fmtSo(m));
+    }
+    return out;
+  }
+  /* Thẻ mốc tuần cạnh tên trong bảng tuần: mốc cao nhất mỗi loại
+     theo số liệu tuần này, tính theo công thức. */
+  function theMocTuan(p){
+    if (!p || laTenAn(p.ten)) return [];
+    var out = [], m;
+    m = mocCaoNhat(MOC_DIEM_TUAN, p.diemTuan);
+    if (m) out.push("📅⭐" + fmtSo(m));
+    m = mocCaoNhat(MOC_CA_TUAN, p.caTuan);
+    if (m) out.push("📅🐟" + fmtSo(m));
+    m = mocCaoNhat(MOC_LUOT_TUAN, p.luotTuan);
+    if (m) out.push("📅🎮" + fmtSo(m));
     return out;
   }
   function vuaChamMoc(prev, now, arr){
@@ -1142,6 +1305,123 @@
     }
     toastTimer = setTimeout(hideToast, ms || 6000);
   }
+  /* ---------- Pop-up chúc mừng chạm mốc cá nhân ----------
+     Bật ngay khi chạm mốc, nhiều mốc cùng lúc gộp một pop-up,
+     chạm để đóng hoặc tự mờ sau 3 giây; lớp phủ không chặn thao
+     tác câu (chỉ thẻ ở giữa nhận chạm). */
+  var celebrateLines = [], celebrateTimer = null, celebrateFadeTimer = null;
+  function mocDocQuyenVuaCham(prev, now, step, cap){
+    var moc = Math.min(cap, Math.floor(num(now) / step) * step);
+    return moc > num(prev) && moc >= step ? moc : 0;
+  }
+  function nextGoalLine(){
+    var goals = [];
+    var ca = num(typeof caught === "number" ? caught : 0);
+    var luot = num(typeof plays === "number" ? plays : 0);
+    var best = Math.max(num(bestScore),
+      num(typeof score === "number" ? score : 0));
+    if (typeof LEVELS !== "undefined" && num(level) >= 1
+        && level < LEVELS.length){
+      var need = LEVELS[level].need, remLv = need - ca;
+      if (remLv > 0) goals.push({ ratio: remLv / Math.max(1, need),
+        text: "🎯 Câu " + remLv + " cá nữa lên Cấp " + (level + 1) });
+    }
+    var m = mocKeTiep(MOC_DIEM_VS, best);
+    if (m && !laTenVinhDanh(playerName)) goals.push({
+      ratio: (m - best) / m,
+      text: "🎯 Còn " + fmtSo(m - best) + "⭐ nữa đạt " + fmtSo(m) });
+    m = mocKeTiep(MOC_CA_VS, ca);
+    if (m) goals.push({ ratio: (m - ca) / m,
+      text: "🎯 Còn " + (m - ca) + " cá nữa đạt 🐟" + fmtSo(m) });
+    m = mocKeTiep(MOC_LUOT_VS, luot);
+    if (m && !laTenVinhDanh(playerName)) goals.push({
+      ratio: (m - luot) / m,
+      text: "🎯 Còn " + (m - luot) + " lượt nữa đạt 🎮" + fmtSo(m) });
+    var nextLuot = Math.min(TRAN_MOC_LUOT,
+      (Math.floor(luot / 1000) + 1) * 1000);
+    if (nextLuot > luot) goals.push({
+      ratio: (nextLuot - luot) / nextLuot,
+      text: "🎯 Còn " + fmtSo(nextLuot - luot)
+        + " lượt nữa đạt 🎮" + fmtSo(nextLuot) });
+    var nextDiem = Math.min(TRAN_MOC_DIEM,
+      (Math.floor(best / 1000000) + 1) * 1000000);
+    if (nextDiem > best) goals.push({
+      ratio: (nextDiem - best) / nextDiem,
+      text: "🎯 Còn " + fmtSo(nextDiem - best)
+        + "⭐ nữa đạt " + fmtSo(nextDiem) });
+    goals.sort(function(a, b){ return a.ratio - b.ratio; });
+    return goals.length ? goals[0].text : "";
+  }
+  function nextWeeklyGoalLine(){
+    ensureWeek();
+    var goals = [], m;
+    m = mocKeTiep(MOC_DIEM_TUAN, diemTuan);
+    if (m) goals.push({ ratio: (m - diemTuan) / m,
+      text: "🎯 Còn " + fmtSo(m - diemTuan)
+        + "⭐ nữa đạt " + fmtSo(m) + " tuần này" });
+    m = mocKeTiep(MOC_CA_TUAN, caTuan);
+    if (m) goals.push({ ratio: (m - caTuan) / m,
+      text: "🎯 Còn " + (m - caTuan)
+        + " cá nữa đạt 🐟" + fmtSo(m) + " tuần này" });
+    m = mocKeTiep(MOC_LUOT_TUAN, luotTuan);
+    if (m) goals.push({ ratio: (m - luotTuan) / m,
+      text: "🎯 Còn " + (m - luotTuan)
+        + " lượt nữa đạt 🎮" + fmtSo(m) + " tuần này" });
+    goals.sort(function(a, b){ return a.ratio - b.ratio; });
+    return goals.length ? goals[0].text : "";
+  }
+  function hideCelebrate(){
+    var box = $("celebrate"); if (!box) return;
+    if (celebrateTimer){ clearTimeout(celebrateTimer); celebrateTimer = null; }
+    box.classList.add("fade");
+    if (celebrateFadeTimer) clearTimeout(celebrateFadeTimer);
+    celebrateFadeTimer = setTimeout(function(){
+      box.hidden = true; box.classList.remove("fade");
+      celebrateLines = [];
+    }, 450);
+  }
+  function celebrate(lines){
+    var box = $("celebrate"); if (!box) return;
+    var added = false;
+    (lines || []).forEach(function(line){
+      if (line && celebrateLines.indexOf(line) < 0){
+        celebrateLines.push(line); added = true;
+      }
+    });
+    if (!added && !box.hidden) return;
+    if (!celebrateLines.length) return;
+    var weekly = celebrateLines.some(function(l){
+      return l.indexOf("📅") === 0;
+    });
+    var goal = weekly ? nextWeeklyGoalLine() : nextGoalLine();
+    box.innerHTML = "";
+    var card = document.createElement("div");
+    card.className = "celebrateCard";
+    var title = document.createElement("div");
+    title.className = "celebrateTitle";
+    title.textContent = "🎉 Chúc mừng!";
+    card.appendChild(title);
+    celebrateLines.forEach(function(line){
+      var d = document.createElement("div");
+      d.textContent = line;
+      card.appendChild(d);
+    });
+    if (goal){
+      var g = document.createElement("div");
+      g.className = "celebrateGoal";
+      g.textContent = goal;
+      card.appendChild(g);
+    }
+    box.appendChild(card);
+    box.hidden = false;
+    box.classList.remove("fade");
+    if (!box.dataset.bound){
+      box.dataset.bound = "1";
+      box.addEventListener("click", hideCelebrate);
+    }
+    if (celebrateTimer) clearTimeout(celebrateTimer);
+    celebrateTimer = setTimeout(hideCelebrate, 3000);
+  }
   function myWeeklyInfo(){
     if (!Array.isArray(bangChungSnapshot)) return null;
     ensureWeek();
@@ -1192,14 +1472,14 @@
     var mDiem = mocKeTiep(MOC_DIEM_VS, best);
     if (mDiem && !laTenVinhDanh(playerName) && !laTenAn(playerName))
       goals.push({ ratio: (mDiem - best) / mDiem,
-        text: "⭐ Còn " + fmtSo(mDiem - best) + " nữa đạt " + fmtSo(mDiem) });
+        text: "🎯 Còn " + fmtSo(mDiem - best) + "⭐ nữa đạt " + fmtSo(mDiem) });
     var mCa = mocKeTiep(MOC_CA_VS, ca);
     if (mCa) goals.push({ ratio: (mCa - ca) / mCa,
-      text: "🐟 Còn " + (mCa - ca) + " cá nữa đạt " + mCa });
+      text: "🎯 Còn " + (mCa - ca) + " cá nữa đạt 🐟" + mCa });
     var mLuot = mocKeTiep(MOC_LUOT_VS, luot);
     if (mLuot) goals.push({ ratio: (mLuot - luot) / mLuot,
-      text: "🎮 Còn " + (mLuot - luot) + " lượt nữa đạt " + mLuot });
-    var wk = myWeeklyInfo();
+      text: "🎯 Còn " + (mLuot - luot) + " lượt nữa đạt 🎮" + mLuot });
+    var wk = laTenAn(playerName) ? null : myWeeklyInfo();
     if (wk && wk.rank > 1)
       goals.push({ ratio: wk.diff / Math.max(1, num(diemTuan) + wk.diff),
         text: "📅 Còn " + fmtSo(wk.diff) + " ⭐ nữa qua bạn trên" });
@@ -1224,19 +1504,38 @@
       items.push("📅 Tuần " + w.label);
       items.push(goals.length ? goals[0].text : season);
     }
-    showToast([greeting, items.filter(Boolean).join(" · ")], 6000);
+    var lines = [greeting, items.filter(Boolean).join(" · ")];
+    var eventLine = weekendEventLine();
+    if (eventLine) lines.push(eventLine);
+    showToast(lines, eventLine ? 7000 : 6000);
   }
   /* Thẻ mốc lượt cạnh tên: Khôi giữ cả hai mốc TỔNG 1.000 và
      2.000 lượt của game (lượt cá nhân của Khôi là 624 nên không
      xét theo dòng) — gắn lại đủ hai thẻ nhỏ, không chữ dài.
      Người khác tự chơi tới mỗi 1.000 lượt thì có thẻ mốc đó. */
   function theMocLuot(p){
-    if (laTenVinhDanh(p.ten))
-      return ["🎮 " + fmtSo(1000) + " lượt",
-              "🎮 " + fmtSo(2000) + " lượt"];
+    if (laTenAn(p.ten)) return [];
+    var mocChung = Array.isArray(p.mocLuotGiu)
+      ? Math.min(TRAN_MOC_LUOT, p.mocLuotGiu.reduce(function(max, moc){
+          return Math.max(max, num(moc));
+        }, 0))
+      : 0;
+    if (laTenVinhDanh(p.ten)){
+      /* Hai mốc đầu dãy giữ nguyên, không xét lại; mốc từ 3.000
+         trở lên hiện thêm mốc cao nhất đã xác nhận giữ. */
+      var the = ["🎮 " + fmtSo(1000) + " lượt",
+                 "🎮 " + fmtSo(2000) + " lượt"];
+      if (mocChung >= 3000)
+        the.push("🎮 " + fmtSo(mocChung) + " lượt");
+      return the;
+    }
+    if (Array.isArray(p.mocLuotGiu))
+      return mocChung >= 3000
+        ? ["🎮 " + fmtSo(mocChung) + " lượt"] : [];
     var n = num(p.luotChoi);
     if (n < 1000) return [];
-    return ["🎮 " + fmtSo(Math.floor(n / 1000) * 1000) + " lượt"];
+    return ["🎮 " + fmtSo(Math.min(TRAN_MOC_LUOT,
+      Math.floor(n / 1000) * 1000)) + " lượt"];
   }
   /* Khách đủ điểm vào Top 10 (từ điểm hạng 10 bảng có tên trở
      lên, theo bảng chung thật) thì phải nhập tên mới câu tiếp.
@@ -1290,22 +1589,35 @@
      người thứ hai chạm cùng mốc không có thẻ, người đầu tiên
      không mất thẻ — kể cả khi đã tiêu điểm xuống dưới mốc. */
   function mocDiemChoi(p, list){
-    if (!p || !Array.isArray(list)) return "";
+    if (!p || !Array.isArray(list) || laTenAn(p.ten)) return "";
+    if (Array.isArray(p.mocDiemGiu)){
+      var mocChung = Math.min(TRAN_MOC_DIEM,
+        p.mocDiemGiu.reduce(function(max, moc){
+          return Math.max(max, num(moc));
+        }, 0));
+      if (mocChung >= 2000000)
+        return "⭐ " + fmtSo(mocChung) + " điểm";
+      /* Mốc đầu dãy 1.000.000 giữ nguyên, tiêu điểm không mất */
+      if (laTenVinhDanh(p.ten))
+        return "⭐ " + fmtSo(1000000) + " điểm";
+      return "";
+    }
+    /* Ứng viên: mốc đã khóa trước đây + mốc cao nhất dòng này
+       đang chạm tới — tính theo công thức, không quét dãy mốc. */
     var mocs = {}, moc;
     Object.keys(mocDiemDauTien).forEach(function(k){
       moc = num(k);
       if (moc >= 2000000) mocs[moc] = true;
     });
-    for (moc = 2000000;
-         moc <= Math.floor(num(p.diem) / 1000000) * 1000000;
-         moc += 1000000)
-      mocs[moc] = true;
+    moc = Math.min(TRAN_MOC_DIEM,
+      Math.floor(num(p.diem) / 1000000) * 1000000);
+    if (moc >= 2000000) mocs[moc] = true;
     var ds = Object.keys(mocs).map(Number)
       .sort(function(a, b){ return b - a; });
     for (var i = 0; i < ds.length; i++)
       if (dongThangMocDiem(ds[i], list) === p)
         return "⭐ " + fmtSo(ds[i]) + " điểm";
-    if (laTenVinhDanh(p.ten) && num(p.diem) >= 1000000)
+    if (laTenVinhDanh(p.ten))
       return "⭐ " + fmtSo(1000000) + " điểm";
     return "";
   }
@@ -1332,25 +1644,96 @@
     });
     renderBoardTab();
   }
+  /* Danh sách bạn bè do phòng chơi lưu trên máy; đọc nhẹ tại đây
+     để bảng bạn bè chạy mà không cần nạp module phòng. */
+  function loadFriendNames(){
+    try {
+      var list = JSON.parse(localStorage.getItem("ao-ban-be-v1") || "[]");
+      if (!Array.isArray(list)) return [];
+      var seen = {}, out = [];
+      list.forEach(function(f){
+        var name = cleanName(f && f.name);
+        var key = nameKey(name);
+        if (!f || !f.name || seen[key] || laTenAn(name)
+            || key === nameKey(playerName)
+            || key === nameKey(tenHienThi(playerName))) return;
+        seen[key] = true;
+        out.push(name);
+      });
+      return out;
+    } catch(e){ return []; }
+  }
+  function friendBoardRows(list){
+    ensureWeek();
+    var visible = (list || []).filter(function(p){ return !laTenAn(p.ten); });
+    function bestRowFor(name){
+      var key = nameKey(name), best = null, bestScore = -1;
+      visible.forEach(function(p){
+        if (nameKey(cleanName(p.ten)) !== key) return;
+        var score = (String(p.tuan || "") === tuanKey ? 1e12 : 0)
+          + num(p.diemTuan) * 1e6 + num(p.diem);
+        if (score > bestScore){ best = p; bestScore = score; }
+      });
+      return best;
+    }
+    function rowFor(name, isMe){
+      var src = bestRowFor(name);
+      var thisWeek = src && String(src.tuan || "") === tuanKey;
+      return {
+        _me: !!isMe, _src: src || null, ten: cleanName(name),
+        level: src ? num(src.level) : (isMe ? level : 1),
+        diem: isMe ? num(typeof score === "number" ? score : 0)
+          : src ? num(src.diem) : 0,
+        tongCa: isMe ? num(typeof caught === "number" ? caught : 0)
+          : src ? num(src.tongCa) : 0,
+        luotChoi: isMe ? num(typeof plays === "number" ? plays : 0)
+          : src ? num(src.luotChoi) : 0,
+        tuan: tuanKey,
+        diemTuan: isMe ? num(diemTuan) : thisWeek ? num(src.diemTuan) : 0,
+        caTuan: isMe ? num(caTuan) : thisWeek ? num(src.caTuan) : 0,
+        luotTuan: isMe ? num(luotTuan) : thisWeek ? num(src.luotTuan) : 0,
+        diemCaoNhat: isMe
+          ? Math.max(num(bestScore), num(typeof score === "number" ? score : 0),
+              src ? num(src.diemCaoNhat) : 0)
+          : src ? Math.max(num(src.diemCaoNhat), num(src.diem)) : 0
+      };
+    }
+    var rows = [];
+    if (!laTenAn(playerName)) rows.push(rowFor(tenHienThi(playerName), true));
+    loadFriendNames().forEach(function(name){ rows.push(rowFor(name, false)); });
+    rows.sort(function(a, b){
+      return num(b.diemTuan) - num(a.diemTuan)
+        || num(b.caTuan) - num(a.caTuan)
+        || num(b.luotTuan) - num(a.luotTuan)
+        || String(a.ten).localeCompare(String(b.ten), "vi");
+    });
+    return rows;
+  }
   function renderBoardTab(){
-    var week = boardTab === "week";
-    var tabWeek = $("tabWeek"), tabAll = $("tabAll"), range = $("weekRange");
-    if (tabWeek){ tabWeek.classList.toggle("on", week);
-      tabWeek.setAttribute("aria-selected", week ? "true" : "false"); }
-    if (tabAll){ tabAll.classList.toggle("on", !week);
-      tabAll.setAttribute("aria-selected", !week ? "true" : "false"); }
+    var friends = boardTab === "friends";
+    var week = boardTab !== "all"; /* bạn bè xếp theo điểm tuần */
+    var tabWeek = $("tabWeek"), tabAll = $("tabAll"),
+        tabFriends = $("tabFriends"), range = $("weekRange");
+    if (tabWeek){ tabWeek.classList.toggle("on", boardTab === "week");
+      tabWeek.setAttribute("aria-selected", boardTab === "week" ? "true" : "false"); }
+    if (tabAll){ tabAll.classList.toggle("on", boardTab === "all");
+      tabAll.setAttribute("aria-selected", boardTab === "all" ? "true" : "false"); }
+    if (tabFriends){ tabFriends.classList.toggle("on", friends);
+      tabFriends.setAttribute("aria-selected", friends ? "true" : "false"); }
     var w = ensureWeek();
     if (range) range.textContent = week ? w.label : "";
     renderQuest();
     var board = $("globalBoard");
-    if (!board || !boardCache) return;
-    var list = boardCache;
+    if (!board || (!boardCache && !friends)) return;
+    var list = boardCache || [];
     list.forEach(function(p){ delete p._me; });
     /* Lọc tên hiển thị; tổng toàn hệ thống ở trên vẫn giữ số thật.
        Không gộp theo tên: mỗi dòng trong database là một dòng riêng. */
     var visible = list.filter(function(p){ return !laTenAn(p.ten); });
     var rows, waiting = false;
-    if (week){
+    if (friends){
+      rows = friendBoardRows(list);
+    } else if (week){
       var hasWeekField = visible.some(function(p){ return !!p.tuan; });
       waiting = !hasWeekField;
       rows = visible.filter(function(p){ return String(p.tuan || "") === tuanKey; });
@@ -1406,17 +1789,19 @@
     /* Hạng của mình + còn bao nhiêu điểm nữa qua bạn ngay trên */
     var myRank = $("myRank");
     if (myRank){
-      var myGroup = playerName === "Khách" ? khach : coTen;
+      var myGroup = friends ? rows
+        : playerName === "Khách" ? khach : coTen;
       var myIdx = -1;
       myGroup.forEach(function(p, i){ if (myIdx < 0 && isMeRow(p)) myIdx = i; });
+      var rankIcon = friends ? "👥" : week ? "📅" : "🏆";
       if (myIdx < 0) myRank.textContent = "";
       else if (myIdx === 0)
-        myRank.textContent = (week ? "📅" : "🏆") + " #1 👑";
+        myRank.textContent = rankIcon + " #1 👑";
       else {
         var metric = week ? "diemTuan" : "diem";
         var diff = Math.max(1,
           num(myGroup[myIdx - 1][metric]) - num(myGroup[myIdx][metric]) + 1);
-        myRank.textContent = (week ? "📅" : "🏆") + " #" + (myIdx + 1)
+        myRank.textContent = rankIcon + " #" + (myIdx + 1)
           + " · còn " + fmtSo(diff) + " ⭐ qua bạn trên";
       }
     }
@@ -1432,7 +1817,7 @@
       var section = document.createElement("section");
       section.className = "boardSection" + (guest ? " guest" : "");
       var h = document.createElement("h3"); h.className = "boardTitle";
-      h.textContent = title + " · Top " + topN;
+      h.textContent = topN ? title + " · Top " + topN : title;
       section.appendChild(h);
       if (!bangRows.length){
         var empty = document.createElement("p"); empty.className = "boardMsg";
@@ -1445,7 +1830,7 @@
           if (isMe) meMarked = true;
           var row = document.createElement("div");
           row.className = "boardRow" + (isMe ? " me" : "");
-          if (idx >= topN) row.hidden = true; /* ngoài Top: bấm Hiện thêm mới thấy */
+          if (topN && idx >= topN) row.hidden = true; /* ngoài Top: bấm Hiện thêm mới thấy */
           var rank = document.createElement("span"); rank.className = "rank";
           rank.textContent = medals[idx] || ("#" + (idx + 1));
           row.appendChild(rank);
@@ -1458,18 +1843,25 @@
             var badge = document.createElement("span"); badge.className = "pBadge";
             badge.textContent = "BẠN"; nm.appendChild(badge);
           }
-          theMocLuot(p).forEach(function(moc){
+          var theLuot = theMocLuot(p._src || p);
+          theLuot.forEach(function(moc){
             var mocBadge = document.createElement("span");
             mocBadge.className = "pBadge";
             mocBadge.textContent = moc; nm.appendChild(mocBadge);
           });
-          var mocDiem = mocDiemChoi(p, list);
+          var mocDiem = mocDiemChoi(p._src || p, list);
           if (mocDiem){
             var mocDiemBadge = document.createElement("span");
             mocDiemBadge.className = "pBadge points";
             mocDiemBadge.textContent = mocDiem; nm.appendChild(mocDiemBadge);
           }
-          theMocVuaSuc(p).forEach(function(moc){
+          if (week) theMocTuan(p).forEach(function(moc){
+            var weekBadge = document.createElement("span");
+            weekBadge.className = "pBadge week";
+            weekBadge.textContent = moc; nm.appendChild(weekBadge);
+          });
+          theMocVuaSuc(p, { diem: !!mocDiem,
+            luot: theLuot.length > 0 }).forEach(function(moc){
             var softBadge = document.createElement("span");
             softBadge.className = "pBadge soft";
             softBadge.textContent = moc; nm.appendChild(softBadge);
@@ -1490,7 +1882,7 @@
           wrap.appendChild(row);
         });
         section.appendChild(wrap);
-        if (bangRows.length > topN){
+        if (topN && bangRows.length > topN){
           /* Mặc định chỉ Top; bấm Hiện thêm mới mở phần còn lại */
           var moreBtn = document.createElement("button");
           moreBtn.type = "button";
@@ -1511,22 +1903,35 @@
       }
       board.appendChild(section);
     }
-    renderBang("👤 Người chơi có tên", coTen, false, 10);
-    renderBang("👋 Khách chưa đặt tên", khach, true, 5);
+    if (friends){
+      if (!loadFriendNames().length){
+        var friendMsg = document.createElement("p");
+        friendMsg.className = "boardMsg";
+        friendMsg.textContent = "👥 Kết bạn trong phòng nhé";
+        board.appendChild(friendMsg);
+      }
+      renderBang("👥 Bạn bè", rows, false, 0);
+    } else {
+      renderBang("👤 Người chơi có tên", coTen, false, 10);
+      renderBang("👋 Khách chưa đặt tên", khach, true, 5);
+    }
   }
   function loadGlobalBoard(){
     if (!window.fetch){
-      boardMessage("📡 Chưa tải được", "error", false);
+      if (boardTab === "friends") renderBoardTab();
+      else boardMessage("📡 Chưa tải được", "error", false);
       return;
     }
     if (boardLoading){ boardReloadQueued = true; return; }
     if (boardRetryTimer){ clearTimeout(boardRetryTimer); boardRetryTimer = null; }
     boardLoading = true;
-    if (!boardLoaded) boardMessage("⏳ Đang tải…", "loading", false);
+    if (!boardLoaded && boardTab !== "friends")
+      boardMessage("⏳ Đang tải…", "loading", false);
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
     /* Thêm mốc thời gian để không bị trả bản bảng cũ trong bộ nhớ đệm */
     fetch(STATS_URL + "?secret=" + encodeURIComponent(STATS_SECRET)
+        + "&maMay=" + encodeURIComponent(layMaMay())
         + "&_=" + Date.now(),
         ctrl ? { signal: ctrl.signal } : undefined)
       .then(function(res){
@@ -1536,13 +1941,18 @@
       .then(function(data){
         if (!data || !data.ok) throw new Error("Cổng thống kê trả lỗi");
         boardLoaded = true; boardRetryCount = 0;
+        if (Array.isArray(data.mocDiemGiuCuaMay))
+          mocDiemGiuTuMayChu = data.mocDiemGiuCuaMay;
+        if (Array.isArray(data.mocLuotGiuCuaMay))
+          mocLuotGiuTuMayChu = data.mocLuotGiuCuaMay;
         renderGlobalBoard(data.nguoiChoi || [],
           data.tongSoNguoiChoi != null ? data.tongSoNguoiChoi
             : (data.nguoiChoi || []).length);
       })
       .catch(function(){
         boardRetryCount++;
-        if (!boardLoaded) boardMessage("📡 Chưa tải được", "error", true);
+        if (!boardLoaded && boardTab === "friends") renderBoardTab();
+        else if (!boardLoaded) boardMessage("📡 Chưa tải được", "error", true);
         /* Tự thử lại khi pop-up còn mở; đóng pop-up thì lần mở sau tự tải lại */
         if (boardRetryCount <= 8 && boardVisible()){
           boardRetryTimer = setTimeout(function(){
@@ -1568,6 +1978,9 @@
     tuanKey = String(p.tuanKey || "");
     diemTuan = num(p.diemTuan); caTuan = num(p.caTuan); luotTuan = num(p.luotTuan);
     questRoom = !!p.questRoom; questRewarded = !!p.questRewarded;
+    pityStreaks = {};
+    if (p.pity && typeof p.pity === "object")
+      Object.keys(p.pity).forEach(function(m){ pityStreaks[m] = num(p.pity[m]); });
     ensureWeek(); /* sang tuần mới: số liệu tuần về 0 */
     caught = num(p.caught);
     releasedCount = num(p.released); keptSmallCount = num(p.keptSmall);
@@ -1634,7 +2047,7 @@
     var savedMap = p.currentMap === "event" ? "ha"
       : (p.currentMap === "song" || p.currentMap === "rung") ? "ao" /* map môi trường còn trong nháp */
       : p.currentMap;
-    var map = MAPS[savedMap] && mapUnlocked(savedMap) ? savedMap : "ao";
+    var map = MAPS[savedMap] && mapEnterable(savedMap) ? savedMap : "ao";
     /* Làm mới toàn bộ giao diện theo hồ sơ vừa nạp */
     $("score").textContent = score;
     $("caughtCount").textContent = caught;
@@ -1647,7 +2060,7 @@
       var slot = $("slot-" + f.id);
       if (slot) slot.classList.toggle("got", counts[f.id] > 0);
       var c = $("count-" + f.id);
-      if (c) c.textContent = counts[f.id] > 0 ? "× " + counts[f.id] : "—";
+      if (c) c.textContent = counts[f.id] > 0 ? "× " + counts[f.id] : "× ?";
     });
     var gearBtns = document.querySelectorAll("[data-gear-key]");
     for (var i = 0; i < gearBtns.length; i++){
@@ -1840,6 +2253,13 @@
       ac(); boardTab = "all"; renderBoardTab();
       if (!boardCache) loadGlobalBoard();
     });
+    $("tabFriends").addEventListener("click", function(){
+      ac(); boardTab = "friends"; renderBoardTab();
+      if (!boardCache) loadGlobalBoard();
+    });
+    $("tabAlbum").addEventListener("click", function(){
+      ac(); openPopup("popCollection");
+    });
     window.addEventListener("fish-room-entered", function(){
       if (!saveReady || questRoom) return;
       questRoom = true;
@@ -1870,10 +2290,20 @@
     });
   }
 
+  function isRareFish(f){ return !!(f && (f.boss || f.rare)); }
+  function pityMultiplier(streak){
+    var over = Math.max(0, num(streak) - 25);
+    return 1 + Math.min(1.5, over * .06);
+  }
+  function notePityPick(map, f){
+    pityStreaks[map] = isRareFish(f) ? 0 : num(pityStreaks[map]) + 1;
+  }
   function pickFish(){
     var pool = FISH.filter(function(f){ return f.map === currentMap; });
+    var pityMul = pityMultiplier(pityStreaks[currentMap]);
     var weights = pool.map(function(f){
       var w = f.weight;
+      if (isRareFish(f)) w *= pityMul;
       if (selected.bait.fav.indexOf(f.id) >= 0) w *= 2.2;
       if (selected.hook && selected.hook.fav.indexOf(f.id) >= 0) w *= 1.8;
       if (f.pts >= 40) w *= selected.bait.big;
@@ -1899,8 +2329,10 @@
       return w;
     });
     var total = weights.reduce(function(a,b){return a+b;},0), r = Math.random()*total;
-    for (var i=0;i<pool.length;i++){ r -= weights[i]; if (r<=0) return pool[i]; }
-    return pool[0];
+    var picked = pool[0];
+    for (var i=0;i<pool.length;i++){ r -= weights[i]; if (r<=0){ picked = pool[i]; break; } }
+    notePityPick(currentMap, picked);
+    return picked;
   }
 
   /* ---------- Vẽ cá bằng SVG ---------- */
@@ -2196,11 +2628,18 @@
     return '<svg viewBox="0 0 '+(f.whiskers ? 138 : 124)+' 78" width="'+w+'" height="'+h+'" aria-hidden="true">'+inner+'</svg>';
   }
 
-  /* ---------- Bộ sưu tập ---------- */
+  /* ---------- Album sưu tập cá ---------- */
   var counts = {};
   FISH.forEach(function(f){ counts[f.id] = 0; });
-  var grid = $("grid");
-  FISH.forEach(function(f){
+  /* Lưới album chỉ dựng khi mở pop-up lần đầu rồi dùng lại,
+     mở game không phải dựng sẵn 84 ô. */
+  var albumBuilt = false;
+  function buildAlbumGrid(){
+    if (albumBuilt) return;
+    albumBuilt = true;
+    var grid = $("grid");
+    if (!grid) return;
+    FISH.forEach(function(f){
     var d = document.createElement("div");
     d.className = "slot"
       + (f.map === "sen" ? " senFish" : f.map === "world" ? " worldFish"
@@ -2210,26 +2649,43 @@
     d.id = "slot-" + f.id;
     var tag = f.country ? f.country
       : MAPS[f.map].icon + " " + MAPS[f.map].name + " · Cấp " + MAP_REQ[f.map];
+    d.dataset.tag = tag;
     d.innerHTML = fishSVG(f, 82)
-      + '<div class="name">' + f.name + '</div>'
-      + '<div class="mapTag">' + tag + '</div>'
+      + '<div class="name">?</div>'
+      + '<div class="mapTag"></div>'
       + (f.rare ? '<div class="rare">' + f.rare + '</div>' : '')
-      + '<div class="count" id="count-' + f.id + '">—</div>';
-    grid.appendChild(d);
-  });
-  /* Cá của map cấp cao chưa mở: chỉ thấy bóng mờ dấu ?, lên cấp mới mở thấy */
+      + '<div class="count" id="count-' + f.id + '">× ?</div>';
+      grid.appendChild(d);
+    });
+  }
+  /* Album: loài đã câu hiện hình, tên và số con; chưa câu chỉ bóng mờ ?. */
   function renderCollectionLocks(){
+    var got = 0;
+    var popCol = $("popCollection");
+    if (!albumBuilt || (popCol && popCol.hidden)){
+      FISH.forEach(function(f){ if (counts[f.id] > 0) got++; });
+      var progress0 = $("albumProgress");
+      if (progress0)
+        progress0.textContent = "📖 " + got + "/" + FISH.length + " loài";
+      return;
+    }
     FISH.forEach(function(f){
       var slot = $("slot-" + f.id); if (!slot) return;
-      var locked = counts[f.id] === 0 && !mapUnlocked(f.map);
-      slot.classList.toggle("lockedFish", locked);
+      var has = counts[f.id] > 0;
+      if (has) got++;
+      slot.classList.toggle("got", has);
+      slot.classList.toggle("lockedFish", !has);
       var nm = slot.querySelector(".name");
-      if (nm) nm.textContent = locked ? "???" : f.name;
+      if (nm) nm.textContent = has ? f.name : "?";
+      var tag = slot.querySelector(".mapTag");
+      if (tag) tag.textContent = has ? (slot.dataset.tag || "") : "";
       var c = $("count-" + f.id);
-      if (c) c.textContent = locked
-        ? "🔒 Cấp " + MAP_REQ[f.map]
-        : counts[f.id] > 0 ? "× " + counts[f.id] : "—";
+      if (c) c.textContent = has ? "× " + counts[f.id] : "× ?";
     });
+    var title = $("collectionTitle");
+    if (title) title.textContent = "📖 Album";
+    var progress = $("albumProgress");
+    if (progress) progress.textContent = "📖 " + got + "/" + FISH.length + " loài";
   }
   /* Timeline 4 mốc cấp/map: đã qua sáng, hiện tại nhấp nháy, sắp tới khóa + số cá còn thiếu */
   function renderLevelProgress(){
@@ -2402,10 +2858,21 @@
   var plays = 0;
   function countPlay(){
     plays++;
-    ensureWeek(); luotTuan++;
+    ensureWeek();
+    var prevLuotTuan = luotTuan;
+    luotTuan++;
+    var lines = [];
     var chamLuot = vuaChamMoc(plays - 1, plays, MOC_LUOT_VS);
-    if (chamLuot && !laTenVinhDanh(playerName) && !laTenAn(playerName))
-      showToast(["🎮 Đạt " + fmtSo(chamLuot) + " lượt"], 4000);
+    if (chamLuot && !laTenVinhDanh(playerName))
+      lines.push("🎮 Đạt " + fmtSo(chamLuot) + " lượt");
+    var chamDocQuyen = mocDocQuyenVuaCham(plays - 1, plays,
+      1000, TRAN_MOC_LUOT);
+    if (chamDocQuyen)
+      lines.push("🎮 " + fmtSo(chamDocQuyen) + " lượt");
+    var chamTuan = vuaChamMoc(prevLuotTuan, luotTuan, MOC_LUOT_TUAN);
+    if (chamTuan)
+      lines.push("📅 🎮 Đạt " + fmtSo(chamTuan) + " lượt tuần này");
+    if (lines.length) celebrate(lines);
     $("plays").textContent = plays;
     refreshHonorAndSkills(); /* chạm mốc lượt là huy hiệu/quà cập nhật ngay */
     saveProgress();
@@ -3416,34 +3883,34 @@
   /* ---------- Đổi map: mỗi cấp một map, mỗi mùa một khu sự kiện ---------- */
   var MAP_LOOK = {
     ao:    {sky:["#8fd8f7","#dff6ff"], water:["#3fb6c9","#1f93ad","#0d6e8c"], sign:"Ao vườn nhà",
-            title:"🐠 Sưu tập · 🏡 Ao vườn nhà",
+            title:"📖 Album · 🏡 Ao vườn nhà",
             status:"🏡 Ao vườn nhà"},
     song:  {sky:["#8fd8f7","#e6f7e9"], water:["#4db8d9","#1f93ad","#0d6e8c"], sign:"Sông Xanh",
-            title:"🐠 Sưu tập · 🏞️ Sông Xanh",
+            title:"📖 Album · 🏞️ Sông Xanh",
             status:"🏞️ Sông Xanh · 🐟 cá ít, chờ lâu hơn"},
     rung:  {sky:["#a8dd8f","#e6f7e9"], water:["#57b598","#2f8a6e","#1c5c48"], sign:"Trong Rừng",
             title:"🌲 Trong Rừng · chỉ trồng cây",
             status:"🌲 Trong Rừng · không câu cá, trồng cây thôi"},
     sen:   {sky:["#ffb7d5","#fff3d6"], water:["#35b598","#178a72","#0b6655"], sign:"Hồ sen",
-            title:"🐠 Sưu tập · 🪷 Hồ sen",
+            title:"📖 Album · 🪷 Hồ sen",
             status:"🪷 Hồ sen"},
     world: {sky:["#ff9e64","#ffe9c4"], water:["#2b8fd6","#0066B3","#00497e"], sign:"Cá thế giới",
-            title:"🐠 Sưu tập · 🌍 Cá thế giới",
+            title:"📖 Album · 🌍 Cá thế giới",
             status:"🌍 Cá thế giới"},
     cloud: {sky:["#7fd4ff","#ffe3f3"], water:["#57b8e8","#2b8fd6","#5b3a9e"], sign:"Đảo mây",
-            title:"🐠 Sưu tập · ☁️ Đảo mây",
+            title:"📖 Album · ☁️ Đảo mây",
             status:"☁️ Đảo mây"},
     xuan:  {sky:["#ffd3e4","#fff3d6"], water:["#35b598","#178a72","#0b6655"], sign:"Hội xuân",
-            title:"🐠 Sưu tập · 🌸 Hội xuân",
+            title:"📖 Album · 🌸 Hội xuân",
             status:"🌸 Hội xuân"},
     ha:    {sky:["#c39bff","#ffe3f3"], water:["#35c4b5","#128a9e","#5b3a9e"], sign:"Hội mùa hạ",
-            title:"🐠 Sưu tập · 🌈 Hội mùa hạ",
+            title:"📖 Album · 🌈 Hội mùa hạ",
             status:"🌈 Hội mùa hạ"},
     thu:   {sky:["#ffb36b","#ffe9c4"], water:["#2b93ad","#14708c","#0b4a66"], sign:"Hội mùa thu",
-            title:"🐠 Sưu tập · 🍂 Hội mùa thu",
+            title:"📖 Album · 🍂 Hội mùa thu",
             status:"🍂 Hội mùa thu"},
     dong:  {sky:["#bdeaff","#ffffff"], water:["#57b8e8","#2b7fb8","#14507e"], sign:"Hội mùa đông",
-            title:"🐠 Sưu tập · ❄️ Hội mùa đông",
+            title:"📖 Album · ❄️ Hội mùa đông",
             status:"❄️ Hội mùa đông"}
   };
   function switchMap(map, silent){
@@ -3481,9 +3948,12 @@
     selected.rod = chosenRod[map];
     renderRods(); applyGear();
     applyWeather(true); /* trời câu giữ nguyên khi bay sang map mới */
-    $("collectionTitle").textContent = look.title;
+    renderCollectionLocks();
     setStatus(look.status);
-    hint.textContent = SEASON_REWARD[map] ? "👑 Boss · " + SEASON_REWARD[map] + "⭐" : "";
+    var evNow = weekendEventInfo();
+    hint.textContent = evNow.active && map === evNow.season
+      ? "🎉 x2 · còn " + evNow.minutesLeft + " phút"
+      : SEASON_REWARD[map] ? "👑 Boss · " + SEASON_REWARD[map] + "⭐" : "";
     btn.disabled = false; btn.className = ""; btn.textContent = "🎣 Thả câu!"; capNhatKhoaTenKhach();
     placeFlyKid(map);
     if (!silent){
@@ -3493,10 +3963,13 @@
     }
   }
   function renderMapTabs(){
+    var ev = weekendEventInfo();
     document.querySelectorAll("[data-map]").forEach(function(b){
-      var m = b.getAttribute("data-map"), open = mapUnlocked(m);
+      var m = b.getAttribute("data-map"), open = mapEnterable(m);
       var remain = Math.max(0, LEVELS[MAP_REQ[m]-1].need - caught);
-      var small = SEASON_REWARD[m]
+      var small = ev.active && m === ev.season
+        ? "🎉 x2 · còn " + ev.minutesLeft + " phút"
+        : SEASON_REWARD[m]
         ? (open ? "👑 " + SEASON_REWARD[m] + "⭐ · Cấp " + MAP_REQ[m]
                 : "🔒 Cấp " + MAP_REQ[m] + " · " + remain + " 🐟")
         : (open ? "Cấp " + MAP_REQ[m] + (m === currentMap ? " · 📍" : " · 🚁")
@@ -3569,7 +4042,7 @@
       closePopups();
       return;
     }
-    if (!mapUnlocked(map)){
+    if (!mapEnterable(map)){
       var remain = Math.max(0, LEVELS[MAP_REQ[map]-1].need - caught);
       var est = Math.max(1, Math.ceil(remain / 0.9));
       var b = document.querySelector('[data-map="' + map + '"]');
@@ -3599,7 +4072,7 @@
     pop.hidden = false;
     if (id === "popMap"){ rafOnce(function(){ renderMapTabs(); });
       setTimeout(function(){ placeFlyKid(currentMap); }, 400); }
-    if (id === "popCollection") renderCollectionLocks();
+    if (id === "popCollection"){ buildAlbumGrid(); renderCollectionLocks(); }
     if (id === "popSkills") renderSkillPopup();
     if (id === "popStyle") renderStylePopup();
     var closeBtn = pop.querySelector("[data-close]");
@@ -4356,15 +4829,31 @@
       updateGoldUI(true); goldFloatFx(lastGoldGain);
       tone(1568, .12, "triangle", .12, .18); tone(2093, .18, "triangle", .1, .3);
     }
+    var isNewSpecies = counts[f.id] === 0;
     caught += bunch; counts[f.id] += bunch;
-    ensureWeek(); caTuan += bunch; diemTuan += earned;
-    if (!laTenVinhDanh(playerName) && !laTenAn(playerName)){
-      var chamDiem = vuaChamMoc(prevBest,
-        Math.max(num(bestScore), num(score)), MOC_DIEM_VS);
+    ensureWeek();
+    var prevCaTuan = caTuan, prevDiemTuan2 = diemTuan;
+    caTuan += bunch; diemTuan += earned;
+    var lines = [];
+    if (isNewSpecies) lines.push("📖 Loài mới: " + f.name);
+    var nowBest2 = Math.max(num(bestScore), num(score));
+    if (!laTenVinhDanh(playerName)){
+      var chamDiem = vuaChamMoc(prevBest, nowBest2, MOC_DIEM_VS);
       var chamCa = vuaChamMoc(prevCaught, caught, MOC_CA_VS);
-      if (chamDiem) showToast(["⭐ Đạt " + fmtSo(chamDiem)], 4000);
-      else if (chamCa) showToast(["🐟 Đạt " + fmtSo(chamCa) + " cá"], 4000);
+      if (chamDiem) lines.push("⭐ Đạt " + fmtSo(chamDiem));
+      if (chamCa) lines.push("🐟 Đạt " + fmtSo(chamCa) + " cá");
     }
+    var chamDocQuyen2 = mocDocQuyenVuaCham(prevBest, nowBest2,
+      1000000, TRAN_MOC_DIEM);
+    if (chamDocQuyen2)
+      lines.push("⭐ " + fmtSo(chamDocQuyen2) + " điểm");
+    var chamDiemTuan = vuaChamMoc(prevDiemTuan2, diemTuan, MOC_DIEM_TUAN);
+    if (chamDiemTuan)
+      lines.push("📅 ⭐ Đạt " + fmtSo(chamDiemTuan) + " tuần này");
+    var chamCaTuan = vuaChamMoc(prevCaTuan, caTuan, MOC_CA_TUAN);
+    if (chamCaTuan)
+      lines.push("📅 🐟 Đạt " + fmtSo(chamCaTuan) + " cá tuần này");
+    if (lines.length) celebrate(lines);
     checkQuestReward(true); renderQuest();
     if (!released && size > bestSize){ bestSize = size; bestName = f.name; }
     $("score").textContent = score;
@@ -4379,13 +4868,14 @@
       });
       renderMapTabs(); renderCollectionLocks();
       pendingLevelUp = {level: level, map: LEVELS[level-1].map};
+      celebrate(["🏅 Lên Cấp " + level]);
     }
     renderLevelProgress(); renderCollectionLocks();
     $("best").textContent = bestSize ? bestSize + "cm" : "—";
     var slot = $("slot-" + f.id);
     if (slot) slot.classList.add("got");
     var cnt = $("count-" + f.id);
-    if (cnt) cnt.textContent = "Đã câu × " + counts[f.id];
+    if (cnt) cnt.textContent = "× " + counts[f.id];
     saveProgress();
     if (!released && f.id !== "rua" && f.id !== "ung" && f.id !== "axolotl"){
       var bf = $("bucketFish");
@@ -4414,6 +4904,8 @@
     var pts = (f.pts + sizeBonus) * bunch;
     if (f.boss && bossScale > 1)
       pts = Math.round(pts * (1 + Math.max(0, level - fishTier(f)) * .25)); /* thưởng boss tăng theo cấp */
+    var eventMul = weekendRewardMul(currentMap, !!f.boss);
+    if (eventMul > 1) pts *= eventMul; /* gold tính từ điểm nên cũng gấp đôi */
 
     justUnlockedSkill = "";
     if (f.boss && counts[f.id] === 0){
@@ -4425,6 +4917,7 @@
        điểm/gold/sưu tập — thả xong mới tính một lần. */
     var small = !f.boss && !f.eventBoss && size > 0 && size <= 15 && f.id !== "ung";
     pendingCatch = { f: f, size: size, pts: pts, bunch: bunch, small: small,
+      eventMul: eventMul,
       releasePts: Math.max(10, pts) + 10 * bunch,
       keepPenalty: Math.max(10, Math.round(pts * .8)) + 5 * bunch,
       decided: false };
@@ -4484,7 +4977,8 @@
       $("revealPts").textContent = "💚 Thả cá nhỏ về ao mới có điểm nhé!";
     } else {
       $("revealPts").textContent = (pts > 0 ? "+" + pts + " điểm" : "0 điểm, nhưng vui!")
-        + " · +" + lastGoldGain + " 🪙";
+        + " · +" + lastGoldGain + " 🪙"
+        + (pc && pc.eventMul > 1 ? " · 🎉 x2" : "");
     }
     /* Khoảnh khắc ăn mừng lên cấp + gợi ý chuyển level bằng chong chóng tre */
     var lvBanner = $("revealLevel"), flyBtn = $("flyNewMapBtn");

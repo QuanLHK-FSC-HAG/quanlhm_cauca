@@ -17,6 +17,8 @@
 .roomBigBtn.shared{background:linear-gradient(180deg,#2fbf5f,#16A34A);box-shadow:0 5px 0 #0d7031}
 .roomBigBtn.waiting{background:linear-gradient(180deg,#ffb03a,#F26522);box-shadow:0 5px 0 #c44a12}
 .roomBigBtn.waitingSave{background:linear-gradient(180deg,#ffb03a,#F26522);box-shadow:0 5px 0 #c44a12;font-size:1rem}
+#waitingShareBtn{background:linear-gradient(180deg,#2fbf5f,#16A34A);box-shadow:0 5px 0 #0d7031}
+#roomShareBtn{border-color:rgba(22,163,74,.65);color:#15803d}
 
 /* --- Phòng chờ chung của nhóm bạn: mã được nhớ trên máy --- */
 .waitingBox{padding:13px 15px;border-radius:22px;margin:4px 0 6px;

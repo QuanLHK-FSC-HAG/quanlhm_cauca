@@ -139,6 +139,12 @@
     background:var(--chip);color:var(--blue);
   }
   .boardTab.on{background:var(--blue);color:#fff}
+  @media (max-width:480px){
+    .boardTabs{gap:6px}
+    .boardTab{padding:7px 11px;font-size:.92rem;min-height:40px}
+  }
+  #albumProgress{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+    font-weight:800;color:var(--blue);margin:0 0 10px}
   #weekRange{font-weight:700;color:var(--muted);font-size:.95rem}
   #myRank{margin:4px 2px 0;font-weight:800;color:var(--orange);min-height:1.2em}
   #myRank:empty{display:none}
@@ -165,6 +171,32 @@
   #welcomeCard .wSub{font-size:.92rem;color:#0077b6}
   #welcomeCard.fade{opacity:0;pointer-events:none}
   @media (prefers-reduced-motion: reduce){ #welcomeCard{transition:none} }
+  #celebrate{
+    position:fixed;inset:0;z-index:55;display:flex;align-items:center;
+    justify-content:center;pointer-events:none;padding:16px;
+    transition:opacity .45s ease;
+  }
+  #celebrate[hidden]{display:none}
+  #celebrate.fade{opacity:0}
+  .celebrateCard{
+    pointer-events:auto;cursor:pointer;text-align:center;
+    max-width:min(92vw,380px);overflow-wrap:break-word;
+    background:rgba(255,255,255,.97);color:#0b3c5d;
+    border:3px solid #ffd23f;border-radius:22px;padding:16px 22px;
+    box-shadow:0 14px 34px rgba(11,60,93,.35);
+    font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;
+    font-size:1.08rem;line-height:1.5;
+    animation:celebratePop .28s ease;
+  }
+  .celebrateTitle{font-size:1.3rem;color:#c2410c}
+  .celebrateGoal{font-size:.95rem;color:#0077b6;margin-top:4px}
+  @keyframes celebratePop{from{transform:scale(.86);opacity:0}
+    to{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    #celebrate{transition:none}
+    .celebrateCard{animation:none}
+  }
+  .boardRow .pBadge.week{background:#7c3aed}
   #actionBtn.nameLocked{filter:grayscale(.45) brightness(.92)}
   .honorBadgeInner{transform-box:fill-box;transform-origin:center;animation:honorPulse 1.8s ease-in-out infinite}
   @keyframes honorPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}

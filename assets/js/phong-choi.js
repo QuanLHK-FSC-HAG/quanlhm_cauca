@@ -139,7 +139,7 @@
           : "<span class='friendMeta'>🏠 Mời vào phòng chờ chung của nhóm mình</span>") +
         "</span><span class='friendBtns'>" +
         "<button class='friendAct invite' type='button' data-friend-invite='" + i +
-        "'>📋 Mời</button>" +
+        "'>🔗 Mời</button>" +
         "<button class='friendAct enter' type='button' data-friend-enter='" + i +
         "'>🚪 Vào phòng chờ</button>" +
         "<button class='friendDel' type='button' data-friend-del='" + i +
@@ -157,7 +157,7 @@
     box.querySelectorAll("[data-friend-invite]").forEach(function (b) {
       b.addEventListener("click", function () {
         var f = loadFriends()[Number(b.getAttribute("data-friend-invite"))];
-        if (f) copyInvite(f.name);
+        if (f) shareInvite(f.name);
       });
     });
     box.querySelectorAll("[data-friend-enter]").forEach(function (b) {
@@ -237,12 +237,14 @@
       "<div class='waitingBtns'>" +
       "<button class='roomBigBtn waiting wide' id='waitingEnterBtn' type='button'>" +
       "🚪 Vào phòng chờ chung</button>" +
+      "<button class='roomBigBtn join' id='waitingShareBtn' type='button'>🔗 Mời bạn</button>" +
       "<button class='roomBigBtn join' id='waitingCopyBtn' type='button'>📋 Chép lời mời</button>" +
       "<button class='roomBigBtn create' id='waitingNewCodeBtn' type='button'>🔄 Đổi mã mới</button>" +
       "</div><div class='waitingMini'>" +
       "<button class='miniBtn' id='waitingForgetBtn' type='button'>🗑️ Bỏ phòng chờ này</button>" +
       "</div></div>";
     $("waitingEnterBtn").addEventListener("click", function () { enterWaitingRoom(); });
+    $("waitingShareBtn").addEventListener("click", function () { shareInvite(); });
     $("waitingCopyBtn").addEventListener("click", function () { copyInvite(); });
     $("waitingNewCodeBtn").addEventListener("click", function () {
       var made = saveWaiting({ name: w.name, code: makeCode(), createdAt: w.createdAt });
@@ -256,24 +258,28 @@
       msg("🗑️ Đã bỏ phòng chờ chung trên máy này. Bạn bè vẫn giữ mã cũ trên máy của họ.");
     });
   }
-  /* Chép lời mời: đang ở phòng nào thì mời vào phòng đó,
-     chưa ở phòng thì mời vào phòng chờ chung (tự tạo nếu chưa có) */
-  function copyInvite(friendName) {
-    var target = (room && room.code)
+  /* Link mời mở thẳng phòng chờ theo mã. Dùng địa chỉ công khai
+     của game để link gửi đi mở đúng bản live trên mọi máy. */
+  var GAME_URL = "https://quanlhmcauca.vercel.app/";
+  function inviteUrl(code) {
+    return GAME_URL + "?phong=" + encodeURIComponent(code);
+  }
+  function inviteTarget() {
+    return (room && room.code)
       ? { name: room.name, code: room.code, waiting: !!room.waiting }
-      : (function () { var w = ensureWaiting(); return { name: w.name, code: w.code, waiting: true }; })();
-    var text = "👥 " + (friendName ? friendName + " ơi, vào" : "Vào") +
+      : (function () {
+          var w = ensureWaiting();
+          return { name: w.name, code: w.code, waiting: true };
+        })();
+  }
+  function inviteText(friendName, target) {
+    return "👥 " + (friendName ? friendName + " ơi, vào" : "Vào") +
       " ao câu cá chung với mình nhé! " +
       (target.waiting ? "Phòng chờ chung" : "Phòng") + " “" + target.name +
-      "” (tối đa 4 bạn, mỗi bạn một chỗ ngồi). Mở Game Câu cá, bấm bong bóng 👥 Phòng " +
-      "rồi nhập mã: " + target.code +
-      (target.waiting
-        ? " và tick 🏠 phòng chờ chung để máy bạn cũng nhớ phòng này, lần sau vào lại một chạm."
-        : ".");
-    function done() {
-      msg("📋 Đã chép lời mời" + (friendName ? " cho " + friendName : "") +
-        "! Gửi cho bạn ấy nhé.");
-    }
+      "” (tối đa 4 bạn). Bấm link là vào thẳng phòng: " + inviteUrl(target.code) +
+      " · mã " + target.code;
+  }
+  function copyText(text, done) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { msg(text); });
     } else {
@@ -284,6 +290,32 @@
       try { document.execCommand("copy"); done(); }
       catch (e) { msg(text); }
       ta.remove();
+    }
+  }
+  /* Chép lời mời: đang ở phòng nào thì mời vào phòng đó,
+     chưa ở phòng thì mời vào phòng chờ chung (tự tạo nếu chưa có) */
+  function copyInvite(friendName) {
+    var target = inviteTarget();
+    copyText(inviteText(friendName, target), function () {
+      msg("📋 Đã chép lời mời" + (friendName ? " cho " + friendName : "") +
+        "! Gửi cho bạn ấy nhé.");
+    });
+  }
+  /* Mời bạn một chạm: chia sẻ của máy nếu có, không thì chép link. */
+  function shareInvite(friendName) {
+    var target = inviteTarget();
+    var text = inviteText(friendName, target);
+    var url = inviteUrl(target.code);
+    if (navigator.share) {
+      navigator.share({ title: "🎣 Câu cá", text: text, url: url })
+        .then(function () { msg("🔗 Đã gửi lời mời!"); })
+        .catch(function (e) {
+          if (!e || e.name !== "AbortError") copyInvite(friendName);
+        });
+    } else {
+      copyText(url, function () {
+        msg("🔗 Đã chép link mời" + (friendName ? " cho " + friendName : "") + "!");
+      });
     }
   }
 
@@ -1309,6 +1341,8 @@
     $("roomLeaveBtn").addEventListener("click", function () { leaveRoom(false); });
     $("roomSharedBtn").addEventListener("click", startShared);
     $("roomCopyBtn").addEventListener("click", function () { copyInvite(); });
+    var roomShareBtn = $("roomShareBtn");
+    if (roomShareBtn) roomShareBtn.addEventListener("click", function () { shareInvite(); });
     var saveWaitingBtn = $("roomSaveWaitingBtn");
     if (saveWaitingBtn) saveWaitingBtn.addEventListener("click", function () {
       if (!room) return;
@@ -1330,7 +1364,7 @@
         return;
       }
       if (addFriend(name)) {
-        msg("🤝 Đã thêm " + name + " vào bạn bè. Bấm 📋 Mời để gửi lời mời phòng chờ cho bạn ấy.");
+        msg("🤝 Đã thêm " + name + " vào bạn bè. Bấm 🔗 Mời để gửi lời mời phòng chờ cho bạn ấy.");
       } else {
         msg("🤝 " + name + " đã có trong danh sách bạn bè rồi.");
       }
@@ -1343,8 +1377,16 @@
       if (e.key === "Enter") addFriendFromInput();
     });
     if (window.__roomInviteCode) {
-      $("roomCodeInput").value = window.__roomInviteCode;
-      msg("🔑 Đã điền sẵn mã mời " + window.__roomInviteCode + " — bấm 🚪 Vào phòng nhé!");
+      var inviteCode = cleanCode(window.__roomInviteCode);
+      $("roomCodeInput").value = inviteCode;
+      var waitingCheck = $("joinWaitingCheck");
+      if (waitingCheck) waitingCheck.checked = true;
+      msg("🔑 Đang vào phòng " + inviteCode + "…");
+      /* Link mời: vào thẳng phòng chờ theo mã; chưa ai giữ thì
+         mình giữ phòng chờ bạn theo cơ chế phòng chờ hiện tại. */
+      setTimeout(function () {
+        if (!room) enterWaitingRoom({ code: inviteCode, name: "Phòng chờ chung" });
+      }, 350);
     }
     window.addEventListener("pagehide", function () {
       if (room && transport && !room.host) {
@@ -1361,6 +1403,7 @@
     get room() { return room; },
     create: createRoom, join: joinRoom, leave: leaveRoom,
     enterWaiting: enterWaitingRoom, waiting: loadWaiting,
-    startShared: startShared, friends: loadFriends
+    startShared: startShared, friends: loadFriends,
+    inviteUrl: inviteUrl, shareInvite: shareInvite
   };
 })();

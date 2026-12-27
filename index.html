@@ -98,6 +98,8 @@ document.body.classList.add("noEnv");
         <div class="boardTabs" role="tablist" aria-label="Chọn bảng xếp hạng">
           <button type="button" class="boardTab on" id="tabWeek" role="tab" aria-selected="true">📅 Tuần này</button>
           <button type="button" class="boardTab" id="tabAll" role="tab" aria-selected="false">🏆 Mọi lúc</button>
+          <button type="button" class="boardTab" id="tabFriends" role="tab" aria-selected="false">👥 Bạn bè</button>
+          <button type="button" class="boardTab" id="tabAlbum">📖 Album</button>
           <span id="weekRange"></span>
         </div>
         <p id="myRank" aria-live="polite"></p>
@@ -407,6 +409,7 @@ document.body.classList.add("noEnv");
     </svg>
     <div id="status" role="status" aria-live="polite">🏡 Ao vườn nhà</div>
     <div id="welcomeCard" hidden role="status" aria-live="polite" title="Chạm để đóng"></div>
+    <div id="celebrate" hidden role="status" aria-live="polite" title="Chạm để đóng"></div>
     <!-- Phòng chơi: 4 chỗ ngồi riêng quanh ao, chỉ hiện khi đã vào phòng -->
     <div id="roomSeats" hidden aria-label="Bốn chỗ ngồi quanh ao của phòng chơi"></div>
     <div id="roomFeed" hidden aria-live="polite"></div>
@@ -422,7 +425,7 @@ document.body.classList.add("noEnv");
     <button class="bubble b-gear" data-pop="popGear" aria-label="Đồ câu: mồi, cần câu, trang bị"><span class="bIcon">🎒</span><span class="bLabel">Đồ câu</span></button>
     <button class="bubble b-skill" data-pop="popSkills" aria-label="Kỹ năng"><span class="bIcon">⚡</span><span class="bLabel">Kỹ năng</span></button>
     <button class="bubble b-weather" data-pop="popStyle" aria-label="Trời và trang phục"><span class="bIcon" id="weatherBubbleIcon">🌦️</span><span class="bLabel">Trời · Đồ</span></button>
-    <button class="bubble b-col" data-pop="popCollection" aria-label="Sưu tập cá"><span class="bIcon">🐠</span><span class="bLabel">Sưu tập</span></button>
+    <button class="bubble b-col" data-pop="popCollection" aria-label="Album sưu tập cá"><span class="bIcon">📖</span><span class="bLabel">Album</span></button>
     <button class="bubble b-room" id="roomBubble" data-pop="popRoom" aria-label="Phòng chơi 4 người: tạo phòng, mời bạn, kết bạn"><span class="bIcon">👥</span><span class="bLabel">Phòng</span><span class="roomBadge" id="roomBadge" hidden></span></button>
     <button class="bubble b-settings" data-pop="popSettings" aria-label="Cài đặt: người chơi, thành tích, âm thanh"><span class="bIcon">⚙️</span><span class="bLabel">Cài đặt</span></button>
   </nav>
@@ -440,7 +443,7 @@ document.body.classList.add("noEnv");
     <button class="popClose" data-close aria-label="Đóng phòng chơi">✕</button>
     <section class="gear" aria-label="Phòng chơi">
       <h2>👥 Phòng chơi · ao 4 người</h2>
-      <p class="roomIntro">👥 Ao phòng chơi tối đa 4 bạn: mỗi bạn ngồi riêng một chỗ quanh ao, ngồi chung câu cá và thấy nhau câu được cá gì. Ngồi chung phòng thì bấm 🤝 Kết bạn cạnh tên bạn, bạn ấy đồng ý là hai bạn thành bạn bè, lần sau mời nhau một chạm.<br>
+      <p class="roomIntro">👥 Ao phòng chơi tối đa 4 bạn: mỗi bạn ngồi riêng một chỗ quanh ao, ngồi chung câu cá và thấy nhau câu được cá gì. Ngồi chung phòng thì bấm 🤝 Kết bạn cạnh tên bạn, bạn ấy đồng ý là hai bạn thành bạn bè, lần sau mời nhau một chạm. Bấm 🔗 Mời bạn để gửi link vào thẳng phòng.<br>
       🏠 Nhóm bạn có thể có một <b>phòng chờ chung</b>: mã phòng được nhớ trên máy nên không phải tạo mã mới mỗi lần. Ai vào trước thì giữ phòng chờ bạn, bạn đến sau vào chung một ao; người giữ phòng rời đi thì bạn còn lại tự giữ thay. Phòng chỉ sống khi còn ít nhất một bạn đang online giữ phòng — chưa ai online thì người vào đầu tiên mở lại phòng chờ, không cần hẹn nhau online cùng một lúc mới bắt đầu được.<br>
       🐊 Trong phòng có một con đặc biệt: <b>Cá Sấu Hỏa Tiễn Cầu Vồng</b> — mạnh hơn cá thường rất nhiều, lại có chiêu 🛡️ Gác ao chặn 60% sức kéo, cả phòng phải kéo chung một con mới thắng. Thắng được thì mỗi bạn cộng điểm tăng dần theo số người: 2 bạn +20 · 3 bạn +250 · đủ 4 bạn +500 điểm (giới hạn 500)!<br>
       🐣 Nhớ nhé: cá nhỏ là không được bắt — thả về ao mới có điểm.</p>
@@ -465,6 +468,7 @@ document.body.classList.add("noEnv");
         <p class="roomKindNote" id="roomKindNote"></p>
         <div class="roomInvite">
           <span>Mã mời: <b id="roomCodeText"></b></span>
+          <button class="miniBtn" id="roomShareBtn" type="button">🔗 Mời bạn</button>
           <button class="miniBtn" id="roomCopyBtn" type="button">📋 Chép lời mời</button>
         </div>
         <div class="roomSeatList" id="roomSeatList" aria-label="Bốn chỗ ngồi trong phòng"></div>
@@ -495,11 +499,12 @@ document.body.classList.add("noEnv");
    </div>
   </div>
 
-  <div class="popup" id="popCollection" hidden role="dialog" aria-modal="true" aria-label="Bộ sưu tập cá">
+  <div class="popup" id="popCollection" hidden role="dialog" aria-modal="true" aria-label="Album sưu tập cá">
    <div class="popupCard">
     <button class="popClose" data-close aria-label="Đóng">✕</button>
-  <section class="collection" aria-label="Bộ sưu tập cá">
-    <h2 id="collectionTitle">🐠 Sưu tập</h2>
+  <section class="collection" aria-label="Album sưu tập cá">
+    <h2 id="collectionTitle">📖 Album</h2>
+    <p id="albumProgress" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
   </section>
    </div>
