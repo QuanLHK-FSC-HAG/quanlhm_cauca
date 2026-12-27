@@ -34,4 +34,12 @@ ok(game.includes('loading="lazy"'), "thu nhỏ tủ đồ nạp lười");
 ok(game.includes("character: currentCharacter"), "nhân vật lưu trong hồ sơ");
 ok(room.includes("character: info.character"), "nhân vật đồng bộ qua phòng");
 ok(html.includes('id="honorPointsBadge"'), "huy hiệu áo còn nguyên");
+ok(chars.every((f) => f.endsWith("-v2.svg")), "12 ảnh nhân vật tư thế nghiêng v2");
+ok(!/(nv\d\d-[a-z-]+)\.svg/.test(game + room + html), "không còn tham chiếu ảnh nhân vật cũ");
+for (const cls of ["nvNem","nvRia","nvGiat","nvPump","nvVung","nvDon","nvThaCa","nvKyNang","nvVip"])
+  ok(game.includes('"' + cls + '"'), "động tác nút/sự kiện " + cls);
+ok(game.includes("t < 300") && game.includes("dur - 300"), "phao giữ ở đầu cần tới 300ms rồi mới bay");
+ok(room.includes('d.type === "reel"'), "phòng thấy trạng thái kéo cá");
+const cssNv = readFileSync(join(root, "assets/css/nhan-vat.css"), "utf8");
+ok(cssNv.includes(".seatSpot.seat2 .spotFace"), "ghế phải lật mặt vào ao");
 process.exit(fail ? 1 : 0);

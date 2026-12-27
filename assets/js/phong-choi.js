@@ -29,14 +29,14 @@
   var MAX_SEATS = 4;
   var FACES = ["🧒", "👧", "👦", "🧑"];
   /* Ảnh nhân vật theo mã gửi kèm presence; mã lạ/thiếu thì mặc định nv01 */
-  var CHAR_FILES = ["nv01-mu-xanh.svg","nv02-hoodie-cam.svg","nv03-kinh-mat.svg",
-    "nv04-ao-xanh-la.svg","nv05-khan-do.svg","nv06-mu-bucket.svg","nv07-toc-bac.svg",
-    "nv08-toc-do.svg","nv09-ao-cau-vong.svg","nv10-vest-nau.svg",
-    "nv11-bang-do-xanh.svg","nv12-so-mi-xanh.svg"];
+  var CHAR_FILES = ["nv01-mu-xanh-v2.svg","nv02-hoodie-cam-v2.svg","nv03-kinh-mat-v2.svg",
+    "nv04-ao-xanh-la-v2.svg","nv05-khan-do-v2.svg","nv06-mu-bucket-v2.svg","nv07-toc-bac-v2.svg",
+    "nv08-toc-do-v2.svg","nv09-ao-cau-vong-v2.svg","nv10-vest-nau-v2.svg",
+    "nv11-bang-do-xanh-v2.svg","nv12-so-mi-xanh-v2.svg"];
   function charImg(id, cls) {
     var n = /^nv(0[1-9]|1[0-2])$/.test(String(id || "")) ? Number(id.slice(2)) : 1;
     return "<img class='" + cls + "' src='assets/nhan-vat/" + CHAR_FILES[n - 1] +
-      "' alt='' loading='lazy' decoding='async' width='64' height='84'>";
+      "' alt='' loading='lazy' decoding='async' width='74' height='84'>";
   }
   var SHARED_REWARD = [10, 20, 250, 500]; /* tăng dần theo số người, giới hạn 500 */
   var SHARED_NEED = [160, 300, 430, 500];       /* sức kéo cần, giới hạn 500 */
@@ -423,7 +423,10 @@
         var mm = seatMember(s2);
         var stCls = mm && mm.status
           ? (/🎉|🐟 câu được|💚/.test(mm.status) ? " nvMung"
-            : /⚡|⚠️/.test(mm.status) ? " nvCan" : "") : "";
+            : /⚡|⚠️/.test(mm.status) ? " nvCan"
+            : /💪/.test(mm.status) ? " nvKeo"
+            : /💦/.test(mm.status) ? " nvXu"
+            : /🎣 đang câu/.test(mm.status) ? " nvNem" : "") : "";
         sHtml += "<div class='seatSpot seat" + s2 + stCls +
           (mm ? (mm.id === myId ? " me" : "") : " empty") + "'>" +
           "<span class='spotName'>" + (mm ? esc(mm.name) + (mm.id === myId ? " ⭐" : "") : "Chỗ trống") + "</span>" +
@@ -1339,6 +1342,7 @@
         score: (window.__fishGame && window.__fishGame.score) || 0 });
     }
     else if (d.type === "cast") setMyStatus("🎣 đang câu");
+    else if (d.type === "reel") setMyStatus("💪 đang kéo cá");
     else if (d.type === "bite") setMyStatus(d.boss ? "⚠️ BOSS cắn câu!" : "⚡ cá cắn câu!");
     else if (d.type === "escape") setMyStatus("💦 cá thoát mất");
     else if (d.type === "caught") {

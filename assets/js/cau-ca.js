@@ -591,18 +591,18 @@
      assets/nhan-vat/, chỉ nạp ảnh đang chọn; lưới chọn nạp lười
      khi mở tủ đồ. Trang phục gold giữ nguyên cơ chế riêng. */
   var CHARACTERS = [
-    {id:"nv01", name:"Mũ xanh", file:"nv01-mu-xanh.svg"},
-    {id:"nv02", name:"Hoodie cam", file:"nv02-hoodie-cam.svg"},
-    {id:"nv03", name:"Kính mát", file:"nv03-kinh-mat.svg"},
-    {id:"nv04", name:"Áo xanh lá", file:"nv04-ao-xanh-la.svg"},
-    {id:"nv05", name:"Khăn đỏ", file:"nv05-khan-do.svg"},
-    {id:"nv06", name:"Mũ bucket", file:"nv06-mu-bucket.svg"},
-    {id:"nv07", name:"Tóc bạc", file:"nv07-toc-bac.svg"},
-    {id:"nv08", name:"Tóc đỏ", file:"nv08-toc-do.svg"},
-    {id:"nv09", name:"Áo cầu vồng", file:"nv09-ao-cau-vong.svg"},
-    {id:"nv10", name:"Vest nâu", file:"nv10-vest-nau.svg"},
-    {id:"nv11", name:"Băng đô xanh", file:"nv11-bang-do-xanh.svg"},
-    {id:"nv12", name:"Sơ mi xanh", file:"nv12-so-mi-xanh.svg"}
+    {id:"nv01", name:"Mũ xanh", file:"nv01-mu-xanh-v2.svg"},
+    {id:"nv02", name:"Hoodie cam", file:"nv02-hoodie-cam-v2.svg"},
+    {id:"nv03", name:"Kính mát", file:"nv03-kinh-mat-v2.svg"},
+    {id:"nv04", name:"Áo xanh lá", file:"nv04-ao-xanh-la-v2.svg"},
+    {id:"nv05", name:"Khăn đỏ", file:"nv05-khan-do-v2.svg"},
+    {id:"nv06", name:"Mũ bucket", file:"nv06-mu-bucket-v2.svg"},
+    {id:"nv07", name:"Tóc bạc", file:"nv07-toc-bac-v2.svg"},
+    {id:"nv08", name:"Tóc đỏ", file:"nv08-toc-do-v2.svg"},
+    {id:"nv09", name:"Áo cầu vồng", file:"nv09-ao-cau-vong-v2.svg"},
+    {id:"nv10", name:"Vest nâu", file:"nv10-vest-nau-v2.svg"},
+    {id:"nv11", name:"Băng đô xanh", file:"nv11-bang-do-xanh-v2.svg"},
+    {id:"nv12", name:"Sơ mi xanh", file:"nv12-so-mi-xanh-v2.svg"}
   ];
   var currentCharacter = "nv01";
   function characterDef(id){
@@ -2907,14 +2907,31 @@
   /* Chuyển động nhân vật theo trạng thái câu: chỉ gắn/gỡ class,
      CSS lo phần biến đổi. Thẻ tên trên đầu cập nhật theo tên hồ sơ. */
   var kidEl = null, kidMotionTimer = 0, kidKeoShown = -1;
+  var KID_MOTIONS = ["nvCho","nvNem","nvCan","nvKeo","nvMung","nvXu",
+    "nvRia","nvGiat","nvDon","nvThaCa","nvKyNang","nvVip","nvDap","nvThu"];
   function setKidMotion(cls, ms){
     if (!kidEl) kidEl = $("kid");
     if (!kidEl) return;
-    kidEl.classList.remove("nvCho","nvNem","nvCan","nvKeo","nvMung","nvXu");
+    KID_MOTIONS.forEach(function(c){ kidEl.classList.remove(c); });
     if (cls) kidEl.classList.add(cls);
     clearTimeout(kidMotionTimer);
     if (cls && ms) kidMotionTimer = setTimeout(function(){
       kidEl.classList.remove(cls);
+    }, ms);
+  }
+  /* Động tác ngắn theo nút/sự kiện: gắn ngay, bấm liên tục thì
+     khởi động lại nhịp; xong trả về tư thế nền của trạng thái. */
+  var kidPulseTimer = 0;
+  function pulseKid(cls, ms, restore){
+    if (!kidEl) kidEl = $("kid");
+    if (!kidEl) return;
+    kidEl.classList.remove(cls);
+    void kidEl.getBoundingClientRect(); /* restart animation */
+    kidEl.classList.add(cls);
+    clearTimeout(kidPulseTimer);
+    kidPulseTimer = setTimeout(function(){
+      kidEl.classList.remove(cls);
+      if (restore) setKidMotion(restore);
     }, ms);
   }
   function capNhatTheTen(){
@@ -3178,6 +3195,7 @@
   }
   function useSkill(k){
     if (state !== "reeling" || skillLeft(k) > 0) return;
+    pulseKid(k === "vip" ? "nvVip" : "nvKyNang", 580, "nvKeo");
     if (k === "power"){
       if (!skillUnlocked("power")) return;
       skillCdUntil.power = performance.now() + weakenCd();
@@ -3228,7 +3246,7 @@
     skillRenderKey = "";
     renderSkills();
   }
-  var ROD_TIP = {x:338, y:178};
+  var ROD_HANDLE = {x:167, y:268}, ROD_TIP = {x:262, y:128}; /* tay cầm + đầu cần của nhân vật nghiêng */
 
   var statusEl = $("status"), btn = $("actionBtn"), hint = $("hint");
   function setStatus(text, cls){
@@ -4319,7 +4337,7 @@
   var lineEl = $("line"), bobberEl = $("bobber"), biteEl = $("biteMark");
   var rodAngle = 0, rodBend = 0; /* góc vung cần + độ cong khi kéo cá */
   function tipPos(){
-    var a = rodAngle * Math.PI/180, cx = 206, cy = 284;
+    var a = rodAngle * Math.PI/180, cx = ROD_HANDLE.x, cy = ROD_HANDLE.y;
     var dx = ROD_TIP.x - cx, dy = (ROD_TIP.y + rodBend*26) - cy;
     return {x: cx + dx*Math.cos(a) - dy*Math.sin(a), y: cy + dx*Math.sin(a) + dy*Math.cos(a)};
   }
@@ -4328,6 +4346,7 @@
     /* Đáp xuống map mới: đội chong chóng tre bay xuống, chạm đất là tháo ra
        cất đi — lúc câu bình thường không đội nữa */
     var prop = $("propeller"), start = performance.now(), dur = 1050;
+    setKidMotion("nvDap", 1080); /* đáp xuống, bước hướng về hồ */
     if (prop) prop.classList.add("worn", "fast");
     noiseBurst(.7, "bandpass", 900, 320, .08); /* gió khi đáp xuống */
     (function anim(now){
@@ -4354,20 +4373,54 @@
   var rodEl = null, rodPathEl = null;
   function drawRod(){
     if (!rodEl){ rodEl = $("rod"); rodPathEl = $("rodPath"); }
-    rodEl.setAttribute("transform", "translate(0,"+kidDropY+") rotate("+rodAngle.toFixed(2)+" 206 284)");
+    rodEl.setAttribute("transform", "translate(0,"+kidDropY+") rotate("+rodAngle.toFixed(2)+" "+ROD_HANDLE.x+" "+ROD_HANDLE.y+")");
     rodPathEl.setAttribute("d",
-      "M206 284 Q"+(272 + rodBend*10)+" "+(214 + rodBend*34)+" "+ROD_TIP.x+" "+(ROD_TIP.y + rodBend*26));
+      "M150 282 Q"+(205 + rodBend*8)+" "+(205 + rodBend*30)+" "+ROD_TIP.x+" "+(ROD_TIP.y + rodBend*24));
   }
-  function swingRod(){ /* vung cần thật: kéo ra sau rồi quăng mạnh về trước */
-    var start = performance.now(), dur = 620;
+  /* Ném qua đầu như câu thật, tổng 720ms khớp phao:
+     0-240ms đưa cần ra sau hướng 1-2 giờ, đọt cong nạp lực;
+     240-300ms dừng một nhịp ngắn; 300-420ms vung tới tăng tốc
+     đều, thả dây ở ~300ms khi cần hướng 10-11 giờ, dừng dứt
+     khoát; 420-720ms hạ đầu cần theo phao tới khi chạm nước. */
+  function swingRod(){
+    var start = performance.now(), dur = 720;
     (function anim(now){
-      var p = Math.min(1, (now - start)/dur);
-      rodAngle = p < .38 ? -20 * Math.sin(p/.38 * Math.PI/2)
-                         : -20 + 34 * Math.sin((p-.38)/.62 * Math.PI/2) - 14 * Math.pow((p-.38)/.62, 2);
-      rodBend = Math.sin(p * Math.PI) * .55;
+      var t = Math.min(dur, now - start);
+      if (t < 240){
+        var p1 = t/240;
+        rodAngle = -26 * (1 - Math.pow(1-p1, 2));
+        rodBend = .55 * p1;
+      } else if (t < 300){
+        rodAngle = -26; rodBend = .55; /* dừng nhịp, cần nạp lực */
+      } else if (t < 420){
+        var p2 = (t-300)/120;
+        rodAngle = -26 + 40 * (p2*p2*(3-2*p2));
+        rodBend = .55 * (1-p2) + .18 * Math.sin(p2*Math.PI);
+      } else {
+        var p3 = (t-420)/300;
+        rodAngle = 14 - 8 * (1 - Math.pow(1-p3, 2));
+        rodBend = .12 * (1-p3);
+      }
       drawRod();
-      if (p < 1) rafOnce(anim);
-      else { rodAngle = 0; rodBend = 0; drawRod(); }
+      if (t < dur) rafOnce(anim);
+      else { rodAngle = 6; rodBend = 0; drawRod(); }
+    })(performance.now());
+  }
+  /* Pump-and-reel: nâng cần ~45 độ kéo cá rồi hạ đầu cần thu
+     dây chùng, một chu kỳ khớp mỗi lần bấm KÉO. */
+  var pumpStart = 0;
+  function pumpRod(){
+    pumpStart = performance.now();
+    (function anim(now){
+      if (now !== pumpStart && performance.now() - pumpStart > 260) return;
+      var t = Math.min(260, performance.now() - pumpStart);
+      var p = t/260;
+      rodAngle = p < .45 ? 4 - 16 * Math.sin(p/.45 * Math.PI/2)
+                         : -12 + 16 * Math.sin((p-.45)/.55 * Math.PI/2);
+      rodBend = Math.max(rodBend, .5 * Math.sin(p * Math.PI));
+      drawRod();
+      if (t < 260) rafOnce(anim);
+      else { rodAngle = 4; drawRod(); }
     })(performance.now());
   }
   function drawLine(taut){
@@ -4533,17 +4586,26 @@
   /* ---------- Luồng chơi ---------- */
   function cast(){
     if (khachBiKhoaTen()){ moNhapTenKhach(); return; }
-    state = "casting"; clearTimers(); showWelcome(true); countPlay(); setKidMotion("nvNem", 760);
+    state = "casting"; clearTimers(); showWelcome(true); countPlay(); setKidMotion("nvNem", 740);
     fishEvent("cast", { map: currentMap });
     enterFishingFocus(); /* quăng câu là cảnh tự mở rộng toàn khung */
     btn.disabled = true; btn.className = "wait"; btn.textContent = "Đang thả câu…";
     setStatus(selected.bait.name + " · " + MAPS[currentMap].icon + " " + MAPS[currentMap].name);
-    swingRod(); castSnd();
+    swingRod();
+    setTimeout(castSnd, 300); /* tiếng vút đúng lúc thả dây */
     var target = {x: 400 + Math.random()*196 + selected.sinker.cast, y: 356 + Math.random()*78};
-    var start = tipPos(), startT = performance.now(), dur = 720;
+    var startT = performance.now(), dur = 720, start = null;
     bobberEl.style.display = "";
     (function anim(now){
-      var p = Math.min(1, (now - startT)/dur);
+      var t = now - startT;
+      if (t < 300){ /* phao giữ ở đầu cần lúc lấy đà + dừng nhịp */
+        var tip = tipPos();
+        bobber.x = tip.x; bobber.y = tip.y + 14;
+        placeBobber(); drawLine(false);
+        rafOnce(anim); return;
+      }
+      if (!start) start = tipPos();
+      var p = Math.min(1, (t - 300)/(dur - 300));
       bobber.x = start.x + (target.x - start.x)*p;
       bobber.y = start.y + (target.y - start.y)*p - Math.sin(p*Math.PI)*105;
       placeBobber(); drawLine(false);
@@ -4581,6 +4643,7 @@
         later(function(){
           if (state !== "waiting") return;
           ripple(bobber.x, bobber.y+4, !!(currentFish && currentFish.boss));
+          pulseKid("nvRia", 460, "nvCho"); /* chồm chú ý đúng nhịp phao rỉa */
           nibbleSnd(!!(currentFish && currentFish.boss));
           setStatus(currentFish && currentFish.boss ? "⚠️ Mặt nước động mạnh…"
             : currentFish && currentFish.nibbler ? "💦 Cá rỉa mồi lia lịa!"
@@ -4618,7 +4681,7 @@
   }
   /* Thu mồi kịp lúc vòng sắp hết: mồi còn sống, không mất gold */
   function retrieveBait(){
-    clearTimers(); state = "idle"; baitLifeMs = 0; setKidMotion("");
+    clearTimers(); state = "idle"; baitLifeMs = 0; setKidMotion("nvThu", 460);
     exitFishingFocus(false);
     if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
     ripple(bobber.x, bobber.y+4, false);
@@ -4681,12 +4744,18 @@
   }
 
   function hideTackle(){
+    rodAngle = 6; rodBend = 0; drawRod();
     bobberEl.style.display = "none";
     lineEl.setAttribute("d", "");
   }
 
   function startReel(){
-    clearTimers(); state = "reeling"; setKidMotion("nvKeo"); kidKeoShown = -1;
+    clearTimers(); state = "reeling"; kidKeoShown = -1;
+    /* Giật cần: quét lên ngửa sau ~45 độ dứt khoát, rồi ghì kéo */
+    setKidMotion("nvGiat", 390);
+    setTimeout(function(){ if (state === "reeling") setKidMotion("nvKeo"); }, 390);
+    rodAngle = -14; rodBend = .7; drawRod();
+    fishEvent("reel", { boss: !!currentFish.boss });
     bossScale = currentFish.boss
       ? 1 + Math.max(0, level - fishTier(currentFish)) * .22 : 1;
     surgeAt = performance.now() + 2400 + Math.random()*2000;
@@ -4797,6 +4866,7 @@
     if (tierNow >= 2 && !stunned && now > surgeAt){
       surgeAt = now + 2600 + Math.random()*2600;
       reel -= 3 + tierNow * 1.6;
+      pulseKid("nvVung", 620, "nvKeo"); /* cá vùng: bị kéo chồm tới rồi ghì lại */
       setStatus(currentFish.boss
         ? "⚡ BOSS bất ngờ kéo dây chạy trốn!"
         : "⚡ Cá cấp " + tierNow + " bất ngờ kéo dây! Giữ chặt cần!", currentFish.boss ? bossCls() : "bite");
@@ -4989,7 +5059,7 @@
   }
 
   function landFish(){
-    clearTimers(); state = "reveal"; setKidMotion("nvMung", 1000);
+    clearTimers(); state = "reveal"; setKidMotion("nvDon", 680); /* bước lùi, vợt xúc cá */
     hideBoss(); renderSkills();
     if (heroSwimmer){ heroSwimmer.target = null; heroSwimmer = null; }
     $("reelBar").style.display = "none";
@@ -5039,7 +5109,7 @@
       if (Math.random() < .45) splashDrops(x, y + 26, 1); /* giọt nước văng theo cá */
       fg.setAttribute("transform", "translate("+(x-60)+","+y+") rotate("+(-30*p + Math.sin(now/55)*13)+") scale("+((1-p*.35)*flip)+","+(1-p*.35)+")");
       if (p < 1) rafOnce(anim);
-      else { fly.innerHTML = ""; showReveal(f, size, pts, bunch); }
+      else { fly.innerHTML = ""; setKidMotion("nvMung", 1000); showReveal(f, size, pts, bunch); }
     })(performance.now());
 
     tone(784, .16, "triangle", .2); tone(988, .16, "triangle", .2, .13);
@@ -5106,6 +5176,7 @@
     else (pendingLevelUp && pendingLevelUp.map !== currentMap ? flyBtn : $("againBtn")).focus();
   }
   function decideSmallFish(){
+    pulseKid("nvThaCa", 560); /* cúi người hạ tay thả nhẹ xuống nước */
     /* Cá nhỏ là không được bắt: chỉ có thả về ao, cộng điểm bảo tồn. */
     var pc = pendingCatch;
     if (!pc || !pc.small || pc.decided) return;
@@ -5204,7 +5275,8 @@
       reel += selected.rod.gain * pullMul() * bossGainMul()
         * (selected.hook ? selected.hook.gainMul : 1)
         * (vipActive() ? 1.2 : 1); /* VIP: kéo khỏe hơn 20% trong 6 giây */
-      rodBend = Math.min(1, rodBend + .55); drawRod(); reelSnd();
+      rodBend = Math.min(1, rodBend + .55); pumpRod(); reelSnd();
+      pulseKid("nvPump", 270, "nvKeo"); /* một nhịp pump-and-reel mỗi lần bấm */
       if (navigator.vibrate) navigator.vibrate(18);
       updateReelBar();
     }
